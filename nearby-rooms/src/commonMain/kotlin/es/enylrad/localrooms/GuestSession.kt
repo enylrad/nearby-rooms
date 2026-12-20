@@ -1,0 +1,76 @@
+package es.enylrad.localrooms
+
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+
+internal class GuestSession(
+    link: NearbyLink,
+    scope: CoroutineScope,
+    room: NearbyRoom,
+    private val me: Profile,
+    private val appVersion: Int,
+) : RoomSession(link, scope) {
+    private val answer = CompletableDeferred<JoinResult>()
+    private val hostId = room.endpointId
+
+    override val name = room.name
+    override val myId = me.id
+
+    suspend fun awaitAnswer(): JoinResult = answer.await()
+
+    override fun onStart() = link.connect(hostId)
+
+    override fun onLinkEvent(event: LinkEvent) {
+        if (event.endpointId != hostId) return
+        when (event) {
+            is LinkEvent.Connected -> link.send(hostId, Envelope.Hello(Envelope.PROTOCOL, appVersion, me).encode())
+            is LinkEvent.Received -> Envelope.decode(event.bytes)?.let(::onEnvelope)
+            is LinkEvent.Disconnected -> close(ClosedReason.CONNECTION_LOST, JoinRefusal.UNREACHABLE)
+            else -> Unit
+        }
+    }
+
+    override fun send(
+        text: String,
+        to: String?,
+    ) = post { link.send(hostId, Envelope.Text(from = myId, to = to, text = text).encode()) }
+
+    override fun leave() = post {
+        link.disconnect(hostId)
+        close(ClosedReason.LEFT, JoinRefusal.UNREACHABLE)
+    }
+
+    private fun onEnvelope(envelope: Envelope) {
+        when (envelope) {
+            is Envelope.Welcome -> {
+                memberList.value = envelope.members
+                answer.complete(JoinResult.Joined(this))
+            }
+
+            is Envelope.Members -> memberList.value = envelope.members
+
+            is Envelope.Text -> deliver(Message(envelope.from, envelope.text))
+
+            is Envelope.Refused -> {
+                link.disconnect(hostId)
+                close(ClosedReason.LEFT, envelope.reason)
+            }
+
+            is Envelope.Closed -> {
+                link.disconnect(hostId)
+                close(envelope.reason, JoinRefusal.UNREACHABLE)
+            }
+
+            is Envelope.Hello -> Unit
+        }
+    }
+
+    /** Ends the session, answering [refusal] if the host hadn't let this phone in yet. */
+    private fun close(
+        reason: ClosedReason,
+        refusal: JoinRefusal,
+    ) {
+        answer.complete(JoinResult.Refused(refusal))
+        finish(reason)
+    }
+}

@@ -1,0 +1,134 @@
+package es.enylrad.localrooms
+
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+
+class LocalRoomsTest {
+    private val network = InMemoryNetwork()
+    private val ana = Profile(id = "ana", name = "Ana")
+    private val leo = Profile(id = "leo", name = "Leo")
+    private val eva = Profile(id = "eva", name = "Eva")
+
+    @Test
+    fun aGuestFindsTheRoomJoinsAndTalksWithTheHost() = runTest {
+        val host = phone().rooms.create(name = "Ana's room", me = ana, maxMembers = 4)
+        val guestPhone = phone()
+
+        val found = guestPhone.rooms.nearby.first { it.isNotEmpty() }.single()
+        val guest = assertIs<JoinResult.Joined>(guestPhone.rooms.join(found, leo)).room
+        host.send("hi Leo")
+        guest.send("hi Ana")
+
+        assertEquals("Ana's room", found.name)
+        assertEquals(listOf("ana", "leo"), guest.members.value.map { it.id })
+        assertEquals(Message(senderId = "ana", text = "hi Leo"), guest.messages.first())
+        assertEquals(Message(senderId = "leo", text = "hi Ana"), host.messages.first())
+    }
+
+    @Test
+    fun aMessageForOneMemberReachesOnlyThem() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoRoom = phone().joined(leo)
+        val evaRoom = phone().joined(eva)
+
+        leoRoom.send("only for Eva", to = "eva")
+        leoRoom.send("for everyone")
+
+        assertEquals(Message("leo", "only for Eva"), evaRoom.messages.first())
+        assertEquals(Message("leo", "for everyone"), evaRoom.messages.first())
+        assertEquals(Message("leo", "for everyone"), host.messages.first())
+    }
+
+    @Test
+    fun aFullOrLockedRoomRefusesNewcomers() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 2)
+        phone().joined(leo)
+
+        assertEquals(JoinResult.Refused(JoinRefusal.FULL), phone().joinFirst(eva))
+
+        host.kick("leo")
+        host.lock()
+        assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), phone().joinFirst(eva))
+    }
+
+    @Test
+    fun aMemberWhoDropsAfterTheDoorClosesKeepsTheirPlaceAndComesBack() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 2)
+        val leoPhone = phone()
+        val leoRoom = leoPhone.joined(leo)
+        host.lock()
+
+        network.cut(leoPhone.link)
+        runCurrent()
+        assertEquals(ClosedReason.CONNECTION_LOST, leoRoom.closedReason.value)
+        assertEquals(false, host.members.value.single { it.id == "leo" }.isConnected)
+
+        val back = leoPhone.joined(leo)
+        assertEquals(listOf(true, true), back.members.value.map { it.isConnected })
+    }
+
+    @Test
+    fun aMemberWhoDropsBeforeTheDoorClosesLeavesTheRoom() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoPhone = phone().apply { joined(leo) }
+
+        network.cut(leoPhone.link)
+        runCurrent()
+
+        assertEquals(listOf("ana"), host.members.value.map { it.id })
+    }
+
+    @Test
+    fun aKickedMemberIsSentAwayAndCantComeBack() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoRoom = phone().joined(leo)
+
+        host.kick("leo")
+        runCurrent()
+
+        assertEquals(ClosedReason.KICKED, leoRoom.closedReason.value)
+        assertEquals(JoinResult.Refused(JoinRefusal.KICKED), phone().joinFirst(leo))
+    }
+
+    @Test
+    fun anotherVersionOfTheAppCantJoin() = runTest {
+        phone(appVersion = 1).rooms.create(name = "Room", me = ana, maxMembers = 4)
+
+        assertEquals(JoinResult.Refused(JoinRefusal.VERSION_MISMATCH), phone(appVersion = 2).joinFirst(leo))
+    }
+
+    @Test
+    fun theRoomClosesForEveryoneWhenTheHostLeaves() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoRoom = phone().joined(leo)
+
+        host.leave()
+        runCurrent()
+
+        assertEquals(ClosedReason.LEFT, host.closedReason.value)
+        assertEquals(ClosedReason.HOST_LEFT, leoRoom.closedReason.value)
+    }
+
+    private fun TestScope.phone(appVersion: Int = APP_VERSION): Phone {
+        val link = network.newLink()
+        return Phone(link, LocalRooms(link, appVersion, backgroundScope))
+    }
+
+    private class Phone(
+        val link: NearbyLink,
+        val rooms: LocalRooms,
+    ) {
+        suspend fun joinFirst(me: Profile): JoinResult = rooms.join(rooms.nearby.first { it.isNotEmpty() }.single(), me)
+
+        suspend fun joined(me: Profile): Room = assertIs<JoinResult.Joined>(joinFirst(me)).room
+    }
+
+    private companion object {
+        const val APP_VERSION = 7
+    }
+}

@@ -1,0 +1,59 @@
+package es.enylrad.localrooms
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** What phones in a room say to each other. A change here that old versions can't read raises [PROTOCOL]. */
+@Serializable
+internal sealed interface Envelope {
+    @Serializable
+    @SerialName("hello")
+    data class Hello(
+        val protocol: Int,
+        val appVersion: Int,
+        val profile: Profile,
+    ) : Envelope
+
+    @Serializable
+    @SerialName("welcome")
+    data class Welcome(
+        val members: List<Member>,
+    ) : Envelope
+
+    @Serializable
+    @SerialName("refused")
+    data class Refused(
+        val reason: JoinRefusal,
+    ) : Envelope
+
+    @Serializable
+    @SerialName("members")
+    data class Members(
+        val members: List<Member>,
+    ) : Envelope
+
+    @Serializable
+    @SerialName("text")
+    data class Text(
+        val from: String,
+        val to: String?,
+        val text: String,
+    ) : Envelope
+
+    @Serializable
+    @SerialName("closed")
+    data class Closed(
+        val reason: ClosedReason,
+    ) : Envelope
+
+    fun encode(): ByteArray = Json.encodeToString(serializer(), this).encodeToByteArray()
+
+    companion object {
+        const val PROTOCOL = 1
+
+        /** Null for bytes that are not an envelope, so a stranger can't break the room. */
+        fun decode(bytes: ByteArray): Envelope? =
+            runCatching { Json.decodeFromString(serializer(), bytes.decodeToString()) }.getOrNull()
+    }
+}
