@@ -1,0 +1,163 @@
+package es.enylrad.localrooms
+
+import android.Manifest
+import android.bluetooth.BluetoothManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
+import androidx.core.content.getSystemService
+import com.google.android.gms.nearby.Nearby
+import com.google.android.gms.nearby.connection.AdvertisingOptions
+import com.google.android.gms.nearby.connection.ConnectionInfo
+import com.google.android.gms.nearby.connection.ConnectionLifecycleCallback
+import com.google.android.gms.nearby.connection.ConnectionResolution
+import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo
+import com.google.android.gms.nearby.connection.DiscoveryOptions
+import com.google.android.gms.nearby.connection.EndpointDiscoveryCallback
+import com.google.android.gms.nearby.connection.Payload
+import com.google.android.gms.nearby.connection.PayloadCallback
+import com.google.android.gms.nearby.connection.PayloadTransferUpdate
+import com.google.android.gms.nearby.connection.Strategy
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * [NearbyLink] over Google Nearby Connections, by Bluetooth and Wi-Fi with no internet. [serviceId] keeps apart the
+ * rooms of different apps: use the app's package name. The app asks for [requiredPermissions] before creating or
+ * joining a room, and calls [refreshStatus] when it comes back to the front.
+ */
+class AndroidNearbyLink(
+    context: Context,
+    private val serviceId: String,
+) : NearbyLink {
+    private val appContext = context.applicationContext
+    private val client = Nearby.getConnectionsClient(appContext)
+    private val sharedEvents = MutableSharedFlow<LinkEvent>(extraBufferCapacity = Channel.UNLIMITED)
+    private val linkStatus = MutableStateFlow(currentStatus())
+
+    override val status: StateFlow<LinkStatus> = linkStatus.asStateFlow()
+    override val events = sharedEvents.asSharedFlow()
+
+    fun refreshStatus() {
+        linkStatus.value = currentStatus()
+    }
+
+    override fun startAdvertising(name: String) {
+        val options = AdvertisingOptions.Builder().setStrategy(STRATEGY).build()
+        client.startAdvertising(name, serviceId, connections, options).addOnFailureListener { refreshStatus() }
+    }
+
+    override fun stopAdvertising() = client.stopAdvertising()
+
+    override fun startDiscovery() {
+        val options = DiscoveryOptions.Builder().setStrategy(STRATEGY).build()
+        client.startDiscovery(serviceId, discovery, options).addOnFailureListener { refreshStatus() }
+    }
+
+    override fun stopDiscovery() = client.stopDiscovery()
+
+    override fun connect(endpointId: String) {
+        client.requestConnection(CONNECTION_NAME, endpointId, connections)
+            .addOnFailureListener { emit(LinkEvent.Disconnected(endpointId)) }
+    }
+
+    override fun send(
+        endpointId: String,
+        bytes: ByteArray,
+    ) {
+        client.sendPayload(endpointId, Payload.fromBytes(bytes))
+    }
+
+    override fun disconnect(endpointId: String) = client.disconnectFromEndpoint(endpointId)
+
+    override fun stopAll() = client.stopAllEndpoints()
+
+    private fun emit(event: LinkEvent) {
+        sharedEvents.tryEmit(event)
+    }
+
+    private fun currentStatus(): LinkStatus {
+        val isMissingPermission = requiredPermissions().any { permission ->
+            ContextCompat.checkSelfPermission(appContext, permission) != PackageManager.PERMISSION_GRANTED
+        }
+        val isBluetoothOn = appContext.getSystemService<BluetoothManager>()?.adapter?.isEnabled == true
+        return when {
+            isMissingPermission -> LinkStatus.MISSING_PERMISSION
+            !isBluetoothOn -> LinkStatus.RADIO_OFF
+            else -> LinkStatus.READY
+        }
+    }
+
+    private val discovery = object : EndpointDiscoveryCallback() {
+        override fun onEndpointFound(
+            endpointId: String,
+            info: DiscoveredEndpointInfo,
+        ) = emit(LinkEvent.Found(endpointId, info.endpointName))
+
+        override fun onEndpointLost(endpointId: String) = emit(LinkEvent.Lost(endpointId))
+    }
+
+    private val payloads = object : PayloadCallback() {
+        override fun onPayloadReceived(
+            endpointId: String,
+            payload: Payload,
+        ) {
+            payload.asBytes()?.let { bytes -> emit(LinkEvent.Received(endpointId, bytes)) }
+        }
+
+        override fun onPayloadTransferUpdate(
+            endpointId: String,
+            update: PayloadTransferUpdate,
+        ) = Unit
+    }
+
+    /** Both sides accept every connection: who may stay in the room is up to the room itself. */
+    private val connections = object : ConnectionLifecycleCallback() {
+        override fun onConnectionInitiated(
+            endpointId: String,
+            info: ConnectionInfo,
+        ) {
+            client.acceptConnection(endpointId, payloads)
+        }
+
+        override fun onConnectionResult(
+            endpointId: String,
+            resolution: ConnectionResolution,
+        ) = emit(
+            if (resolution.status.isSuccess) {
+                LinkEvent.Connected(endpointId)
+            } else {
+                LinkEvent.Disconnected(endpointId)
+            },
+        )
+
+        override fun onDisconnected(endpointId: String) = emit(LinkEvent.Disconnected(endpointId))
+    }
+
+    companion object {
+        /** One host and up to several guests, over Bluetooth first and Wi-Fi when both phones can. */
+        private val STRATEGY = Strategy.P2P_STAR
+
+        /** Rooms name the guest themselves, so the name Nearby shows the host doesn't matter. */
+        private const val CONNECTION_NAME = "guest"
+        private const val ANDROID_17 = 37
+        private const val PERMISSION_ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
+
+        /** The runtime permissions to ask for on this phone, all of them needed. */
+        fun requiredPermissions(): List<String> = buildList {
+            add(Manifest.permission.ACCESS_FINE_LOCATION)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(Manifest.permission.BLUETOOTH_ADVERTISE)
+                add(Manifest.permission.BLUETOOTH_CONNECT)
+                add(Manifest.permission.BLUETOOTH_SCAN)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.NEARBY_WIFI_DEVICES)
+            if (Build.VERSION.SDK_INT >= ANDROID_17) add(PERMISSION_ACCESS_LOCAL_NETWORK)
+        }
+    }
+}

@@ -33,5 +33,13 @@ room.kick(memberId)
 - Messages are text: send JSON, for example. Keep them small, because over Bluetooth alone only a few kilobytes a
   second get through.
 
+On Android the radio is `AndroidNearbyLink`, over Google Nearby Connections:
+
+```kotlin
+val link = AndroidNearbyLink(context, serviceId = context.packageName)
+// Ask for AndroidNearbyLink.requiredPermissions() first; location is among them, even on Android 17.
+// Call link.refreshStatus() when the app comes back to the front.
+```
+
 `NearbyLink` is the radio, one for each platform. `InMemoryNetwork` gives links that always reach each other, for
 tests.
