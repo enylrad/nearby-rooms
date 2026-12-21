@@ -43,7 +43,7 @@ class AndroidNearbyLink(
     override val status: StateFlow<LinkStatus> = linkStatus.asStateFlow()
     override val events = sharedEvents.asSharedFlow()
 
-    fun refreshStatus() {
+    override fun refreshStatus() {
         linkStatus.value = currentStatus()
     }
 

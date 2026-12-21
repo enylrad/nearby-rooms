@@ -22,6 +22,8 @@ class LocalRooms(
 ) {
     val status: StateFlow<LinkStatus> = link.status
 
+    fun refreshStatus() = link.refreshStatus()
+
     /** The rooms around, kept up to date while collected. */
     val nearby: Flow<List<NearbyRoom>> = channelFlow {
         val rooms = linkedMapOf<String, NearbyRoom>()

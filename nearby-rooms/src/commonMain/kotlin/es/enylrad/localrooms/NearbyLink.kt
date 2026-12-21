@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.StateFlow
 interface NearbyLink {
     val status: StateFlow<LinkStatus>
 
+    /** Reads [status] again, such as after the user answers a permission request. */
+    fun refreshStatus() = Unit
+
     /** What happens on the link. A collector only gets the events sent after it starts collecting. */
     val events: Flow<LinkEvent>
 
