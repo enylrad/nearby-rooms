@@ -148,6 +148,10 @@ class AndroidNearbyLink(
         private const val ANDROID_17 = 37
         private const val PERMISSION_ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
 
+        /** Whether this phone can have rooms at all. Bluetooth is enough; Wi-Fi only makes them faster. */
+        fun isSupported(context: Context): Boolean =
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
+
         /** The runtime permissions to ask for on this phone, all of them needed. */
         fun requiredPermissions(): List<String> = buildList {
             add(Manifest.permission.ACCESS_FINE_LOCATION)
