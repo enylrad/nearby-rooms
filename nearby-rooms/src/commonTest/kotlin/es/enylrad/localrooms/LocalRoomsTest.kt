@@ -84,6 +84,22 @@ class LocalRoomsTest {
     }
 
     @Test
+    fun aMemberWhoIsBackBeforeTheHostNoticesTheDropStaysIn() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val lostPhone = phone().apply { joined(leo) }
+        host.lock()
+
+        // The same member from another endpoint: what the radio gives a phone that connects again.
+        val back = phone().joined(leo)
+        network.cut(lostPhone.link)
+        runCurrent()
+        host.send("welcome back")
+
+        assertEquals(listOf(true, true), host.members.value.map { it.isConnected })
+        assertEquals(Message("ana", "welcome back"), back.messages.first())
+    }
+
+    @Test
     fun aKickedMemberIsSentAwayAndCantComeBack() = runTest {
         val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
         val leoRoom = phone().joined(leo)

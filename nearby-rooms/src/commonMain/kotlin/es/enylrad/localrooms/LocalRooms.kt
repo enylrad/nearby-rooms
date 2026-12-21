@@ -56,15 +56,21 @@ class LocalRooms(
         me: Profile,
     ): JoinResult {
         val session = GuestSession(link, scope, room, me, appVersion).also { it.start() }
-        return withTimeoutOrNull(JOIN_TIMEOUT) { session.awaitAnswer() } ?: run {
-            session.leave()
-            JoinResult.Refused(JoinRefusal.UNREACHABLE)
+        var answer: JoinResult? = null
+        try {
+            answer = withTimeoutOrNull(JOIN_TIMEOUT) { session.awaitAnswer() }
+        } finally {
+            // Nobody waits for the answer any more, so this phone must not stay in the room.
+            if (answer == null) session.leave()
         }
+        return answer ?: JoinResult.Refused(JoinRefusal.UNREACHABLE)
     }
 
     private companion object {
         const val MIN_MEMBERS = 2
-        val JOIN_TIMEOUT = 15.seconds
+
+        /** A host still hanging up the old connection of a phone that comes back takes over ten seconds to answer. */
+        val JOIN_TIMEOUT = 25.seconds
     }
 }
 

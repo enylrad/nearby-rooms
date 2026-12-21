@@ -100,6 +100,12 @@ internal class HostSession(
             disconnectSoon(endpointId)
             return
         }
+        // They may be back before the host notices the drop. Forgetting the old endpoint keeps its late goodbye from
+        // counting as a new drop.
+        memberIds.filterValues { it == profile.id }.keys.forEach { oldEndpointId ->
+            memberIds.remove(oldEndpointId)
+            if (oldEndpointId != endpointId) link.disconnect(oldEndpointId)
+        }
         memberIds[endpointId] = profile.id
         val member = Member(profile.id, profile.name, isHost = false)
         val members = if (isReturning) {
