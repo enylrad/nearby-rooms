@@ -25,6 +25,11 @@ class InMemoryNetwork {
         }
     }
 
+    /** Loses all that [link] sends and receives without telling anyone, as when its radio goes off. */
+    fun mute(link: NearbyLink) {
+        (link as InMemoryLink).isMuted = true
+    }
+
     internal fun link(endpointId: String): InMemoryLink = links.first { it.endpointId == endpointId }
 
     internal fun others(link: InMemoryLink): List<InMemoryLink> = links.filter { it !== link }
@@ -38,6 +43,7 @@ internal class InMemoryLink(
     private var advertisedName: String? = null
     private var isDiscovering = false
     val connections = mutableSetOf<String>()
+    var isMuted = false
 
     override val status = MutableStateFlow(LinkStatus.READY)
     override val events = sharedEvents.asSharedFlow()
@@ -76,7 +82,9 @@ internal class InMemoryLink(
         endpointId: String,
         bytes: ByteArray,
     ) {
-        if (endpointId in connections) network.link(endpointId).emit(LinkEvent.Received(this.endpointId, bytes))
+        val other = network.link(endpointId)
+        if (endpointId !in connections || isMuted || other.isMuted) return
+        other.emit(LinkEvent.Received(this.endpointId, bytes))
     }
 
     override fun disconnect(endpointId: String) {

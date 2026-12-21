@@ -4,12 +4,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * One room on this phone. Link events and the calls of the app go through one queue, handled one at a time, so the
@@ -22,6 +24,9 @@ internal abstract class RoomSession(
     private val queue = Channel<() -> Unit>(Channel.UNLIMITED)
     private val incoming = Channel<Message>(Channel.UNLIMITED)
     private val jobs = mutableListOf<Job>()
+
+    /** Beats since each phone was last heard. */
+    private val silentBeats = mutableMapOf<String, Int>()
     protected val memberList = MutableStateFlow(emptyList<Member>())
     private val closed = MutableStateFlow<ClosedReason?>(null)
 
@@ -31,15 +36,47 @@ internal abstract class RoomSession(
 
     fun start() {
         jobs += scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            link.events.collect { event -> queue.send { onLinkEvent(event) } }
+            link.events.collect { event ->
+                queue.send {
+                    silentBeats.remove(event.endpointId)
+                    onLinkEvent(event)
+                }
+            }
+        }
+        jobs += scope.launch {
+            while (true) {
+                delay(BEAT_TIME)
+                post(::beat)
+            }
         }
         jobs += scope.launch { for (action in queue) action() }
         queue.trySend(::onStart)
     }
 
+    /** The endpoints of the phones this one talks to. */
+    protected abstract fun peers(): List<String>
+
     protected abstract fun onStart()
 
     protected abstract fun onLinkEvent(event: LinkEvent)
+
+    /**
+     * The radio can take the best part of a minute to notice that a phone went out of range, so the phones call each
+     * other all the time and one that has been silent for too long counts as gone.
+     */
+    private fun beat() {
+        peers().forEach { endpointId ->
+            val beats = (silentBeats[endpointId] ?: 0) + 1
+            silentBeats[endpointId] = beats
+            if (beats <= MAX_SILENT_BEATS) {
+                link.send(endpointId, Envelope.Ping.encode())
+            } else {
+                silentBeats.remove(endpointId)
+                link.disconnect(endpointId)
+                onLinkEvent(LinkEvent.Disconnected(endpointId))
+            }
+        }
+    }
 
     /** Runs [action] in the queue, after everything that came before it. */
     protected fun post(action: () -> Unit) {
@@ -56,5 +93,12 @@ internal abstract class RoomSession(
         incoming.close()
         queue.close()
         jobs.forEach { it.cancel() }
+    }
+
+    private companion object {
+        val BEAT_TIME = 4.seconds
+
+        /** With Bluetooth alone, messages can stop for some six seconds without anyone having left. */
+        const val MAX_SILENT_BEATS = 4
     }
 }

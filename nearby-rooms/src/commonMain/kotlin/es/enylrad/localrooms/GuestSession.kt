@@ -18,6 +18,9 @@ internal class GuestSession(
 
     suspend fun awaitAnswer(): JoinResult = answer.await()
 
+    /** Nobody until the host lets this phone in: joining has its own time limit. */
+    override fun peers(): List<String> = if (answer.isCompleted) listOf(hostId) else emptyList()
+
     override fun onStart() = link.connect(hostId)
 
     override fun onLinkEvent(event: LinkEvent) {
@@ -61,7 +64,7 @@ internal class GuestSession(
                 close(envelope.reason, JoinRefusal.UNREACHABLE)
             }
 
-            is Envelope.Hello -> Unit
+            is Envelope.Hello, is Envelope.Ping -> Unit
         }
     }
 

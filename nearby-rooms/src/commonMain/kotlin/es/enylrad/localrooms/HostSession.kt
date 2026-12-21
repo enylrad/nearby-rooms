@@ -20,6 +20,8 @@ internal class HostSession(
 
     override val myId = me.id
 
+    override fun peers(): List<String> = memberIds.keys.toList()
+
     override fun onStart() {
         memberList.value = listOf(Member(me.id, me.name, isHost = true))
         link.startAdvertising(name)

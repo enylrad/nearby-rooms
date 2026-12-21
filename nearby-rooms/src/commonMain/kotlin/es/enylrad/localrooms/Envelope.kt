@@ -47,6 +47,11 @@ internal sealed interface Envelope {
         val reason: ClosedReason,
     ) : Envelope
 
+    /** Says this phone is still there when it has nothing else to say. */
+    @Serializable
+    @SerialName("ping")
+    data object Ping : Envelope
+
     fun encode(): ByteArray = Json.encodeToString(serializer(), this).encodeToByteArray()
 
     companion object {
