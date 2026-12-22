@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * [NearbyLink] over Google Nearby Connections, by Bluetooth and Wi-Fi with no internet. [serviceId] keeps apart the
@@ -42,6 +43,13 @@ class AndroidNearbyLink(
     private val sharedEvents = MutableSharedFlow<LinkEvent>(extraBufferCapacity = Channel.UNLIMITED)
     private val linkStatus = MutableStateFlow(currentStatus())
 
+    /**
+     * The endpoints this phone has asked to connect to and hasn't let go of. Nearby can't take a request back, so one
+     * that nobody waits for any more is refused when its answer comes. Otherwise it would hold a connection that
+     * makes the next request to the same phone fail.
+     */
+    private val wantedEndpoints: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     override val status: StateFlow<LinkStatus> = linkStatus.asStateFlow()
     override val events = sharedEvents.asSharedFlow()
 
@@ -51,7 +59,8 @@ class AndroidNearbyLink(
 
     override fun startAdvertising(name: String) {
         val options = AdvertisingOptions.Builder().setStrategy(STRATEGY).build()
-        client.startAdvertising(name, serviceId, connections, options).addOnFailureListener(::onStartFailed)
+        client.startAdvertising(name, serviceId, incomingConnections, options)
+            .addOnFailureListener(::onStartFailed)
     }
 
     override fun stopAdvertising() = client.stopAdvertising()
@@ -64,8 +73,9 @@ class AndroidNearbyLink(
     override fun stopDiscovery() = client.stopDiscovery()
 
     override fun connect(endpointId: String) {
-        client.requestConnection(CONNECTION_NAME, endpointId, connections)
-            .addOnFailureListener { emit(LinkEvent.Disconnected(endpointId)) }
+        wantedEndpoints += endpointId
+        client.requestConnection(CONNECTION_NAME, endpointId, requestedConnections)
+            .addOnFailureListener { onRequestEnded(endpointId) }
     }
 
     override fun send(
@@ -75,7 +85,14 @@ class AndroidNearbyLink(
         client.sendPayload(endpointId, Payload.fromBytes(bytes))
     }
 
-    override fun disconnect(endpointId: String) = client.disconnectFromEndpoint(endpointId)
+    override fun disconnect(endpointId: String) {
+        wantedEndpoints -= endpointId
+        client.disconnectFromEndpoint(endpointId)
+    }
+
+    private fun onRequestEnded(endpointId: String) {
+        if (wantedEndpoints.remove(endpointId)) emit(LinkEvent.Disconnected(endpointId))
+    }
 
     private fun emit(event: LinkEvent) {
         sharedEvents.tryEmit(event)
@@ -123,8 +140,8 @@ class AndroidNearbyLink(
         ) = Unit
     }
 
-    /** Both sides accept every connection: who may stay in the room is up to the room itself. */
-    private val connections = object : ConnectionLifecycleCallback() {
+    /** The host accepts every connection: who may stay in the room is up to the room itself. */
+    private val incomingConnections = object : ConnectionLifecycleCallback() {
         override fun onConnectionInitiated(
             endpointId: String,
             info: ConnectionInfo,
@@ -144,6 +161,30 @@ class AndroidNearbyLink(
         )
 
         override fun onDisconnected(endpointId: String) = emit(LinkEvent.Disconnected(endpointId))
+    }
+
+    private val requestedConnections = object : ConnectionLifecycleCallback() {
+        override fun onConnectionInitiated(
+            endpointId: String,
+            info: ConnectionInfo,
+        ) {
+            if (endpointId in wantedEndpoints) {
+                client.acceptConnection(endpointId, payloads)
+            } else {
+                client.rejectConnection(endpointId)
+            }
+        }
+
+        override fun onConnectionResult(
+            endpointId: String,
+            resolution: ConnectionResolution,
+        ) = when {
+            !resolution.status.isSuccess -> onRequestEnded(endpointId)
+            endpointId in wantedEndpoints -> emit(LinkEvent.Connected(endpointId))
+            else -> client.disconnectFromEndpoint(endpointId)
+        }
+
+        override fun onDisconnected(endpointId: String) = onRequestEnded(endpointId)
     }
 
     companion object {

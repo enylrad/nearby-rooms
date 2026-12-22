@@ -32,7 +32,7 @@ interface NearbyLink {
         bytes: ByteArray,
     )
 
-    /** Ends a connection. Only the other side gets [LinkEvent.Disconnected]. */
+    /** Ends a connection, or gives up on one still being made. Only the other side gets [LinkEvent.Disconnected]. */
     fun disconnect(endpointId: String)
 }
 
