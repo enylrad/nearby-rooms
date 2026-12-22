@@ -7,11 +7,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.nearby.Nearby
 import com.google.android.gms.nearby.connection.AdvertisingOptions
 import com.google.android.gms.nearby.connection.ConnectionInfo
 import com.google.android.gms.nearby.connection.ConnectionLifecycleCallback
 import com.google.android.gms.nearby.connection.ConnectionResolution
+import com.google.android.gms.nearby.connection.ConnectionsStatusCodes
 import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo
 import com.google.android.gms.nearby.connection.DiscoveryOptions
 import com.google.android.gms.nearby.connection.EndpointDiscoveryCallback
@@ -49,14 +51,14 @@ class AndroidNearbyLink(
 
     override fun startAdvertising(name: String) {
         val options = AdvertisingOptions.Builder().setStrategy(STRATEGY).build()
-        client.startAdvertising(name, serviceId, connections, options).addOnFailureListener { refreshStatus() }
+        client.startAdvertising(name, serviceId, connections, options).addOnFailureListener(::onStartFailed)
     }
 
     override fun stopAdvertising() = client.stopAdvertising()
 
     override fun startDiscovery() {
         val options = DiscoveryOptions.Builder().setStrategy(STRATEGY).build()
-        client.startDiscovery(serviceId, discovery, options).addOnFailureListener { refreshStatus() }
+        client.startDiscovery(serviceId, discovery, options).addOnFailureListener(::onStartFailed)
     }
 
     override fun stopDiscovery() = client.stopDiscovery()
@@ -77,6 +79,13 @@ class AndroidNearbyLink(
 
     private fun emit(event: LinkEvent) {
         sharedEvents.tryEmit(event)
+    }
+
+    /** A missing permission or a radio that is off says more than the failure they cause. */
+    private fun onStartFailed(failure: Exception) {
+        val isAlreadyRunning = (failure as? ApiException)?.statusCode in ALREADY_RUNNING
+        val status = currentStatus()
+        linkStatus.value = if (status == LinkStatus.READY && !isAlreadyRunning) LinkStatus.START_FAILED else status
     }
 
     private fun currentStatus(): LinkStatus {
@@ -143,6 +152,10 @@ class AndroidNearbyLink(
 
         /** Rooms name the guest themselves, so the name Nearby shows the host doesn't matter. */
         private const val CONNECTION_NAME = "guest"
+        private val ALREADY_RUNNING = setOf(
+            ConnectionsStatusCodes.STATUS_ALREADY_ADVERTISING,
+            ConnectionsStatusCodes.STATUS_ALREADY_DISCOVERING,
+        )
         private const val ANDROID_17 = 37
         private const val PERMISSION_ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
 
@@ -150,8 +163,12 @@ class AndroidNearbyLink(
         fun isSupported(context: Context): Boolean =
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
 
-        /** The runtime permissions to ask for on this phone, all of them needed. */
+        /**
+         * The runtime permissions to ask for on this phone, all of them needed. Since Android 12 the system may ignore
+         * a request for the precise location that doesn't come with the approximate one.
+         */
         fun requiredPermissions(): List<String> = buildList {
+            add(Manifest.permission.ACCESS_COARSE_LOCATION)
             add(Manifest.permission.ACCESS_FINE_LOCATION)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 add(Manifest.permission.BLUETOOTH_ADVERTISE)

@@ -30,6 +30,14 @@ class InMemoryNetwork {
         (link as InMemoryLink).isMuted = true
     }
 
+    /** Makes [link] fail to advertise and to look for others, or work again. */
+    fun refuseStarts(
+        link: NearbyLink,
+        isRefusing: Boolean,
+    ) {
+        (link as InMemoryLink).isRefusingStarts = isRefusing
+    }
+
     internal fun link(endpointId: String): InMemoryLink = links.first { it.endpointId == endpointId }
 
     internal fun others(link: InMemoryLink): List<InMemoryLink> = links.filter { it !== link }
@@ -44,11 +52,17 @@ internal class InMemoryLink(
     private var isDiscovering = false
     val connections = mutableSetOf<String>()
     var isMuted = false
+    var isRefusingStarts = false
 
     override val status = MutableStateFlow(LinkStatus.READY)
     override val events = sharedEvents.asSharedFlow()
 
+    override fun refreshStatus() {
+        status.value = LinkStatus.READY
+    }
+
     override fun startAdvertising(name: String) {
+        if (isRefusingStarts) return failToStart()
         advertisedName = name
         network.others(this).filter { it.isDiscovering }.forEach { it.emit(LinkEvent.Found(endpointId, name)) }
     }
@@ -59,6 +73,7 @@ internal class InMemoryLink(
     }
 
     override fun startDiscovery() {
+        if (isRefusingStarts) return failToStart()
         isDiscovering = true
         network.others(this).forEach { other ->
             other.advertisedName?.let { name -> emit(LinkEvent.Found(other.endpointId, name)) }
@@ -92,6 +107,10 @@ internal class InMemoryLink(
         val other = network.link(endpointId)
         other.connections -= this.endpointId
         other.emit(LinkEvent.Disconnected(this.endpointId))
+    }
+
+    private fun failToStart() {
+        status.value = LinkStatus.START_FAILED
     }
 
     fun emit(event: LinkEvent) {

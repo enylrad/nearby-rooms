@@ -40,6 +40,9 @@ enum class LinkStatus {
     READY,
     MISSING_PERMISSION,
     RADIO_OFF,
+
+    /** Everything is on and allowed, yet the system refused to advertise or to look for others. */
+    START_FAILED,
 }
 
 sealed interface LinkEvent {
