@@ -1,8 +1,9 @@
 package es.enylrad.localrooms
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
 internal class HostSession(
@@ -15,6 +16,9 @@ internal class HostSession(
 ) : RoomSession(link, scope),
     HostedRoom {
     private val memberIds = mutableMapOf<String, String>()
+
+    /** Every phone connected to this one, let into the room or not. */
+    private val connectedEndpoints = mutableSetOf<String>()
     private val kickedIds = mutableSetOf<String>()
     private var isLocked = false
 
@@ -29,6 +33,8 @@ internal class HostSession(
 
     override fun onLinkEvent(event: LinkEvent) {
         when (event) {
+            is LinkEvent.Connected -> connectedEndpoints += event.endpointId
+
             is LinkEvent.Received -> when (val envelope = Envelope.decode(event.bytes)) {
                 is Envelope.Hello -> admit(event.endpointId, envelope)
 
@@ -40,6 +46,7 @@ internal class HostSession(
             }
 
             is LinkEvent.Disconnected -> {
+                connectedEndpoints -= event.endpointId
                 val memberId = memberIds.remove(event.endpointId) ?: return
                 // Before the door closes a member who drops just leaves; after, their place waits for them.
                 publish(
@@ -67,7 +74,7 @@ internal class HostSession(
         memberIds.entries.firstOrNull { it.value == memberId }?.key?.let { endpointId ->
             memberIds.remove(endpointId)
             link.send(endpointId, Envelope.Closed(ClosedReason.KICKED).encode())
-            disconnectSoon(endpointId)
+            hangUpSoon(setOf(endpointId))
         }
         publish(memberList.value.filterNot { it.id == memberId })
     }
@@ -76,10 +83,7 @@ internal class HostSession(
         link.stopAdvertising()
         val closed = Envelope.Closed(ClosedReason.HOST_LEFT).encode()
         memberIds.keys.forEach { endpointId -> link.send(endpointId, closed) }
-        scope.launch {
-            delay(GOODBYE_TIME)
-            link.stopAll()
-        }
+        hangUpSoon(connectedEndpoints.toSet())
         finish(ClosedReason.LEFT)
     }
 
@@ -99,7 +103,7 @@ internal class HostSession(
         }
         if (refusal != null) {
             link.send(endpointId, Envelope.Refused(refusal).encode())
-            disconnectSoon(endpointId)
+            hangUpSoon(setOf(endpointId))
             return
         }
         // They may be back before the host notices the drop. Forgetting the old endpoint keeps its late goodbye from
@@ -134,11 +138,20 @@ internal class HostSession(
         memberIds.keys.forEach { endpointId -> link.send(endpointId, bytes) }
     }
 
-    /** Leaves time for the last message to arrive, in case the guest doesn't hang up by itself. */
-    private fun disconnectSoon(endpointId: String) {
-        scope.launch {
-            delay(GOODBYE_TIME)
-            link.disconnect(endpointId)
+    /**
+     * Leaves time for the last message to arrive, then hangs up on whoever hasn't done it by themselves. Only on them:
+     * by then this phone may be in another room, and a phone that hung up may be back in it.
+     */
+    private fun hangUpSoon(endpointIds: Set<String>) {
+        // Undispatched, so that it hears every hang-up from now on.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val stillConnected = endpointIds.toMutableSet()
+            withTimeoutOrNull(GOODBYE_TIME) {
+                link.events.collect { event ->
+                    if (event is LinkEvent.Disconnected) stillConnected -= event.endpointId
+                }
+            }
+            stillConnected.forEach(link::disconnect)
         }
     }
 

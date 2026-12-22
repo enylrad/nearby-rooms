@@ -75,8 +75,6 @@ class AndroidNearbyLink(
 
     override fun disconnect(endpointId: String) = client.disconnectFromEndpoint(endpointId)
 
-    override fun stopAll() = client.stopAllEndpoints()
-
     private fun emit(event: LinkEvent) {
         sharedEvents.tryEmit(event)
     }

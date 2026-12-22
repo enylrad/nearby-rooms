@@ -34,8 +34,6 @@ interface NearbyLink {
 
     /** Ends a connection. Only the other side gets [LinkEvent.Disconnected]. */
     fun disconnect(endpointId: String)
-
-    fun stopAll()
 }
 
 enum class LinkStatus {

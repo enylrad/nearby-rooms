@@ -2,11 +2,14 @@ package es.enylrad.localrooms
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.seconds
 
 class LocalRoomsTest {
     private val network = InMemoryNetwork()
@@ -130,6 +133,25 @@ class LocalRoomsTest {
         assertEquals(ClosedReason.HOST_LEFT, leoRoom.closedReason.value)
     }
 
+    @Test
+    fun leavingARoomDoesNotTakeDownTheNextOne() = runTest {
+        val hostPhone = phone()
+        val leoPhone = phone()
+        val firstRoom = hostPhone.rooms.create(name = "First room", me = ana, maxMembers = 4)
+        leoPhone.joined(leo)
+
+        firstRoom.leave()
+        val secondRoom = hostPhone.rooms.create(name = "Second room", me = ana, maxMembers = 4)
+        runCurrent()
+        val leoRoom = leoPhone.joined(leo)
+        advanceTimeBy(AFTER_GOODBYE)
+        runCurrent()
+
+        assertEquals(listOf(true, true), secondRoom.members.value.map { it.isConnected })
+        assertNull(leoRoom.closedReason.value)
+        assertIs<JoinResult.Joined>(phone().joinFirst(eva))
+    }
+
     private fun TestScope.phone(appVersion: Int = APP_VERSION): Phone {
         val link = network.newLink()
         return Phone(link, LocalRooms(link, appVersion, backgroundScope))
@@ -146,5 +168,8 @@ class LocalRoomsTest {
 
     private companion object {
         const val APP_VERSION = 7
+
+        /** Well past the time a host gives the guests of a room it left to hang up. */
+        val AFTER_GOODBYE = 10.seconds
     }
 }

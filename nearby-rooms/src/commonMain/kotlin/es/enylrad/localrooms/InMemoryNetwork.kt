@@ -94,12 +94,6 @@ internal class InMemoryLink(
         other.emit(LinkEvent.Disconnected(this.endpointId))
     }
 
-    override fun stopAll() {
-        stopAdvertising()
-        stopDiscovery()
-        connections.toList().forEach(::disconnect)
-    }
-
     fun emit(event: LinkEvent) {
         sharedEvents.tryEmit(event)
     }
