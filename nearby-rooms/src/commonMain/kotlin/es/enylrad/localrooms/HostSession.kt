@@ -2,6 +2,7 @@ package es.enylrad.localrooms
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
@@ -16,6 +17,9 @@ internal class HostSession(
 ) : RoomSession(link, scope),
     HostedRoom {
     private val memberIds = mutableMapOf<String, String>()
+
+    /** The key each member came in with, by their id. */
+    private val memberKeys = mutableMapOf<String, String>()
 
     /** Every phone connected to this one, let into the room or not. */
     private val connectedEndpoints = mutableSetOf<String>()
@@ -33,7 +37,7 @@ internal class HostSession(
 
     override fun onLinkEvent(event: LinkEvent) {
         when (event) {
-            is LinkEvent.Connected -> connectedEndpoints += event.endpointId
+            is LinkEvent.Connected -> onConnected(event.endpointId)
 
             is LinkEvent.Received -> when (val envelope = Envelope.decode(event.bytes)) {
                 is Envelope.Hello -> admit(event.endpointId, envelope)
@@ -53,6 +57,7 @@ internal class HostSession(
                     if (isLocked) {
                         memberList.value.map { if (it.id == memberId) it.copy(isConnected = false) else it }
                     } else {
+                        memberKeys -= memberId
                         memberList.value.filterNot { it.id == memberId }
                     },
                 )
@@ -71,6 +76,7 @@ internal class HostSession(
 
     override fun kick(memberId: String) = post {
         kickedIds += memberId
+        memberKeys -= memberId
         memberIds.entries.firstOrNull { it.value == memberId }?.key?.let { endpointId ->
             memberIds.remove(endpointId)
             link.send(endpointId, Envelope.Closed(ClosedReason.KICKED).encode())
@@ -87,12 +93,35 @@ internal class HostSession(
         finish(ClosedReason.LEFT)
     }
 
+    /**
+     * Any phone nearby can connect, so one that takes more room than it could be given, or that doesn't say who it is
+     * in the time a guest takes to, is hung up on.
+     */
+    private fun onConnected(endpointId: String) {
+        if (connectedEndpoints.size >= maxMembers + SPARE_CONNECTIONS) return hangUp(endpointId)
+        connectedEndpoints += endpointId
+        scope.launch {
+            delay(HELLO_TIME)
+            post { if (endpointId in connectedEndpoints && endpointId !in memberIds) hangUp(endpointId) }
+        }
+    }
+
+    private fun hangUp(endpointId: String) {
+        connectedEndpoints -= endpointId
+        link.disconnect(endpointId)
+    }
+
     private fun admit(
         endpointId: String,
         hello: Envelope.Hello,
     ) {
         val profile = hello.profile
+        // One phone, one seat: another name from the same connection is somebody making members up.
+        if (memberIds[endpointId]?.let { seatedAs -> seatedAs != profile.id } == true) return
         val isReturning = memberList.value.any { it.id == profile.id }
+        // Every member knows the ids of the others, so only the key says that a phone is the one that left.
+        val isImpostor = profile.id == me.id || (isReturning && memberKeys[profile.id] != profile.key)
+        if (isImpostor || !profile.fitsInARoom()) return hangUp(endpointId)
         val refusal = when {
             hello.protocol != Envelope.PROTOCOL || hello.appVersion != appVersion -> JoinRefusal.VERSION_MISMATCH
             profile.id in kickedIds -> JoinRefusal.KICKED
@@ -113,6 +142,7 @@ internal class HostSession(
             if (oldEndpointId != endpointId) link.disconnect(oldEndpointId)
         }
         memberIds[endpointId] = profile.id
+        memberKeys[profile.id] = profile.key
         val member = Member(profile.id, profile.name, isHost = false)
         val members = if (isReturning) {
             memberList.value.map { if (it.id == profile.id) member else it }
@@ -155,7 +185,23 @@ internal class HostSession(
         }
     }
 
+    /** A guest's app never sends more than this, and what a member is called goes to every phone on every change. */
+    private fun Profile.fitsInARoom(): Boolean =
+        id.length in 1..MAX_ID_LENGTH && name.length <= MAX_NAME_LENGTH && key.length <= MAX_ID_LENGTH
+
     private companion object {
         val GOODBYE_TIME = 2.seconds
+
+        /** A guest says hello as soon as it connects, so this is long even for a slow radio. */
+        val HELLO_TIME = 10.seconds
+
+        /** For members who come back before their old connection is gone, and for phones on their way out. */
+        const val SPARE_CONNECTIONS = 2
+
+        /** Room for a UUID and more. */
+        const val MAX_ID_LENGTH = 64
+
+        /** Longer than any app would let a player type. */
+        const val MAX_NAME_LENGTH = 40
     }
 }

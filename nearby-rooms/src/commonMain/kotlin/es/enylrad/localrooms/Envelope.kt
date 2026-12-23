@@ -55,7 +55,7 @@ internal sealed interface Envelope {
     fun encode(): ByteArray = Json.encodeToString(serializer(), this).encodeToByteArray()
 
     companion object {
-        const val PROTOCOL = 1
+        const val PROTOCOL = 2
 
         /** Null for bytes that are not an envelope, so a stranger can't break the room. */
         fun decode(bytes: ByteArray): Envelope? =

@@ -45,12 +45,15 @@ internal class GuestSession(
 
     private fun onEnvelope(envelope: Envelope) {
         when (envelope) {
-            is Envelope.Welcome -> {
+            is Envelope.Welcome -> if (envelope.members.isMyRoom()) {
                 memberList.value = envelope.members
                 answer.complete(JoinResult.Joined(this))
+            } else {
+                link.disconnect(hostId)
+                close(ClosedReason.LEFT, JoinRefusal.UNREACHABLE)
             }
 
-            is Envelope.Members -> memberList.value = envelope.members
+            is Envelope.Members -> if (envelope.members.isMyRoom()) memberList.value = envelope.members
 
             is Envelope.Text -> deliver(Message(envelope.from, envelope.text))
 
@@ -67,6 +70,10 @@ internal class GuestSession(
             is Envelope.Hello, is Envelope.Ping -> Unit
         }
     }
+
+    /** Whether the list is one a host would send this phone: with one host, this phone as a guest and nobody twice. */
+    private fun List<Member>.isMyRoom(): Boolean =
+        count { it.isHost } == 1 && any { it.id == myId && !it.isHost } && distinctBy { it.id }.size == size
 
     /** Ends the session, answering [refusal] if the host hadn't let this phone in yet. */
     private fun close(

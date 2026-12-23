@@ -131,7 +131,9 @@ class AndroidNearbyLink(
             endpointId: String,
             payload: Payload,
         ) {
-            payload.asBytes()?.let { bytes -> emit(LinkEvent.Received(endpointId, bytes)) }
+            val bytes = payload.asBytes()
+            // Rooms only talk in bytes. Anything else is not theirs, and Nearby would go on receiving it to the end.
+            if (bytes == null) client.cancelPayload(payload.id) else emit(LinkEvent.Received(endpointId, bytes))
         }
 
         override fun onPayloadTransferUpdate(
