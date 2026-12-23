@@ -41,5 +41,19 @@ val link = AndroidNearbyLink(context, serviceId = context.packageName)
 // Call link.refreshStatus() when the app comes back to the front.
 ```
 
+On iPhone and iPad it is `IosNearbyLink`, over the same library, so both kinds of phone share a room:
+
+```kotlin
+val link = IosNearbyLink(radio) // radio: a NearbyRadio, which the app writes in Swift
+// Call IosNearbyLink.requestPermission { link.refreshStatus() } first: it asks for Bluetooth.
+```
+
+- Google Nearby Connections for iOS is a Swift package, which Kotlin can't call. The app adds it, and its
+  `NearbyRadio` only passes the calls on to it and the events back: every decision stays in `IosNearbyLink`.
+- Give the radio the service ID the Android app uses, and declare in `Info.plist` what the system asks for:
+  `NSBluetoothAlwaysUsageDescription`, `NSLocalNetworkUsageDescription`, and under `NSBonjourServices` the type that
+  comes from the service ID: `_`, the first six bytes of its SHA-256 as upper-case hexadecimal, and `._tcp`.
+- With an Android phone it goes by Bluetooth, or by Wi-Fi when both are on the same network.
+
 `NearbyLink` is the radio, one for each platform. `InMemoryNetwork` gives links that always reach each other, for
 tests.
