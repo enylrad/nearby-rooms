@@ -207,12 +207,15 @@ class AndroidNearbyLink(
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
 
         /**
-         * The runtime permissions to ask for on this phone, all of them needed. Since Android 12 the system may ignore
-         * a request for the precise location that doesn't come with the approximate one.
+         * The runtime permissions to ask for on this phone, all of them needed. Location is one of them only up to
+         * Android 12, where a scan for phones nearby isn't allowed without it; since that version the system may
+         * ignore a request for the precise location that doesn't come with the approximate one.
          */
         fun requiredPermissions(): List<String> = buildList {
-            add(Manifest.permission.ACCESS_COARSE_LOCATION)
-            add(Manifest.permission.ACCESS_FINE_LOCATION)
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+                add(Manifest.permission.ACCESS_COARSE_LOCATION)
+                add(Manifest.permission.ACCESS_FINE_LOCATION)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 add(Manifest.permission.BLUETOOTH_ADVERTISE)
                 add(Manifest.permission.BLUETOOTH_CONNECT)
