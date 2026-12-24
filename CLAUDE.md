@@ -10,7 +10,8 @@ The rules that hold in any repository of the owner (working together, code, test
 ## What is particular here
 
 - **The public API is a promise.** Everything public has KDoc and is there because an app needs it; the rest is
-  `internal`. What breaks an app that uses it says so in the pull request.
+  `internal`. The compiler refuses a declaration that doesn't say which of the two it is, and detekt a public one
+  without KDoc. What breaks an app that uses it says so in the pull request.
 - **What travels between phones is a promise too.** `Envelope` and the types inside it are read by phones with other
   versions of the library. A change in their shape raises `Envelope.PROTOCOL` and breaks: two versions stop meeting.
 - **The documents change with the code**, in the same pull request: the README, and the guide that tells what changed.
