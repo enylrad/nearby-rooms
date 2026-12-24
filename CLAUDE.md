@@ -15,7 +15,8 @@ The rules that hold in any repository of the owner (working together, code, test
 - **What travels between phones is a promise too.** `Envelope` and the types inside it are read by phones with other
   versions of the library. A change in their shape raises `Envelope.PROTOCOL` and breaks: two versions stop meeting.
 - **The documents change with the code**, in the same pull request: the README, the guide in `docs/` that tells what
-  changed. A decision that is expensive to undo comes with its file in `docs/adr/`.
+  changed, and `CHANGELOG.md` when an app would notice. A decision that is expensive to undo comes with its file in
+  `docs/adr/`.
 - **The radio is the only part that touches a platform**: it is a `NearbyLink`. Rooms, members and messages are common
   code, tested with `InMemoryNetwork`.
 - **Kotlin is not raised lightly.** An app can't use a library built with a newer Kotlin than its own.
