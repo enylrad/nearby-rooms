@@ -2,9 +2,11 @@ plugins {
     base
     alias(libs.plugins.android.kmp.library) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.dokka) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.maven.publish) apply false
 }
 
 ktlint {

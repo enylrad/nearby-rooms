@@ -8,10 +8,12 @@ agp = "9.5.2"
 kotlin = "2.4.20"
 # The last detekt made for Kotlin 2.4; 1.23, the last stable one, does not read it. It is raised with Kotlin.
 detekt = "2.0.0-alpha.7"
+dokka = "2.3.1"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.12.0"
 ktlint = "1.8.0"
 ktlintGradle = "14.2.0"
+mavenPublish = "0.37.0"
 playServicesNearby = "19.5.1"
 
 [libraries]
@@ -31,9 +33,11 @@ ktlint-gradlePlugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle"
 [plugins]
 android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublish" }
 
 # Convention plugins (build-logic).
 buildlogic-kmp-library = { id = "buildlogic.kmp.library" }
