@@ -2,6 +2,9 @@
 compileSdk = "37"
 # Android 8. The radio has never been tried on anything older, so nothing older is promised.
 minSdk = "26"
+# The lowest compileSdk of an app that uses the library. Android 12 is the first to know `usesPermissionFlags`, which
+# the manifest of the library needs.
+minCompileSdk = "31"
 
 agp = "9.5.2"
 # An app can't use a library built with a newer Kotlin than its own, so raising this one is a minor version at least.
