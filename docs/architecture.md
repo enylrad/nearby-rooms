@@ -125,8 +125,9 @@ The name of a room travels outside the messages, in what Nearby Connections adve
 
 ## A phone that is not a friend
 
-Any phone nearby that knows the service ID can connect to a host. What keeps it from breaking a room, each with its
-test in `HostilePeerTest` or `EnvelopeTest`:
+Any phone nearby that knows the service ID can connect to a host. What keeps it from breaking a room is below.
+`HostilePeerTest` and `EnvelopeTest` hold most of it. Nothing tests yet the limit of connections, the lengths of an
+`id` and a `key`, or what a guest believes.
 
 - Bytes that are not one of the messages above are ignored, and so is any message but `hello` with a field too many.
 - The host takes `maxMembers` connections and two more, and hangs up on the rest.
