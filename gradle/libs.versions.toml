@@ -1,11 +1,11 @@
 [versions]
 compileSdk = "37"
+# Android 8. The radio has never been tried on anything older, so nothing older is promised.
 minSdk = "26"
 
 agp = "9.5.2"
 # An app can't use a library built with a newer Kotlin than its own, so raising this one is a minor version at least.
 kotlin = "2.4.20"
-coreKtx = "1.19.1"
 # The last detekt made for Kotlin 2.4; 1.23, the last stable one, does not read it. It is raised with Kotlin.
 detekt = "2.0.0-alpha.7"
 kotlinxCoroutines = "1.11.0"
@@ -15,10 +15,10 @@ ktlintGradle = "14.2.0"
 playServicesNearby = "19.5.1"
 
 [libraries]
-androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 play-services-nearby = { group = "com.google.android.gms", name = "play-services-nearby", version.ref = "playServicesNearby" }
 

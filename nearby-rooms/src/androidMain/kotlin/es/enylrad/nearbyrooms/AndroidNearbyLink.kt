@@ -5,8 +5,6 @@ import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.core.content.ContextCompat
-import androidx.core.content.getSystemService
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.nearby.Nearby
 import com.google.android.gms.nearby.connection.AdvertisingOptions
@@ -114,9 +112,9 @@ public class AndroidNearbyLink(
 
     private fun currentStatus(): LinkStatus {
         val isMissingPermission = requiredPermissions().any { permission ->
-            ContextCompat.checkSelfPermission(appContext, permission) != PackageManager.PERMISSION_GRANTED
+            appContext.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED
         }
-        val isBluetoothOn = appContext.getSystemService<BluetoothManager>()?.adapter?.isEnabled == true
+        val isBluetoothOn = appContext.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
         return when {
             isMissingPermission -> LinkStatus.MISSING_PERMISSION
             !isBluetoothOn -> LinkStatus.RADIO_OFF
