@@ -15,17 +15,19 @@ import kotlin.time.Duration.Companion.seconds
  * Rooms between phones close to each other, with no internet. Create one, or find the ones around and join one.
  * Only apps with the same [appVersion] meet in a room, so that they all understand the same messages.
  */
-class NearbyRooms(
+public class NearbyRooms(
     private val link: NearbyLink,
     private val appVersion: Int,
     private val scope: CoroutineScope,
 ) {
-    val status: StateFlow<LinkStatus> = link.status
+    public val status: StateFlow<LinkStatus> = link.status
 
-    fun refreshStatus() = link.refreshStatus()
+    public fun refreshStatus() {
+        link.refreshStatus()
+    }
 
     /** The rooms around, kept up to date while collected. */
-    val nearby: Flow<List<FoundRoom>> = channelFlow {
+    public val nearby: Flow<List<FoundRoom>> = channelFlow {
         val rooms = linkedMapOf<String, FoundRoom>()
         launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
@@ -42,7 +44,7 @@ class NearbyRooms(
         awaitClose { link.stopDiscovery() }
     }
 
-    fun create(
+    public fun create(
         name: String,
         me: Profile,
         maxMembers: Int,
@@ -51,7 +53,7 @@ class NearbyRooms(
         return HostSession(link, scope, name, me, maxMembers, appVersion).also { it.start() }
     }
 
-    suspend fun join(
+    public suspend fun join(
         room: FoundRoom,
         me: Profile,
     ): JoinResult {
@@ -74,23 +76,23 @@ class NearbyRooms(
     }
 }
 
-data class FoundRoom(
+public data class FoundRoom(
     val endpointId: String,
     val name: String,
 )
 
-sealed interface JoinResult {
-    data class Joined(
+public sealed interface JoinResult {
+    public data class Joined(
         val room: Room,
     ) : JoinResult
 
-    data class Refused(
+    public data class Refused(
         val reason: JoinRefusal,
     ) : JoinResult
 }
 
 @Serializable
-enum class JoinRefusal {
+public enum class JoinRefusal {
     FULL,
     LOCKED,
     KICKED,

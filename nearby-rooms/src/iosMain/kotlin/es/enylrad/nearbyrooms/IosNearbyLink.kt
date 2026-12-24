@@ -6,6 +6,7 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,11 +23,11 @@ import platform.posix.memcpy
  * share. It reaches the phones that `AndroidNearbyLink` reaches when [radio] has the service ID they use. The app
  * calls [requestPermission] before creating or joining a room.
  */
-class IosNearbyLink internal constructor(
+public class IosNearbyLink internal constructor(
     private val radio: NearbyRadio,
     private val bluetooth: BluetoothAccess,
 ) : NearbyLink {
-    constructor(radio: NearbyRadio) : this(radio, SystemBluetooth)
+    public constructor(radio: NearbyRadio) : this(radio, SystemBluetooth)
 
     private val sharedEvents = MutableSharedFlow<LinkEvent>(extraBufferCapacity = Channel.UNLIMITED)
     private val linkStatus = MutableStateFlow(bluetooth.status())
@@ -39,7 +40,7 @@ class IosNearbyLink internal constructor(
     private val wantedEndpoints = MutableStateFlow(emptySet<String>())
 
     override val status: StateFlow<LinkStatus> = linkStatus.asStateFlow()
-    override val events = sharedEvents.asSharedFlow()
+    override val events: Flow<LinkEvent> = sharedEvents.asSharedFlow()
 
     init {
         radio.listener = RadioListener()
@@ -50,13 +51,21 @@ class IosNearbyLink internal constructor(
         linkStatus.value = bluetooth.status()
     }
 
-    override fun startAdvertising(name: String) = radio.startAdvertising(name)
+    override fun startAdvertising(name: String) {
+        radio.startAdvertising(name)
+    }
 
-    override fun stopAdvertising() = radio.stopAdvertising()
+    override fun stopAdvertising() {
+        radio.stopAdvertising()
+    }
 
-    override fun startDiscovery() = radio.startDiscovery()
+    override fun startDiscovery() {
+        radio.startDiscovery()
+    }
 
-    override fun stopDiscovery() = radio.stopDiscovery()
+    override fun stopDiscovery() {
+        radio.stopDiscovery()
+    }
 
     override fun connect(endpointId: String) {
         wantedEndpoints.update { it + endpointId }
@@ -66,7 +75,9 @@ class IosNearbyLink internal constructor(
     override fun send(
         endpointId: String,
         bytes: ByteArray,
-    ) = radio.send(endpointId, bytes.toNSData())
+    ) {
+        radio.send(endpointId, bytes.toNSData())
+    }
 
     override fun disconnect(endpointId: String) {
         wantedEndpoints.update { it - endpointId }
@@ -116,12 +127,14 @@ class IosNearbyLink internal constructor(
         }
     }
 
-    companion object {
+    public companion object {
         /**
          * Asks the user to let the app use Bluetooth, and calls [onAnswered] after they answer. iOS asks only once:
          * after a no, this opens the app's settings, the one place where it can still be allowed.
          */
-        fun requestPermission(onAnswered: () -> Unit) = SystemBluetooth.request(onAnswered)
+        public fun requestPermission(onAnswered: () -> Unit) {
+            SystemBluetooth.request(onAnswered)
+        }
     }
 }
 

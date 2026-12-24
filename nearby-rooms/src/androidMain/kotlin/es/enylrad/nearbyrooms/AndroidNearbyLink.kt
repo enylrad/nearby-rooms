@@ -22,6 +22,7 @@ import com.google.android.gms.nearby.connection.PayloadCallback
 import com.google.android.gms.nearby.connection.PayloadTransferUpdate
 import com.google.android.gms.nearby.connection.Strategy
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap
  * rooms of different apps: use the app's package name. The app asks for [requiredPermissions] before creating or
  * joining a room, and calls [refreshStatus] when it comes back to the front.
  */
-class AndroidNearbyLink(
+public class AndroidNearbyLink(
     context: Context,
     private val serviceId: String,
 ) : NearbyLink {
@@ -51,7 +52,7 @@ class AndroidNearbyLink(
     private val wantedEndpoints: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     override val status: StateFlow<LinkStatus> = linkStatus.asStateFlow()
-    override val events = sharedEvents.asSharedFlow()
+    override val events: Flow<LinkEvent> = sharedEvents.asSharedFlow()
 
     override fun refreshStatus() {
         linkStatus.value = currentStatus()
@@ -63,14 +64,18 @@ class AndroidNearbyLink(
             .addOnFailureListener(::onStartFailed)
     }
 
-    override fun stopAdvertising() = client.stopAdvertising()
+    override fun stopAdvertising() {
+        client.stopAdvertising()
+    }
 
     override fun startDiscovery() {
         val options = DiscoveryOptions.Builder().setStrategy(STRATEGY).build()
         client.startDiscovery(serviceId, discovery, options).addOnFailureListener(::onStartFailed)
     }
 
-    override fun stopDiscovery() = client.stopDiscovery()
+    override fun stopDiscovery() {
+        client.stopDiscovery()
+    }
 
     override fun connect(endpointId: String) {
         wantedEndpoints += endpointId
@@ -189,7 +194,7 @@ class AndroidNearbyLink(
         override fun onDisconnected(endpointId: String) = onRequestEnded(endpointId)
     }
 
-    companion object {
+    public companion object {
         /** One host and up to several guests, over Bluetooth first and Wi-Fi when both phones can. */
         private val STRATEGY = Strategy.P2P_STAR
 
@@ -203,7 +208,7 @@ class AndroidNearbyLink(
         private const val PERMISSION_ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
 
         /** Whether this phone can have rooms at all. Bluetooth is enough; Wi-Fi only makes them faster. */
-        fun isSupported(context: Context): Boolean =
+        public fun isSupported(context: Context): Boolean =
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
 
         /**
@@ -211,7 +216,7 @@ class AndroidNearbyLink(
          * Android 12, where a scan for phones nearby isn't allowed without it; since that version the system may
          * ignore a request for the precise location that doesn't come with the approximate one.
          */
-        fun requiredPermissions(): List<String> = buildList {
+        public fun requiredPermissions(): List<String> = buildList {
             if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
                 add(Manifest.permission.ACCESS_COARSE_LOCATION)
                 add(Manifest.permission.ACCESS_FINE_LOCATION)
