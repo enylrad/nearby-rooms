@@ -21,7 +21,10 @@ The rules that hold in any repository of the owner (working together, code, test
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>` or
   `release/<version>`. Pull requests into `develop` are squashed. `master` holds released versions only, and is born
   with the first one.
-- Nothing is published without the owner: they press Publish in Maven Central.
+- The version is `VERSION_NAME` in `gradle.properties`, a snapshot between releases. `./gradlew publishToMavenLocal`
+  publishes on this computer what a release would upload.
+- Nothing is published without the owner: they start `.github/workflows/release.yml`, which signs and uploads, and
+  they press Publish in Maven Central.
 
 ## Checks
 

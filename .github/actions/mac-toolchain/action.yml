@@ -1,0 +1,22 @@
+# What a job on a Mac builds with. CI and the release share it, so that what is uploaded is built with what was tested.
+name: Mac toolchain
+description: Chooses the Xcode and the JDK that a job on a Mac builds with.
+
+runs:
+  using: composite
+  steps:
+    # The one this version of Kotlin is tested with: they change together.
+    - name: Xcode
+      shell: bash
+      run: echo "DEVELOPER_DIR=/Applications/Xcode_26.4.app/Contents/Developer" >> "$GITHUB_ENV"
+    # The JDK the Gradle daemon asks for (toolchainVersion in gradle/gradle-daemon-jvm.properties), which this image
+    # already has. `setup-java` does not find it (it looks for aarch64, and the image names it arm64) and asks Adoptium
+    # for one: an API that has answered 403 to these machines run after run.
+    - name: The JDK of the image
+      shell: bash
+      run: |
+        if [ ! -x "${JAVA_HOME_25_arm64:-}/bin/java" ]; then
+          echo "::error::This image has no JDK 25: JAVA_HOME_25_arm64 does not lead to one."
+          exit 1
+        fi
+        echo "JAVA_HOME=$JAVA_HOME_25_arm64" >> "$GITHUB_ENV"
