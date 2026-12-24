@@ -3,12 +3,20 @@ package es.enylrad.nearbyrooms
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 
 /** What phones in a room say to each other. A change here that old versions can't read raises [PROTOCOL]. */
 @Serializable
 internal sealed interface Envelope {
+    /**
+     * The first thing a guest says, and the only message read without knowing which version wrote it. So what a later
+     * version adds to it, or to its [profile], is skipped: the host still reads [protocol] and [appVersion], and
+     * answers that the versions don't match instead of staying silent. Every other message comes after that check,
+     * from a phone with the same version, and is refused if it brings anything unknown.
+     */
     @Serializable
     @SerialName("hello")
+    @JsonIgnoreUnknownKeys
     data class Hello(
         val protocol: Int,
         val appVersion: Int,

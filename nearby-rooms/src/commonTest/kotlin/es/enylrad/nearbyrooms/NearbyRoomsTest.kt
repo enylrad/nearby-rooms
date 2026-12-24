@@ -1,7 +1,9 @@
 package es.enylrad.nearbyrooms
 
 import es.enylrad.nearbyrooms.testing.InMemoryNetwork
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -120,6 +122,28 @@ class NearbyRoomsTest {
         phone(appVersion = 1).rooms.create(name = "Room", me = ana, maxMembers = 4)
 
         assertEquals(JoinResult.Refused(JoinRefusal.VERSION_MISMATCH), phone(appVersion = 2).joinFirst(leo))
+    }
+
+    @Test
+    fun aGuestWithALaterVersionOfTheLibraryIsToldWhyItCantJoin() = runTest {
+        phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val guest = phone()
+        val hostEndpoint = guest.rooms.nearby.first { it.isNotEmpty() }.single().endpointId
+        val answers = mutableListOf<String>()
+        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            guest.link.events.collect { event ->
+                if (event is LinkEvent.Received) answers += event.bytes.decodeToString()
+            }
+        }
+        val laterHello = """{"type":"hello","protocol":99,"appVersion":7,"device":"tablet",""" +
+            """"profile":{"id":"leo","name":"Leo","avatar":"fox"}}"""
+
+        guest.link.connect(hostEndpoint)
+        runCurrent()
+        guest.link.send(hostEndpoint, laterHello.encodeToByteArray())
+        runCurrent()
+
+        assertEquals(listOf("""{"type":"refused","reason":"VERSION_MISMATCH"}"""), answers)
     }
 
     @Test

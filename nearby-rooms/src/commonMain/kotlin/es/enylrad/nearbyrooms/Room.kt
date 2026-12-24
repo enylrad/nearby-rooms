@@ -3,6 +3,7 @@ package es.enylrad.nearbyrooms
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 
 /**
  * Who you are in a room, where the others see you as [name]. Keep the same [id] across sessions, so that you can come
@@ -12,6 +13,8 @@ import kotlinx.serialization.Serializable
  * A host hangs up on an empty [id], on an [id] or a [key] of more than 64 characters, and on a [name] of more than 40.
  */
 @Serializable
+// A host reads it before it knows which version wrote it: see `Envelope.Hello`.
+@JsonIgnoreUnknownKeys
 public data class Profile(
     val id: String,
     val name: String,
