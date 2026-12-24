@@ -65,7 +65,8 @@ gives links that always reach each other, for tests.
 ## What it needs, and what it brings
 
 - An app built with Kotlin 2.4.20 or later.
-- Android 8 (API 26) or later. The Android code is built for JVM 11.
+- Android 8 (API 26) or later, in an app that compiles against Android 12 (API 31) or later. The Android code is built
+  for JVM 11.
 - `kotlinx-coroutines-core` and `kotlinx-serialization-core` come with it, because their types are in its API: an
   app that declares them too ends up with the higher version of the two.
 - Nothing else does. To read or write a `Profile` or a `Member` in your own messages, add `kotlinx-serialization-json`

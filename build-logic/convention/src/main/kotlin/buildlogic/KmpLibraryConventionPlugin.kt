@@ -25,6 +25,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
                 compileSdk = libs.intVersion("compileSdk")
                 minSdk = libs.intVersion("minSdk")
+                // Left alone, the AAR asks an app for the compileSdk of the library itself.
+                aarMetadata { minCompileSdk = libs.intVersion("minCompileSdk") }
                 // Lower than the JVM of the build, on purpose: many apps still target 11, and an app can't inline the
                 // functions of a library built for a higher JVM than its own.
                 compilerOptions {
