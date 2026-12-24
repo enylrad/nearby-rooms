@@ -4,8 +4,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The radio under [NearbyRooms]: one for each platform, plus [InMemoryNetwork] for tests. Endpoints are the other
- * phones, named as the platform names them. The calls don't wait: what happens comes later through [events].
+ * The radio under [NearbyRooms]: one for each platform, plus the ones of
+ * [InMemoryNetwork][es.enylrad.nearbyrooms.testing.InMemoryNetwork] for tests. Endpoints are the other phones, named
+ * as the platform names them. The calls don't wait: what happens comes later through [events].
  */
 public interface NearbyLink {
     /** Whether the radio can be used now, and what is missing when it can't. */

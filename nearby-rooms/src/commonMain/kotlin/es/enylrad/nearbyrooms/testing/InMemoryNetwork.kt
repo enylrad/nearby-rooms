@@ -1,5 +1,8 @@
-package es.enylrad.nearbyrooms
+package es.enylrad.nearbyrooms.testing
 
+import es.enylrad.nearbyrooms.LinkEvent
+import es.enylrad.nearbyrooms.LinkStatus
+import es.enylrad.nearbyrooms.NearbyLink
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

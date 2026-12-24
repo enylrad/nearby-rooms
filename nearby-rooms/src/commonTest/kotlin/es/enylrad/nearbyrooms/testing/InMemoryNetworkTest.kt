@@ -1,5 +1,7 @@
-package es.enylrad.nearbyrooms
+package es.enylrad.nearbyrooms.testing
 
+import es.enylrad.nearbyrooms.LinkEvent
+import es.enylrad.nearbyrooms.NearbyLink
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
