@@ -12,3 +12,14 @@ style:
   ReturnCount:
     # The checks a function opens with do not make it harder to follow.
     excludeGuardClauses: true
+
+comments:
+  # The public API is a promise, and its KDoc is where the promise is written.
+  UndocumentedPublicClass:
+    active: true
+    # A companion with no name is only where its members live, and each of them has its own.
+    ignoreDefaultCompanionObject: true
+  UndocumentedPublicFunction:
+    active: true
+  UndocumentedPublicProperty:
+    active: true

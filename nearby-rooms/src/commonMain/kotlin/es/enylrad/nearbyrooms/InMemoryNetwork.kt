@@ -9,15 +9,16 @@ import kotlinx.coroutines.flow.asSharedFlow
  * Phones that always reach each other, for tests: each link made here sees the others at once. It is not safe to use
  * from several threads.
  */
-class InMemoryNetwork {
+public class InMemoryNetwork {
     private val links = mutableListOf<InMemoryLink>()
 
-    fun newLink(): NearbyLink = InMemoryLink(network = this, endpointId = "phone-${links.size + 1}").also {
+    /** A phone more in the network. Its endpoint is `phone-1` for the first link made, `phone-2` for the next. */
+    public fun newLink(): NearbyLink = InMemoryLink(network = this, endpointId = "phone-${links.size + 1}").also {
         links += it
     }
 
     /** Cuts every connection of [link], as when its phone goes out of range. */
-    fun cut(link: NearbyLink) {
+    public fun cut(link: NearbyLink) {
         val cutLink = link as InMemoryLink
         cutLink.connections.toList().forEach { endpointId ->
             cutLink.disconnect(endpointId)
@@ -26,12 +27,12 @@ class InMemoryNetwork {
     }
 
     /** Loses all that [link] sends and receives without telling anyone, as when its radio goes off. */
-    fun mute(link: NearbyLink) {
+    public fun mute(link: NearbyLink) {
         (link as InMemoryLink).isMuted = true
     }
 
     /** Makes [link] fail to advertise and to look for others, or work again. */
-    fun refuseStarts(
+    public fun refuseStarts(
         link: NearbyLink,
         isRefusing: Boolean,
     ) {

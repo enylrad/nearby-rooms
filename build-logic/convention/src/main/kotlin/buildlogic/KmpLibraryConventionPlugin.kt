@@ -18,6 +18,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
         configureDetekt("detektMainAndroid", "detektHostTestAndroid")
 
         extensions.configure<KotlinMultiplatformExtension> {
+            // What an app can use is said on purpose: a declaration is public only where it is written so.
+            explicitApi()
             compilerOptions { refuseWarnings() }
 
             extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {

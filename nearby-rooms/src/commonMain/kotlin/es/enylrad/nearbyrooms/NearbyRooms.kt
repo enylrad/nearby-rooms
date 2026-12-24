@@ -14,18 +14,27 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * Rooms between phones close to each other, with no internet. Create one, or find the ones around and join one.
  * Only apps with the same [appVersion] meet in a room, so that they all understand the same messages.
+ *
+ * @param link The radio of this platform.
+ * @param appVersion The version of the messages the app sends. Raise it when an older app wouldn't understand them.
+ * @param scope Where the rooms do their work. It has to outlive them: cancelling it stops a room without telling the
+ * other phones.
  */
-class NearbyRooms(
+public class NearbyRooms(
     private val link: NearbyLink,
     private val appVersion: Int,
     private val scope: CoroutineScope,
 ) {
-    val status: StateFlow<LinkStatus> = link.status
+    /** Whether rooms can be used now, and what is missing when they can't. */
+    public val status: StateFlow<LinkStatus> = link.status
 
-    fun refreshStatus() = link.refreshStatus()
+    /** Reads [status] again. Call it after the user answers a permission request, and when the app comes back. */
+    public fun refreshStatus() {
+        link.refreshStatus()
+    }
 
-    /** The rooms around, kept up to date while collected. */
-    val nearby: Flow<List<FoundRoom>> = channelFlow {
+    /** The rooms around, kept up to date while collected. This phone only looks for them while somebody collects. */
+    public val nearby: Flow<List<FoundRoom>> = channelFlow {
         val rooms = linkedMapOf<String, FoundRoom>()
         launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
@@ -42,7 +51,13 @@ class NearbyRooms(
         awaitClose { link.stopDiscovery() }
     }
 
-    fun create(
+    /**
+     * Opens a room that the phones around find as [name], with this phone as its host.
+     *
+     * @param maxMembers How many fit in the room, the host included.
+     * @throws IllegalArgumentException if [maxMembers] leaves no room for a guest.
+     */
+    public fun create(
         name: String,
         me: Profile,
         maxMembers: Int,
@@ -51,7 +66,11 @@ class NearbyRooms(
         return HostSession(link, scope, name, me, maxMembers, appVersion).also { it.start() }
     }
 
-    suspend fun join(
+    /**
+     * Asks the host of [room] to let this phone in, and waits for its answer. A host that takes too long counts as
+     * [JoinRefusal.UNREACHABLE]. Cancelling the call gives the seat up.
+     */
+    public suspend fun join(
         room: FoundRoom,
         me: Profile,
     ): JoinResult {
@@ -74,26 +93,40 @@ class NearbyRooms(
     }
 }
 
-data class FoundRoom(
+/** A room that [NearbyRooms.nearby] found: the [name] its host gave it, and the [endpointId] of the host's phone. */
+public data class FoundRoom(
     val endpointId: String,
     val name: String,
 )
 
-sealed interface JoinResult {
-    data class Joined(
+/** What came of [NearbyRooms.join]. */
+public sealed interface JoinResult {
+    /** The host let this phone in. [room] already has its members. */
+    public data class Joined(
         val room: Room,
     ) : JoinResult
 
-    data class Refused(
+    /** This phone is not in the room, for [reason]. */
+    public data class Refused(
         val reason: JoinRefusal,
     ) : JoinResult
 }
 
+/** Why a phone could not join a room. */
 @Serializable
-enum class JoinRefusal {
+public enum class JoinRefusal {
+    /** The room already has all the members it was created for. */
     FULL,
+
+    /** The host closed the door, and this phone was not in the room before. */
     LOCKED,
+
+    /** The host sent this member away from the room. */
     KICKED,
+
+    /** The host has another version of the app or of this library, so they would not understand each other. */
     VERSION_MISMATCH,
+
+    /** No answer came: the host is gone or out of reach, or it hung up. */
     UNREACHABLE,
 }
