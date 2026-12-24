@@ -1,4 +1,4 @@
-package es.enylrad.localrooms
+package es.enylrad.nearbyrooms
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

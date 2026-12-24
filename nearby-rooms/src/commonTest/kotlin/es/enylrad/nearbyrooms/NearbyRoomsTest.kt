@@ -1,4 +1,4 @@
-package es.enylrad.localrooms
+package es.enylrad.nearbyrooms
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -11,7 +11,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 
-class LocalRoomsTest {
+class NearbyRoomsTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
     private val leo = Profile(id = "leo", name = "Leo")
@@ -154,12 +154,12 @@ class LocalRoomsTest {
 
     private fun TestScope.phone(appVersion: Int = APP_VERSION): Phone {
         val link = network.newLink()
-        return Phone(link, LocalRooms(link, appVersion, backgroundScope))
+        return Phone(link, NearbyRooms(link, appVersion, backgroundScope))
     }
 
     private class Phone(
         val link: NearbyLink,
-        val rooms: LocalRooms,
+        val rooms: NearbyRooms,
     ) {
         suspend fun joinFirst(me: Profile): JoinResult = rooms.join(rooms.nearby.first { it.isNotEmpty() }.single(), me)
 

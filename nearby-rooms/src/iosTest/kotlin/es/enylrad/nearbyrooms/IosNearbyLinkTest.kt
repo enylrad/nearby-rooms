@@ -1,4 +1,4 @@
-package es.enylrad.localrooms
+package es.enylrad.nearbyrooms
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList

@@ -1,4 +1,4 @@
-package es.enylrad.localrooms
+package es.enylrad.nearbyrooms
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -41,9 +41,9 @@ class RoomHeartbeatTest {
     }
 
     private suspend fun TestScope.roomOfTwo(): Pair<HostedRoom, Room> {
-        val hostRooms = LocalRooms(network.newLink(), appVersion = 1, scope = backgroundScope)
+        val hostRooms = NearbyRooms(network.newLink(), appVersion = 1, scope = backgroundScope)
         val host = hostRooms.create(name = "Room", me = Profile("ana", "Ana"), maxMembers = 2)
-        val guestRooms = LocalRooms(guestLink, appVersion = 1, scope = backgroundScope)
+        val guestRooms = NearbyRooms(guestLink, appVersion = 1, scope = backgroundScope)
         val found = guestRooms.nearby.first { it.isNotEmpty() }.single()
         val guest = assertIs<JoinResult.Joined>(guestRooms.join(found, Profile("leo", "Leo"))).room
         host.lock()

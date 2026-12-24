@@ -5,7 +5,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "es.enylrad.localrooms"
+        namespace = "es.enylrad.nearbyrooms"
     }
 
     sourceSets {

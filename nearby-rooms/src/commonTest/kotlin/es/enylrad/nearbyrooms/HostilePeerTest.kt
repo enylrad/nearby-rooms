@@ -1,4 +1,4 @@
-package es.enylrad.localrooms
+package es.enylrad.nearbyrooms
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -106,12 +106,12 @@ class HostilePeerTest {
 
     private fun TestScope.phone(): Phone {
         val link = network.newLink()
-        return Phone(link, LocalRooms(link, APP_VERSION, backgroundScope))
+        return Phone(link, NearbyRooms(link, APP_VERSION, backgroundScope))
     }
 
     private class Phone(
         val link: NearbyLink,
-        val rooms: LocalRooms,
+        val rooms: NearbyRooms,
     ) {
         suspend fun joinFirst(me: Profile): JoinResult = rooms.join(rooms.nearby.first { it.isNotEmpty() }.single(), me)
 
