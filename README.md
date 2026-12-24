@@ -41,9 +41,12 @@ On Android the radio is `AndroidNearbyLink`, over Google Nearby Connections:
 
 ```kotlin
 val link = AndroidNearbyLink(context, serviceId = context.packageName)
-// Ask for AndroidNearbyLink.requiredPermissions() first; location is among them, even on Android 17.
+// Ask for AndroidNearbyLink.requiredPermissions() first; up to Android 12, location is among them.
 // Call link.refreshStatus() when the app comes back to the front.
 ```
+
+The [guide for Android](docs/android.md) has the permissions, what the library adds to the manifest of the app, and
+what to do when the app uses the location itself.
 
 On iPhone and iPad it is `IosNearbyLink`, over the same library, so both kinds of phone share a room:
 
@@ -58,6 +61,8 @@ val link = IosNearbyLink(radio) // radio: a NearbyRadio, which the app writes in
   `NSBluetoothAlwaysUsageDescription`, `NSLocalNetworkUsageDescription`, and under `NSBonjourServices` the type that
   comes from the service ID: `_`, the first six bytes of its SHA-256 as upper-case hexadecimal, and `._tcp`.
 - With an Android phone it goes by Bluetooth, or by Wi-Fi when both are on the same network.
+
+The [guide for iOS](docs/ios.md) goes step by step, with the radio to copy and what is known to fail.
 
 `NearbyLink` is the radio, one for each platform. `InMemoryNetwork`, in the package `es.enylrad.nearbyrooms.testing`,
 gives links that always reach each other, for tests.
