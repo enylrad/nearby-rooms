@@ -6,6 +6,7 @@ never reused. An accepted decision is not rewritten: a new one supersedes it, an
 | # | Decision | Status |
 | --- | --- | --- |
 | [0001](0001-phones-meet-only-with-the-same-version.md) | Phones meet only with the same version | Accepted |
+| [0002](0002-ios-radio-over-googles-objective-c.md) | The radio of iOS calls Google's Objective-C layer | Accepted |
 
 ## Template
 
