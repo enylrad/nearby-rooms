@@ -51,6 +51,9 @@ jobs:
           exit "$failed"
       - name: Tests of the guards
         run: node --test "tooling/**/*.test.ts"
+      # The radio of iOS is bound to headers copied from Google's repository: they are the ones of the commit they say.
+      - name: The headers of Google Nearby Connections
+        run: sh tooling/bin/compare-google-headers.sh
       # The JDK the Gradle daemon asks for (toolchainVersion in gradle/gradle-daemon-jvm.properties).
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -73,6 +76,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: The tests on the simulator, and the code for a real device
         run: ./gradlew iosSimulatorArm64Test compileKotlinIosArm64
+      # Only a Mac reads Objective-C headers, so no other check builds this module.
+      - name: The bindings to Google Nearby Connections
+        run: ./gradlew :nearby-rooms-ios-radio:assemble
       # What .github/workflows/release.yml would upload, built the same way but kept on this machine and not signed.
       # A file missing from an artifact is seen here, in the pull request, and not on the day of a release.
       - name: What would be published

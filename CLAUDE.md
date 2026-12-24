@@ -19,6 +19,9 @@ The rules that hold in any repository of the owner (working together, code, test
   `docs/adr/`.
 - **The radio is the only part that touches a platform**: it is a `NearbyLink`. Rooms, members and messages are common
   code, tested with `InMemoryNetwork`.
+- **`nearby-rooms-ios-radio` is only built on a Mac.** It is bound to the Objective-C headers of Google Nearby
+  Connections, copied into it from one commit of `google/nearby`. They are never edited: to change them, copy the ones
+  of another commit and write it in `COMMIT`, beside them. `tooling/bin/compare-google-headers.sh` compares both.
 - **Kotlin is not raised lightly.** An app can't use a library built with a newer Kotlin than its own.
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>` or
   `release/<version>`. Pull requests into `develop` are squashed. `master` holds released versions only, and is born
@@ -31,4 +34,5 @@ The rules that hold in any repository of the owner (working together, code, test
 ## Checks
 
 `./gradlew check assemble` and `node --test "tooling/**/*.test.ts"`: the hooks run both before a push. On Windows and
-Linux the code for iOS only compiles; its tests run on a Mac, in the `ios` job of every pull request.
+Linux the code for iOS only compiles, and `nearby-rooms-ios-radio` not even that. The iOS tests run on a Mac, in the
+`ios` job of every pull request, which also builds that module.
