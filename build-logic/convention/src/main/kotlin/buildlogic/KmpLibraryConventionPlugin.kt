@@ -4,8 +4,10 @@ import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 /** A module for Android and iOS. Its common tests run on this computer's JVM and, on a Mac, on the iOS simulator. */
 class KmpLibraryConventionPlugin : Plugin<Project> {
@@ -38,6 +40,11 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
 
             iosArm64()
             iosSimulatorArm64()
+            // A klib remembers where each source file was. Relative to the repository, that says nothing about the
+            // computer that built it.
+            targets.withType<KotlinNativeTarget>().configureEach {
+                compilerOptions { freeCompilerArgs.add("-Xklib-relative-path-base=${rootDir.absolutePath}") }
+            }
 
             // The clock of the tests is experimental, and there is no other way to move it.
             sourceSets.matching { sourceSet -> sourceSet.name.endsWith("Test") }.configureEach {
