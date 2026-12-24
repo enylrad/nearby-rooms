@@ -125,6 +125,57 @@ IosNearbyLink.requestPermission { rooms.refreshStatus() }
 
 Once Bluetooth is allowed, the link hears by itself when it is turned on or off.
 
+## The radio in Kotlin
+
+> **Not published yet.** It builds, and it has never run on a device. Until it has, the radio to use is the Swift
+> file of step 3, and what follows is how it is meant to work.
+
+The module `nearby-rooms-ios-radio` has a radio written in Kotlin, which calls the Objective-C layer that Google's
+package has under its Swift ([why](adr/0002-ios-radio-over-googles-objective-c.md)). With it the app copies no file,
+and steps 3 and 5 become these.
+
+In the module that Xcode gets as a framework, and only in that one:
+
+```kotlin
+kotlin {
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+        }
+    }
+    sourceSets.iosMain.dependencies {
+        implementation("io.github.enylrad:nearby-rooms-ios-radio:<version>")
+    }
+}
+```
+
+```kotlin
+import es.enylrad.nearbyrooms.iosradio.nearbyConnectionsLink
+
+fun MainViewController(): UIViewController {
+    val link = nearbyConnectionsLink(SERVICE_ID)
+    val rooms = NearbyRooms(link, appVersion = 1, scope = appScope)
+    // …
+}
+```
+
+- **The rest of step 5 holds**: one link, made on the main thread, with the service ID of the Android app.
+- **Google's package is still added**, as in step 2, though no Swift of the app names it: the classes the radio calls
+  are in it.
+- **At the commit of step 2 and no other.** The radio is built against the headers of that commit
+  ([why](adr/0004-one-version-for-one-commit-of-googles.md)). Before its first call it asks the library the app
+  linked for the methods it is going to call; if one is missing it calls nothing, and the status is `START_FAILED`.
+- **The framework is static**, so that Google's classes are looked for when Xcode links the app, which is where the
+  package is.
+- **The module that depends on it has no tests that run on iOS.** They would have to find Google's classes too
+  ([why](adr/0003-the-radio-of-ios-is-a-module-of-its-own.md)). The other modules of the app depend on `nearby-rooms`
+  alone, and test as before.
+- **The same version as `nearby-rooms`.** They are published together.
+- **Nothing is exported for Swift**: it names no type of the library any more.
+- **It offers the same ways as the Swift file**: Bluetooth and the shared Wi-Fi network on a device, and the network
+  alone in the simulator.
+
 ## In a room with Android phones
 
 It was tried between an iPad and phones with Android 17: either one creating the room, on the same Wi-Fi network and
@@ -166,6 +217,7 @@ a real device.
 
 ## Tests
 
-The library has nothing of Google's in it: the package only reaches the app through the Swift radio. So the tests of
-any module that uses the rooms run on iOS without it, with the links of `InMemoryNetwork`, as on
-[Android](android.md#tests).
+`nearby-rooms` has nothing of Google's in it for iOS: the package only reaches the app through the radio. So the
+tests of any module that uses the rooms run on iOS without it, with the links of `InMemoryNetwork`, as on
+[Android](android.md#tests). The one module that can't run tests on iOS is the one that depends on
+[`nearby-rooms-ios-radio`](#the-radio-in-kotlin).
