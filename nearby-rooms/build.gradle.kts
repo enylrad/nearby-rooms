@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.trivial.kmp.library)
+    alias(libs.plugins.buildlogic.kmp.library)
     alias(libs.plugins.kotlin.serialization)
 }
 

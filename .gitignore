@@ -1,0 +1,52 @@
+# Build output
+build/
+/captures/
+.cxx/
+*.apk
+*.aab
+*.class
+output-metadata.json
+
+# Gradle and Kotlin caches
+.gradle/
+.kotlin/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Machine-specific configuration
+local.properties
+
+# Secrets: signing and credentials never go in the repository
+keystore.properties
+/keystore/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.env
+.env*
+secrets.properties
+google-services.json
+*service-account*.json
+
+# Android Studio regenerates its settings from Gradle
+*.iml
+.idea/*
+!.idea/codeStyles/
+
+# Logs, profiling and crash dumps
+*.log
+*.hprof
+*.trace
+hs_err_pid*
+replay_pid*
+
+# Claude Code per-user files
+.claude/settings.local.json
+.claude/worktrees/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
