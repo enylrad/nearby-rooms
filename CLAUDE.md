@@ -1,0 +1,28 @@
+# nearby-rooms
+
+A Kotlin Multiplatform library that gives apps for Android and iOS rooms between nearby phones, with no internet. It
+knows nothing about the apps that use it: a name, a rule or a text of one of them has no place here.
+
+The rules that hold in any repository of the owner (working together, code, tests, git) are in
+`.claude/rules/general/`. Claude Code loads both; with another assistant, read them. Before writing Kotlin, read
+[.claude/rules/kotlin.md](.claude/rules/kotlin.md).
+
+## What is particular here
+
+- **The public API is a promise.** Everything public has KDoc and is there because an app needs it; the rest is
+  `internal`. What breaks an app that uses it says so in the pull request.
+- **What travels between phones is a promise too.** `Envelope` and the types inside it are read by phones with other
+  versions of the library. A change in their shape raises `Envelope.PROTOCOL` and breaks: two versions stop meeting.
+- **The documents change with the code**, in the same pull request: the README, and the guide that tells what changed.
+- **The radio is the only part that touches a platform**: it is a `NearbyLink`. Rooms, members and messages are common
+  code, tested with `InMemoryNetwork`.
+- **Kotlin is not raised lightly.** An app can't use a library built with a newer Kotlin than its own.
+- Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>` or
+  `release/<version>`. Pull requests into `develop` are squashed. `master` holds released versions only, and is born
+  with the first one.
+- Nothing is published without the owner: they press Publish in Maven Central.
+
+## Checks
+
+`./gradlew check assemble` and `node --test "tooling/**/*.test.ts"`: the hooks run both before a push. On Windows and
+Linux the code for iOS only compiles; its tests run on a Mac, in the `ios` job of every pull request.
