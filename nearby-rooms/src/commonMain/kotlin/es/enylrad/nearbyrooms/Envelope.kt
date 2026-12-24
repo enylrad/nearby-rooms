@@ -60,13 +60,14 @@ internal sealed interface Envelope {
     @SerialName("ping")
     data object Ping : Envelope
 
-    fun encode(): ByteArray = Json.encodeToString(serializer(), this).encodeToByteArray()
+    /** Written as an [Envelope], and not as the message it is: that is what gives it its `type`. */
+    fun encode(): ByteArray = Json.encodeToString<Envelope>(this).encodeToByteArray()
 
     companion object {
         const val PROTOCOL = 2
 
         /** Null for bytes that are not an envelope, so a stranger can't break the room. */
         fun decode(bytes: ByteArray): Envelope? =
-            runCatching { Json.decodeFromString(serializer(), bytes.decodeToString()) }.getOrNull()
+            runCatching { Json.decodeFromString<Envelope>(bytes.decodeToString()) }.getOrNull()
     }
 }
