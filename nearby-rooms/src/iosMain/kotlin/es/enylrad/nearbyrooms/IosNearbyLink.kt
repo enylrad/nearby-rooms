@@ -22,11 +22,15 @@ import platform.posix.memcpy
  * [NearbyLink] for iPhone and iPad over Google Nearby Connections, by Bluetooth and by the Wi-Fi network the devices
  * share. It reaches the phones that `AndroidNearbyLink` reaches when [radio] has the service ID they use. The app
  * calls [requestPermission] before creating or joining a room.
+ *
+ * Create it and call [refreshStatus] on the main thread: that is where iOS tells about Bluetooth. A radio serves one
+ * link, which sets its [NearbyRadio.listener].
  */
 public class IosNearbyLink internal constructor(
     private val radio: NearbyRadio,
     private val bluetooth: BluetoothAccess,
 ) : NearbyLink {
+    /** A link that works through [radio]. */
     public constructor(radio: NearbyRadio) : this(radio, SystemBluetooth)
 
     private val sharedEvents = MutableSharedFlow<LinkEvent>(extraBufferCapacity = Channel.UNLIMITED)
@@ -130,7 +134,8 @@ public class IosNearbyLink internal constructor(
     public companion object {
         /**
          * Asks the user to let the app use Bluetooth, and calls [onAnswered] after they answer. iOS asks only once:
-         * after a no, this opens the app's settings, the one place where it can still be allowed.
+         * after a no, this opens the app's settings, the one place where it can still be allowed. Call it on the main
+         * thread, which is also where [onAnswered] is called.
          */
         public fun requestPermission(onAnswered: () -> Unit) {
             SystemBluetooth.request(onAnswered)

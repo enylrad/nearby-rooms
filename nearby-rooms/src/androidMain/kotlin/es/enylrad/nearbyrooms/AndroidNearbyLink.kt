@@ -34,6 +34,8 @@ import java.util.concurrent.ConcurrentHashMap
  * [NearbyLink] over Google Nearby Connections, by Bluetooth and Wi-Fi with no internet. [serviceId] keeps apart the
  * rooms of different apps: use the app's package name. The app asks for [requiredPermissions] before creating or
  * joining a room, and calls [refreshStatus] when it comes back to the front.
+ *
+ * @param context Any one will do: only the application's is kept.
  */
 public class AndroidNearbyLink(
     context: Context,

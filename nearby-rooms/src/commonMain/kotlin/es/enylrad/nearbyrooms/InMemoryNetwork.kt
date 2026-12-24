@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 public class InMemoryNetwork {
     private val links = mutableListOf<InMemoryLink>()
 
+    /** A phone more in the network. Its endpoint is `phone-1` for the first link made, `phone-2` for the next. */
     public fun newLink(): NearbyLink = InMemoryLink(network = this, endpointId = "phone-${links.size + 1}").also {
         links += it
     }
