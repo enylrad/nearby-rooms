@@ -22,6 +22,7 @@ The rules that hold in any repository of the owner (working together, code, test
 - **`nearby-rooms-ios-radio` is only built on a Mac.** It is bound to the Objective-C headers of Google Nearby
   Connections, copied into it from one commit of `google/nearby`. They are never edited: to change them, copy the ones
   of another commit and write it in `COMMIT`, beside them. `tooling/bin/compare-google-headers.sh` compares both.
+  [`docs/updating-google-nearby.md`](docs/updating-google-nearby.md) has every step.
 - **Kotlin is not raised lightly.** An app can't use a library built with a newer Kotlin than its own.
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>` or
   `release/<version>`. Pull requests into `develop` are squashed. `master` holds released versions only, and is born
