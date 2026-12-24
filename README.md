@@ -58,8 +58,8 @@ val link = IosNearbyLink(radio) // radio: a NearbyRadio, which the app writes in
   comes from the service ID: `_`, the first six bytes of its SHA-256 as upper-case hexadecimal, and `._tcp`.
 - With an Android phone it goes by Bluetooth, or by Wi-Fi when both are on the same network.
 
-`NearbyLink` is the radio, one for each platform. `InMemoryNetwork` gives links that always reach each other, for
-tests.
+`NearbyLink` is the radio, one for each platform. `InMemoryNetwork`, in the package `es.enylrad.nearbyrooms.testing`,
+gives links that always reach each other, for tests.
 
 ## License
 

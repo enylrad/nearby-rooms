@@ -1,5 +1,7 @@
-package es.enylrad.nearbyrooms
+package es.enylrad.nearbyrooms.testing
 
+import es.enylrad.nearbyrooms.LinkEvent
+import es.enylrad.nearbyrooms.NearbyLink
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -7,6 +9,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class InMemoryNetworkTest {
     private val network = InMemoryNetwork()
@@ -45,6 +48,21 @@ class InMemoryNetworkTest {
             listOf("connected phone-2", "disconnected phone-2", "connected phone-2", "disconnected phone-2"),
             hostEvents,
         )
+    }
+
+    @Test
+    fun aLinkThatIsNotItsOwnIsRefusedSayingWhy() {
+        val ofAnotherNetwork = InMemoryNetwork().newLink()
+        val ofAnotherKind = object : NearbyLink by host {}
+
+        val failures = listOf(
+            assertFailsWith<IllegalArgumentException> { network.cut(ofAnotherNetwork) },
+            assertFailsWith<IllegalArgumentException> { network.mute(ofAnotherKind) },
+            assertFailsWith<IllegalArgumentException> { network.refuseStarts(ofAnotherNetwork, isRefusing = true) },
+        )
+
+        val reason = "This network did not make that link: pass one that its newLink() returned"
+        assertEquals(listOf(reason, reason, reason), failures.map { it.message })
     }
 
     private fun TestScope.recordEvents(link: NearbyLink): List<String> {

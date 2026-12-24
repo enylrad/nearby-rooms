@@ -1,5 +1,6 @@
 package es.enylrad.nearbyrooms
 
+import es.enylrad.nearbyrooms.testing.InMemoryNetwork
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy

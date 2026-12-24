@@ -1,5 +1,8 @@
-package es.enylrad.nearbyrooms
+package es.enylrad.nearbyrooms.testing
 
+import es.enylrad.nearbyrooms.LinkEvent
+import es.enylrad.nearbyrooms.LinkStatus
+import es.enylrad.nearbyrooms.NearbyLink
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,6 +11,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 /**
  * Phones that always reach each other, for tests: each link made here sees the others at once. It is not safe to use
  * from several threads.
+ *
+ * What it does to a link, it only does to one of its own: any other is refused with an [IllegalArgumentException].
  */
 public class InMemoryNetwork {
     private val links = mutableListOf<InMemoryLink>()
@@ -19,7 +24,7 @@ public class InMemoryNetwork {
 
     /** Cuts every connection of [link], as when its phone goes out of range. */
     public fun cut(link: NearbyLink) {
-        val cutLink = link as InMemoryLink
+        val cutLink = own(link)
         cutLink.connections.toList().forEach { endpointId ->
             cutLink.disconnect(endpointId)
             cutLink.emit(LinkEvent.Disconnected(endpointId))
@@ -28,7 +33,7 @@ public class InMemoryNetwork {
 
     /** Loses all that [link] sends and receives without telling anyone, as when its radio goes off. */
     public fun mute(link: NearbyLink) {
-        (link as InMemoryLink).isMuted = true
+        own(link).isMuted = true
     }
 
     /** Makes [link] fail to advertise and to look for others, or work again. */
@@ -36,7 +41,14 @@ public class InMemoryNetwork {
         link: NearbyLink,
         isRefusing: Boolean,
     ) {
-        (link as InMemoryLink).isRefusingStarts = isRefusing
+        own(link).isRefusingStarts = isRefusing
+    }
+
+    private fun own(link: NearbyLink): InMemoryLink {
+        require(link is InMemoryLink && link in links) {
+            "This network did not make that link: pass one that its newLink() returned"
+        }
+        return link
     }
 
     internal fun link(endpointId: String): InMemoryLink = links.first { it.endpointId == endpointId }
