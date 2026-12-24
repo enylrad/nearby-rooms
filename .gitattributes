@@ -1,0 +1,4 @@
+# Every file has the same line endings on every computer, except what Windows runs.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary

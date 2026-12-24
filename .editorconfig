@@ -1,0 +1,34 @@
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{ts,json,yml,yaml}]
+indent_size = 2
+
+[*.{kt,kts}]
+# A call stays on one line while it fits; past this, Reformat Code puts one argument per line.
+max_line_length = 120
+ij_kotlin_code_style_defaults = KOTLIN_OFFICIAL
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+ij_kotlin_call_parameters_wrap = on_every_item
+ij_kotlin_method_parameters_wrap = on_every_item
+ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,^
+# ktlint (./gradlew ktlintCheck / ktlintFormat): the official style; Compose functions are named in PascalCase.
+ktlint_code_style = intellij_idea
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# A class keeps its signature as written: ktlint would join it and leave the supertype dangling.
+ktlint_standard_class-signature = disabled
+# Same for functions: a long signature stays one parameter per line, with the body opening beside it.
+ktlint_standard_function-signature = disabled
+# Off by default in ktlint 1.x. It matches names, so an import whose name also appears as a named
+# argument slips past it: Android Studio's Optimize Imports still has the last word.
+ktlint_standard_no-unused-imports = enabled
+
+[*.md]
+trim_trailing_whitespace = false

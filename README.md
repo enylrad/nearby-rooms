@@ -1,6 +1,9 @@
-# localrooms
+# nearby-rooms
 
-Rooms between phones close to each other, with no internet. It doesn't know about any game, so other apps can use it.
+Rooms between phones close to each other, with no internet: a Kotlin Multiplatform library for Android and iOS. It
+doesn't know about any game, so any app can use it.
+
+It is being prepared for its first version and isn't on Maven Central yet.
 
 ```kotlin
 val rooms = LocalRooms(link, appVersion = 3, scope)
@@ -57,3 +60,7 @@ val link = IosNearbyLink(radio) // radio: a NearbyRadio, which the app writes in
 
 `NearbyLink` is the radio, one for each platform. `InMemoryNetwork` gives links that always reach each other, for
 tests.
+
+## License
+
+[Apache License 2.0](LICENSE).
