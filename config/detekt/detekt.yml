@@ -1,0 +1,14 @@
+# Only what differs from detekt's defaults, which apply to everything else (buildUponDefaultConfig).
+
+complexity:
+  TooManyFunctions:
+    # How many an interface asks for is not up to the class that implements it.
+    ignoreOverridden: true
+
+style:
+  MagicNumber:
+    # An argument's name says what the number is for, not why it has that value.
+    ignoreNamedArgument: false
+  ReturnCount:
+    # The checks a function opens with do not make it harder to follow.
+    excludeGuardClauses: true

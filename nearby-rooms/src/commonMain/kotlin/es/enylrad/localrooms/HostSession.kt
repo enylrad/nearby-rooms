@@ -122,19 +122,29 @@ internal class HostSession(
         // Every member knows the ids of the others, so only the key says that a phone is the one that left.
         val isImpostor = profile.id == me.id || (isReturning && memberKeys[profile.id] != profile.key)
         if (isImpostor || !profile.fitsInARoom()) return hangUp(endpointId)
-        val refusal = when {
-            hello.protocol != Envelope.PROTOCOL || hello.appVersion != appVersion -> JoinRefusal.VERSION_MISMATCH
-            profile.id in kickedIds -> JoinRefusal.KICKED
-            isReturning -> null
-            isLocked -> JoinRefusal.LOCKED
-            memberList.value.size >= maxMembers -> JoinRefusal.FULL
-            else -> null
-        }
-        if (refusal != null) {
-            link.send(endpointId, Envelope.Refused(refusal).encode())
-            hangUpSoon(setOf(endpointId))
-            return
-        }
+        val refusal = refusalOf(hello, isReturning) ?: return seat(endpointId, profile, isReturning)
+        link.send(endpointId, Envelope.Refused(refusal).encode())
+        hangUpSoon(setOf(endpointId))
+    }
+
+    /** Null when there is a seat for who says [hello]. */
+    private fun refusalOf(
+        hello: Envelope.Hello,
+        isReturning: Boolean,
+    ): JoinRefusal? = when {
+        hello.protocol != Envelope.PROTOCOL || hello.appVersion != appVersion -> JoinRefusal.VERSION_MISMATCH
+        hello.profile.id in kickedIds -> JoinRefusal.KICKED
+        isReturning -> null
+        isLocked -> JoinRefusal.LOCKED
+        memberList.value.size >= maxMembers -> JoinRefusal.FULL
+        else -> null
+    }
+
+    private fun seat(
+        endpointId: String,
+        profile: Profile,
+        isReturning: Boolean,
+    ) {
         // They may be back before the host notices the drop. Forgetting the old endpoint keeps its late goodbye from
         // counting as a new drop.
         memberIds.filterValues { it == profile.id }.keys.forEach { oldEndpointId ->

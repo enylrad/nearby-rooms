@@ -12,9 +12,14 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.multiplatform")
         pluginManager.apply("com.android.kotlin.multiplatform.library")
+        // Without it, lint never looks at a multiplatform module.
+        pluginManager.apply("com.android.lint")
         configureKtlint()
+        configureDetekt("detektMainAndroid", "detektHostTestAndroid")
 
         extensions.configure<KotlinMultiplatformExtension> {
+            compilerOptions { refuseWarnings() }
+
             extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
                 compileSdk = libs.intVersion("compileSdk")
                 minSdk = libs.intVersion("minSdk")
@@ -22,11 +27,16 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                     jvmTarget.set(JvmTarget.JVM_17)
                 }
                 withHostTestBuilder {}
+                lint { refuseWarnings() }
             }
 
             iosArm64()
             iosSimulatorArm64()
 
+            // The clock of the tests is experimental, and there is no other way to move it.
+            sourceSets.matching { sourceSet -> sourceSet.name.endsWith("Test") }.configureEach {
+                languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi")
+            }
             sourceSets.commonTest.dependencies {
                 implementation(libs.lib("kotlin-test"))
                 implementation(libs.lib("kotlinx-coroutines-test"))
