@@ -14,7 +14,6 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
         }
         androidMain.dependencies {
-            implementation(libs.androidx.core.ktx)
             implementation(libs.play.services.nearby)
         }
     }
