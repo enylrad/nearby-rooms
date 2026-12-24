@@ -32,6 +32,10 @@ dependencies {
 
 gradlePlugin {
     plugins {
+        register("iosLibrary") {
+            id = "buildlogic.ios.library"
+            implementationClass = "buildlogic.IosLibraryConventionPlugin"
+        }
         register("kmpLibrary") {
             id = "buildlogic.kmp.library"
             implementationClass = "buildlogic.KmpLibraryConventionPlugin"

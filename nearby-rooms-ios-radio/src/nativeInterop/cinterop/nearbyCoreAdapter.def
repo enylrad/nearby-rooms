@@ -1,0 +1,9 @@
+# The Objective-C layer of Google Nearby Connections, which its Swift package builds as `NearbyCoreAdapter`. Only its
+# headers are here, in `google-nearby`: the app links the package itself.
+language = Objective-C
+headers = NearbyCoreAdapter/NearbyCoreAdapter.h
+headerFilter = NearbyCoreAdapter/*
+# Nothing outside this module names these types.
+package = es.enylrad.nearbyrooms.internal.gnc
+# As numbers, and not as Kotlin enums: a value that a later commit of Google adds is then read, and not a crash.
+nonStrictEnums = GNCErrorCode GNCPayloadStatus GNCStatus GNCStrategy
