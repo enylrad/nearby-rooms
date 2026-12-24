@@ -17,6 +17,9 @@ The first version.
   app adds Google's Swift package and a radio in Swift, which the repository has as an example.
 - **Tests** with no radio: `InMemoryNetwork`.
 
+Not in this version yet: `nearby-rooms-ios-radio`, a radio for iOS written in Kotlin, so that an app needs no Swift
+file. It is in the repository and builds, and has never run on a device.
+
 The messages between phones are version 2 (`Envelope.PROTOCOL`).
 
 Tried on iOS with `google/nearby` at `6d69b19feedc8111f26e1f3f12d69d15a171e50a`.
