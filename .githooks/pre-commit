@@ -1,0 +1,38 @@
+#!/bin/sh
+# Refuses a commit on the main branches, and one whose Kotlin breaks ktlint: formatting, line length and the unused
+# imports it can see. ktlint matches names, so an import whose name also appears as a named argument slips past: run
+# Android Studio's Optimize Imports too.
+case "$(git branch --show-current)" in
+    develop | master)
+        # The first commit of a repository has no branch to come from.
+        if git rev-parse --quiet --verify HEAD > /dev/null; then
+            echo "pre-commit: develop and master only change through a pull request. Create a branch first." >&2
+            exit 1
+        fi
+        ;;
+esac
+
+if git diff --cached --quiet --diff-filter=ACMR -- '*.kt' '*.kts'; then
+    exit 0
+fi
+. "$(dirname "$0")/gradle.sh"
+
+# ktlint reads files and not what is staged, so it runs on a copy of that. The files of whoever commits are not touched.
+staged="$PWD/build/staged"
+if [ -e "$staged.index.lock" ]; then
+    # The last copy was interrupted: it is incomplete, and git refuses to write another while its lock is there.
+    rm -rf "$staged" "$staged.index" "$staged.index.lock"
+fi
+mkdir -p "$staged" && tree=$(git write-tree) || exit 1
+GIT_INDEX_FILE="$staged.index" git --work-tree="$staged" read-tree --reset -u "$tree" || exit 1
+[ ! -f local.properties ] || cp local.properties "$staged" || exit 1
+started="$staged.started"
+touch "$started"
+
+echo "pre-commit: ktlintCheck"
+if ! gradle --project-dir "$staged" ktlintCheck --continue; then
+    # Gradle's quiet output hides the findings; ktlint writes them to a report per source set.
+    find "$staged" -path '*/build/reports/ktlint/*Check/*.txt' -newer "$started" -size +0 -exec cat {} + >&2
+    echo "pre-commit: ktlint failed. Run ./gradlew ktlintFormat, review, and commit again." >&2
+    exit 1
+fi
