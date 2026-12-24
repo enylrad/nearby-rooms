@@ -41,9 +41,12 @@ On Android the radio is `AndroidNearbyLink`, over Google Nearby Connections:
 
 ```kotlin
 val link = AndroidNearbyLink(context, serviceId = context.packageName)
-// Ask for AndroidNearbyLink.requiredPermissions() first; location is among them, even on Android 17.
+// Ask for AndroidNearbyLink.requiredPermissions() first; up to Android 12, location is among them.
 // Call link.refreshStatus() when the app comes back to the front.
 ```
+
+The [guide for Android](docs/android.md) has the permissions, what the library adds to the manifest of the app, and
+what to do when the app uses the location itself.
 
 On iPhone and iPad it is `IosNearbyLink`, over the same library, so both kinds of phone share a room:
 
