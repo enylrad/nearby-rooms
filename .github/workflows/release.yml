@@ -1,0 +1,61 @@
+# Signs the library and uploads it to Maven Central, where it waits: nothing is public until the owner presses Publish
+# in the portal (https://central.sonatype.com/publishing/deployments). A deployment that the portal does not validate
+# is dropped there, and fixed with a pull request like any other.
+#
+# It is started by hand, on `develop`, once the pull request that sets the version is merged. It needs four secrets:
+# the user token of the portal (MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD), and the private GPG key that signs,
+# in ASCII armor, with its passphrase (SIGNING_KEY, SIGNING_KEY_PASSWORD).
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two uploads of one version would leave two deployments in the portal.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: upload
+    # The same machine as the `ios` job of CI: only a Mac builds everything that is published.
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      # Only what went through a pull request is uploaded.
+      - name: Started on develop
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/develop" ]; then
+            echo "::error::A release is uploaded from develop, and this run was started on $GITHUB_REF."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Maven Central takes a snapshot at once, with no portal and no Publish to press: it is refused here.
+      - name: A version that can be released
+        run: |
+          version=$(sed -n 's/^VERSION_NAME=//p' gradle.properties)
+          case "$version" in
+            "" | *-SNAPSHOT)
+              echo "::error::VERSION_NAME in gradle.properties is \"$version\", and a snapshot is not released."
+              exit 1
+              ;;
+          esac
+          echo "Uploading version $version"
+      - uses: ./.github/actions/mac-toolchain
+      # Nothing from an earlier run is used to build what is signed, and nothing of this run is kept.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+      # Each published module by its name: one that is not ready does not apply the plugin, and is not listed here.
+      - name: Sign and upload, without publishing
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew :nearby-rooms:publishToMavenCentral --no-configuration-cache
