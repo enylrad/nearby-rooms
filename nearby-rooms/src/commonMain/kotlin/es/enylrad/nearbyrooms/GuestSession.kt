@@ -1,4 +1,4 @@
-package es.enylrad.localrooms
+package es.enylrad.nearbyrooms
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -6,7 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 internal class GuestSession(
     link: NearbyLink,
     scope: CoroutineScope,
-    room: NearbyRoom,
+    room: FoundRoom,
     private val me: Profile,
     private val appVersion: Int,
 ) : RoomSession(link, scope) {

@@ -6,7 +6,7 @@ doesn't know about any game, so any app can use it.
 It is being prepared for its first version and isn't on Maven Central yet.
 
 ```kotlin
-val rooms = LocalRooms(link, appVersion = 3, scope)
+val rooms = NearbyRooms(link, appVersion = 3, scope)
 
 // One phone creates the room.
 val room = rooms.create(name = "Ana's room", me = Profile(id = myId, name = "Ana"), maxMembers = 4)

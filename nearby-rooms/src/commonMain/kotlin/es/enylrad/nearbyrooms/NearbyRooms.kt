@@ -1,4 +1,4 @@
-package es.enylrad.localrooms
+package es.enylrad.nearbyrooms
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -15,7 +15,7 @@ import kotlin.time.Duration.Companion.seconds
  * Rooms between phones close to each other, with no internet. Create one, or find the ones around and join one.
  * Only apps with the same [appVersion] meet in a room, so that they all understand the same messages.
  */
-class LocalRooms(
+class NearbyRooms(
     private val link: NearbyLink,
     private val appVersion: Int,
     private val scope: CoroutineScope,
@@ -25,12 +25,12 @@ class LocalRooms(
     fun refreshStatus() = link.refreshStatus()
 
     /** The rooms around, kept up to date while collected. */
-    val nearby: Flow<List<NearbyRoom>> = channelFlow {
-        val rooms = linkedMapOf<String, NearbyRoom>()
+    val nearby: Flow<List<FoundRoom>> = channelFlow {
+        val rooms = linkedMapOf<String, FoundRoom>()
         launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
                 when (event) {
-                    is LinkEvent.Found -> rooms[event.endpointId] = NearbyRoom(event.endpointId, event.name)
+                    is LinkEvent.Found -> rooms[event.endpointId] = FoundRoom(event.endpointId, event.name)
                     is LinkEvent.Lost -> rooms.remove(event.endpointId)
                     else -> return@collect
                 }
@@ -52,7 +52,7 @@ class LocalRooms(
     }
 
     suspend fun join(
-        room: NearbyRoom,
+        room: FoundRoom,
         me: Profile,
     ): JoinResult {
         val session = GuestSession(link, scope, room, me, appVersion).also { it.start() }
@@ -74,7 +74,7 @@ class LocalRooms(
     }
 }
 
-data class NearbyRoom(
+data class FoundRoom(
     val endpointId: String,
     val name: String,
 )

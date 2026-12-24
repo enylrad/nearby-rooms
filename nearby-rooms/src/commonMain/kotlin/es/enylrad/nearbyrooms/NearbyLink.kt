@@ -1,10 +1,10 @@
-package es.enylrad.localrooms
+package es.enylrad.nearbyrooms
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The radio under [LocalRooms]: one for each platform, plus [InMemoryNetwork] for tests. Endpoints are the other
+ * The radio under [NearbyRooms]: one for each platform, plus [InMemoryNetwork] for tests. Endpoints are the other
  * phones, named as the platform names them. The calls don't wait: what happens comes later through [events].
  */
 interface NearbyLink {
