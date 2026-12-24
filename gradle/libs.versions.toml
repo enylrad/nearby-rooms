@@ -1,5 +1,6 @@
 [versions]
 compileSdk = "37"
+# Android 8. The radio has never been tried on anything older, so nothing older is promised.
 minSdk = "26"
 
 agp = "9.5.2"
