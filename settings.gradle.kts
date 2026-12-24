@@ -26,3 +26,4 @@ dependencyResolutionManagement {
 rootProject.name = "nearby-rooms-build"
 
 include(":nearby-rooms")
+include(":nearby-rooms-ios-radio")
