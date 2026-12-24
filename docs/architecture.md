@@ -1,0 +1,138 @@
+# How it is made
+
+For whoever maintains the library. How to use it is in the [README](../README.md) and in the guides for
+[Android](android.md) and [iOS](ios.md).
+
+## The layers
+
+```mermaid
+flowchart TB
+    app["The app"]
+    subgraph common["Common code"]
+        rooms["NearbyRooms · Room · HostedRoom"]
+        sessions["HostSession · GuestSession · Envelope"]
+        nearbyLink(["NearbyLink"])
+    end
+    subgraph android["Android"]
+        androidLink["AndroidNearbyLink"]
+        play["Nearby Connections, in Google Play services"]
+    end
+    subgraph ios["iOS"]
+        iosLink["IosNearbyLink"]
+        radio(["NearbyRadio"])
+        swift["The radio of the app, in Swift"]
+        googlePackage["Nearby Connections, Google's Swift package"]
+    end
+    memory["InMemoryNetwork, for tests"]
+    app --> rooms --> sessions --> nearbyLink
+    nearbyLink -.-> androidLink --> play
+    nearbyLink -.-> iosLink --> radio -.-> swift --> googlePackage
+    nearbyLink -.-> memory
+```
+
+- **A room is common code.** Who gets in, who is in, who gets each message and when a phone counts as gone are decided
+  in `HostSession` and `GuestSession`, and tested with `InMemoryNetwork`.
+- **A `NearbyLink` only moves bytes** between this phone and the ones it names by their endpoint: it advertises, looks
+  for others, connects, sends and hangs up. No call waits: what comes of it arrives later as a `LinkEvent`.
+- **Google's part is the radio**: finding the phones, the connection, and the choice between Bluetooth and Wi-Fi.
+  Nothing of Google's is in the common code, and on iOS nothing of it is in the library at all.
+- **On iOS the link still decides**: whom to accept, the status and the permission. `NearbyRadio` is where Kotlin ends
+  and the Swift of the app begins, and a radio only passes on.
+
+## One room, one queue
+
+A room on a phone is a `RoomSession`. The events of the link and the calls of the app go through one queue and are
+handled one at a time, so the state of a room needs no lock. Its members are a `StateFlow`. Its messages are a channel:
+each one goes to a single collector.
+
+## Getting in
+
+Every phone talks to the host, and to nobody else.
+
+```mermaid
+sequenceDiagram
+    participant G as Guest
+    participant H as Host
+    participant O as The other guests
+    H->>H: advertises the name of the room
+    G->>H: connects
+    G->>H: hello (protocol, appVersion, profile)
+    alt there is a seat
+        H->>G: welcome (members)
+        H->>O: members
+    else there isn't
+        H->>G: refused (reason)
+        H->>G: hangs up, two seconds later
+    end
+```
+
+The host answers the first of these that holds:
+
+1. Another version of the library or of the app: `VERSION_MISMATCH`.
+2. A member who was sent away: `KICKED`.
+3. A member who was in and dropped: their seat, whatever comes below.
+4. The door is closed: `LOCKED`.
+5. The room is full: `FULL`.
+
+And it says nothing, and hangs up, to a phone that does not behave as a guest: see
+[the last section](#a-phone-that-is-not-a-friend).
+
+A guest waits 25 seconds for the answer. With none, `join` returns `UNREACHABLE` and lets the connection go.
+
+## The way of a message
+
+1. A guest calls `send`. A `text` goes to the host, with whom it is for, or for nobody in particular.
+2. The host writes who sent it: the member whose connection it came through. So no guest writes in the name of another.
+3. The host gives it to its own app if it is for it, and passes it on to each guest it is for, never back to the sender.
+
+A message of the host takes the same way from step 3. Nothing says whether a message arrived. One of more than 32
+kilobytes is dropped by the phone that receives it.
+
+## Who is still there
+
+The radio can take the best part of a minute to notice that a phone went out of range. So every four seconds each phone
+sends a `ping` to the ones it talks to: a guest to the host, the host to every member. Anything that arrives from a
+phone counts as a sign of it. One that has been silent for some twenty seconds counts as gone, and is hung up on.
+
+- **A member who drops before the door closes** leaves the list.
+- **One who drops after** keeps their seat, marked as not connected, and comes back to it with the same `Profile.id`
+  and `Profile.key`.
+- **A guest who loses the host** is out of the room, with `CONNECTION_LOST`.
+- **A host who leaves** tells every member (`closed`, `HOST_LEFT`), stops advertising, and hangs up two seconds later
+  on whoever hasn't done it by themselves.
+- **A member who is sent away** is told (`closed`, `KICKED`) and can't come back to that room.
+
+## What travels
+
+Each message is a JSON object in UTF-8, and `type` says which one it is.
+
+| `type` | Who sends it | Example |
+| --- | --- | --- |
+| `hello` | Guest | `{"type":"hello","protocol":2,"appVersion":3,"profile":{"id":"leo","name":"Leo","key":"…"}}` |
+| `welcome` | Host | `{"type":"welcome","members":[{"id":"ana","name":"Ana","isHost":true}]}` |
+| `refused` | Host | `{"type":"refused","reason":"FULL"}` |
+| `members` | Host | `{"type":"members","members":[…]}` |
+| `text` | Both | `{"type":"text","from":"leo","to":null,"text":"hi"}` |
+| `closed` | Host | `{"type":"closed","reason":"HOST_LEFT"}` |
+| `ping` | Both | `{"type":"ping"}` |
+
+`EnvelopeTest` holds the JSON of each one, letter by letter: a change in Kotlin that changes what travels fails it.
+Which changes are allowed, and what they cost, is in
+[decision 0001](adr/0001-phones-meet-only-with-the-same-version.md).
+
+The name of a room travels outside the messages, in what Nearby Connections advertises. Only the host ever gets a
+`Profile.key`.
+
+## A phone that is not a friend
+
+Any phone nearby that knows the service ID can connect to a host. What keeps it from breaking a room is below.
+`HostilePeerTest` and `EnvelopeTest` hold most of it. Nothing tests yet the limit of connections, the lengths of an
+`id` and a `key`, or what a guest believes.
+
+- Bytes that are not one of the messages above are ignored, and so is any message but `hello` with a field too many.
+- The host takes `maxMembers` connections and two more, and hangs up on the rest.
+- A phone that connects and doesn't say `hello` in ten seconds is hung up on.
+- One connection is one member: a second `hello` with another `id` is ignored.
+- A `hello` with the `id` of the host, or with the `id` of a member and another `key`, is hung up on.
+- So is one with an empty `id`, an `id` or a `key` of more than 64 characters, or a `name` of more than 40.
+- A guest only believes a list of members with one host, itself in it as a guest, and nobody twice.
