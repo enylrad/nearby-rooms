@@ -25,7 +25,7 @@ The rules that hold in any repository of the owner (working together, code, test
 - The version is `VERSION_NAME` in `gradle.properties`, a snapshot between releases. `./gradlew publishToMavenLocal`
   publishes on this computer what a release would upload.
 - Nothing is published without the owner: they start `.github/workflows/release.yml`, which signs and uploads, and
-  they press Publish in Maven Central.
+  they press Publish in Maven Central. The steps are in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Checks
 
