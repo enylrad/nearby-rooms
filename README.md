@@ -61,6 +61,7 @@ when (val result = rooms.join(openRooms.first(), me = Profile(id = myId, name = 
     is JoinResult.Joined -> result.room
     is JoinResult.Refused -> result.reason // FULL, LOCKED, KICKED, VERSION_MISMATCH, UNREACHABLE
 }
+// A room can ask for a code: rooms.join(room, me, JoinOptions { entryCode = code })
 
 // Everyone, host or guest.
 room.members        // who is in, and who has dropped

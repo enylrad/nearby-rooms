@@ -11,7 +11,8 @@ val rules = RoomRules {
 val room = rooms.create(name = "Ana's room", me = me, maxMembers = 4, rules = rules)
 ```
 
-Only the host has the rules. The guests need nothing, and can have any version of the library.
+Only the host has the rules. The guests need nothing, and can have any version of the library. The one exception is
+a room that asks for a code, which a guest has to bring.
 
 ## The rules
 
@@ -20,6 +21,7 @@ Only the host has the rules. The guests need nothing, and can have any version o
 | `leaversMayReturn` | `true` | Whether a guest who left a room with the door closed can come back to it |
 | `seatHoldWhileOpen` | no time | How long the seat of a member who drops with the door open waits for them |
 | `guestsReach` | `EVERYONE` | Whether what a guest sends reaches any member, or the host alone |
+| `entryCode` | none | A code that somebody new has to bring to come in |
 
 ## Who leaves, who drops, and who comes back
 
@@ -81,6 +83,28 @@ val rules = RoomRules { guestsReach = GuestsReach.HOST_ONLY }
 What the host sends reaches whom it is for in both. The guests still see the list of members. The host is who decides,
 so a guest gets around it neither with an older version nor by writing its own messages.
 
+## A code to come in
+
+Two classrooms side by side, or two tables in a bar, each with its room: every phone finds both, and somebody joins
+the wrong one. A room can ask newcomers for a code, which its host shows and each guest types.
+
+```kotlin
+// The host.
+val room = rooms.create(name, me, maxMembers = 30, rules = RoomRules { entryCode = "blue fox" })
+
+// A guest.
+rooms.join(found, me, JoinOptions { entryCode = whatTheUserTyped })
+```
+
+- Who brings no code, or another, is told `LOCKED`, as when the door is closed: the app can't tell which, so it asks
+  for the code again or says the room takes nobody.
+- It is compared as it is written, capitals and spaces included. A room that asks for none takes whoever comes, with a
+  code or without.
+- Who comes back to a seat they have needs no code.
+- **A phone with version 0.1.0 of the library can't bring one**, so it can't come into a room that asks for it.
+- **It is not a password.** It travels as it is written, and a phone nearby can try one after another. It tells rooms
+  apart; it doesn't keep out somebody who wants to get in.
+
 ## Examples
 
 **A game among friends.** Somebody closes the app by mistake, or takes a call, and wants to go on. The rules are the
@@ -104,6 +128,7 @@ the same pupil when it wakes up:
 val rules = RoomRules {
     seatHoldWhileOpen = 5.minutes
     guestsReach = GuestsReach.HOST_ONLY   // the answers are for the teacher
+    entryCode = codeOnTheBoard            // and not for the classroom next door
 }
 val room = rooms.create(name, me, maxMembers = 30, rules = rules)
 ```

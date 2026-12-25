@@ -37,6 +37,17 @@ public class RoomRules private constructor(
      * it is for, whatever this says.
      */
     public val guestsReach: GuestsReach,
+    /**
+     * A code that somebody new has to bring to come in, with [JoinOptions.entryCode]: any other is told
+     * [JoinRefusal.LOCKED], as if the door were closed. It is for telling this room from the one next door, which a
+     * person does by reading it off a screen or a board. None is asked for unless said.
+     *
+     * Who comes back to a seat they have needs no code. A phone with version 0.1.0 of the library can't bring one, so
+     * it can't come into a room that asks for it.
+     *
+     * It is not a password: it travels as it is written, and a phone nearby can try one after another.
+     */
+    public val entryCode: String,
 ) {
     /** The rules of a room being written. Each one starts as in a room created without rules. */
     public class Builder {
@@ -49,14 +60,19 @@ public class RoomRules private constructor(
         /** See [RoomRules.guestsReach]. */
         public var guestsReach: GuestsReach = GuestsReach.EVERYONE
 
+        /** See [RoomRules.entryCode]. */
+        public var entryCode: String = ""
+
         /**
          * The rules as they are now.
          *
-         * @throws IllegalArgumentException if [seatHoldWhileOpen] is less than no time.
+         * @throws IllegalArgumentException if [seatHoldWhileOpen] is less than no time, or [entryCode] has more
+         * than 64 characters.
          */
         public fun build(): RoomRules {
             require(!seatHoldWhileOpen.isNegative()) { "A seat can't wait for less than no time: $seatHoldWhileOpen" }
-            return RoomRules(leaversMayReturn, seatHoldWhileOpen, guestsReach)
+            requireFitsInAHello(entryCode)
+            return RoomRules(leaversMayReturn, seatHoldWhileOpen, guestsReach, entryCode)
         }
     }
 }

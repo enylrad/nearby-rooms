@@ -103,9 +103,22 @@ public class NearbyRooms(
     public suspend fun join(
         room: FoundRoom,
         me: Profile,
+    ): JoinResult = join(room, me, JoinOptions())
+
+    /**
+     * Asks the host of [room] to let this phone in with what [options] bring, and waits for its answer, as the call
+     * without them does.
+     *
+     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer.
+     * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
+     */
+    public suspend fun join(
+        room: FoundRoom,
+        me: Profile,
+        options: JoinOptions,
     ): JoinResult {
         requireFitsInARoom(me)
-        val session = open(GuestSession(link, scope, room, me, appVersion))
+        val session = open(GuestSession(link, scope, room, me, appVersion, options))
         var answer: JoinResult? = null
         try {
             answer = withTimeoutOrNull(JOIN_TIMEOUT) { session.awaitAnswer() }
@@ -160,7 +173,10 @@ public enum class JoinRefusal {
     /** The room already has all the members it was created for. */
     FULL,
 
-    /** The host closed the door, and this phone was not in the room before. */
+    /**
+     * The host closed the door, and this phone was not in the room before. Or the room asks newcomers for a code, and
+     * this phone brought none or another: see [RoomRules.entryCode].
+     */
     LOCKED,
 
     /** The host sent this member away from the room. */

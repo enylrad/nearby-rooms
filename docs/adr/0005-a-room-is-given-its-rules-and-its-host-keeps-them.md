@@ -28,6 +28,9 @@ Two things limit how a room can be made to behave differently:
 - **Only the host keeps the rules.** A guest never gets them: it sees what comes of them in the messages it already
   reads. So a rule needs no change in what travels, `Envelope.PROTOCOL` stays, and it holds for a guest with any
   version.
+- **What a rule needs a guest to bring is a `JoinOptions`**, given to `join` and made as `RoomRules` is. It travels
+  in `hello`, as a field with a default: the one change [0001](0001-phones-meet-only-with-the-same-version.md) allows
+  without a new `PROTOCOL`. The code of a room is the only one so far.
 - **Rules are values**, never functions of the app: a yes or no, a time, a word. No code of an app runs in the queue of
   a room.
 - **What a host decides while the room is open is a call on `HostedRoom`**, such as `lock`, `kick` and `forgetLeavers`,
@@ -56,7 +59,8 @@ Two things limit how a room can be made to behave differently:
 - A host with version 0.1.0 has no rules: its guests get the room 0.1.0 always made.
 - A guest can't ask a room for its rules. An app that needs its guests to know one tells them in a message of its own.
 - A rule that would need a guest to do something differently is not a rule: it waits for a new `PROTOCOL`, or is
-  refused.
+  refused. One that only needs a guest to bring something keeps out the phones with a version that can't bring it,
+  and says so where it is described.
 - A fake `Room` in the tests of an app needs the opt-in, and breaks when a version adds a call. `InMemoryNetwork`
   gives real rooms with no radio.
 - Each rule has its case in `OldPhoneTest`, which shows that a phone with 0.1.0 still gets in.

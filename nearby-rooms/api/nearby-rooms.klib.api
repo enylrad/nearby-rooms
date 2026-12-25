@@ -274,6 +274,21 @@ final class es.enylrad.nearbyrooms/IosNearbyLink : es.enylrad.nearbyrooms/Nearby
     }
 }
 
+final class es.enylrad.nearbyrooms/JoinOptions { // es.enylrad.nearbyrooms/JoinOptions|null[0]
+    final val entryCode // es.enylrad.nearbyrooms/JoinOptions.entryCode|{}entryCode[0]
+        final fun <get-entryCode>(): kotlin/String // es.enylrad.nearbyrooms/JoinOptions.entryCode.<get-entryCode>|<get-entryCode>(){}[0]
+
+    final class Builder { // es.enylrad.nearbyrooms/JoinOptions.Builder|null[0]
+        constructor <init>() // es.enylrad.nearbyrooms/JoinOptions.Builder.<init>|<init>(){}[0]
+
+        final var entryCode // es.enylrad.nearbyrooms/JoinOptions.Builder.entryCode|{}entryCode[0]
+            final fun <get-entryCode>(): kotlin/String // es.enylrad.nearbyrooms/JoinOptions.Builder.entryCode.<get-entryCode>|<get-entryCode>(){}[0]
+            final fun <set-entryCode>(kotlin/String) // es.enylrad.nearbyrooms/JoinOptions.Builder.entryCode.<set-entryCode>|<set-entryCode>(kotlin.String){}[0]
+
+        final fun build(): es.enylrad.nearbyrooms/JoinOptions // es.enylrad.nearbyrooms/JoinOptions.Builder.build|build(){}[0]
+    }
+}
+
 final class es.enylrad.nearbyrooms/Member { // es.enylrad.nearbyrooms/Member|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Boolean, kotlin/Boolean = ...) // es.enylrad.nearbyrooms/Member.<init>|<init>(kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Boolean){}[0]
 
@@ -337,6 +352,7 @@ final class es.enylrad.nearbyrooms/NearbyRooms { // es.enylrad.nearbyrooms/Nearb
     final fun create(kotlin/String, es.enylrad.nearbyrooms/Profile, kotlin/Int, es.enylrad.nearbyrooms/RoomRules): es.enylrad.nearbyrooms/HostedRoom // es.enylrad.nearbyrooms/NearbyRooms.create|create(kotlin.String;es.enylrad.nearbyrooms.Profile;kotlin.Int;es.enylrad.nearbyrooms.RoomRules){}[0]
     final fun refreshStatus() // es.enylrad.nearbyrooms/NearbyRooms.refreshStatus|refreshStatus(){}[0]
     final suspend fun join(es.enylrad.nearbyrooms/FoundRoom, es.enylrad.nearbyrooms/Profile): es.enylrad.nearbyrooms/JoinResult // es.enylrad.nearbyrooms/NearbyRooms.join|join(es.enylrad.nearbyrooms.FoundRoom;es.enylrad.nearbyrooms.Profile){}[0]
+    final suspend fun join(es.enylrad.nearbyrooms/FoundRoom, es.enylrad.nearbyrooms/Profile, es.enylrad.nearbyrooms/JoinOptions): es.enylrad.nearbyrooms/JoinResult // es.enylrad.nearbyrooms/NearbyRooms.join|join(es.enylrad.nearbyrooms.FoundRoom;es.enylrad.nearbyrooms.Profile;es.enylrad.nearbyrooms.JoinOptions){}[0]
 }
 
 final class es.enylrad.nearbyrooms/Profile { // es.enylrad.nearbyrooms/Profile|null[0]
@@ -372,6 +388,8 @@ final class es.enylrad.nearbyrooms/Profile { // es.enylrad.nearbyrooms/Profile|n
 }
 
 final class es.enylrad.nearbyrooms/RoomRules { // es.enylrad.nearbyrooms/RoomRules|null[0]
+    final val entryCode // es.enylrad.nearbyrooms/RoomRules.entryCode|{}entryCode[0]
+        final fun <get-entryCode>(): kotlin/String // es.enylrad.nearbyrooms/RoomRules.entryCode.<get-entryCode>|<get-entryCode>(){}[0]
     final val guestsReach // es.enylrad.nearbyrooms/RoomRules.guestsReach|{}guestsReach[0]
         final fun <get-guestsReach>(): es.enylrad.nearbyrooms/GuestsReach // es.enylrad.nearbyrooms/RoomRules.guestsReach.<get-guestsReach>|<get-guestsReach>(){}[0]
     final val leaversMayReturn // es.enylrad.nearbyrooms/RoomRules.leaversMayReturn|{}leaversMayReturn[0]
@@ -382,6 +400,9 @@ final class es.enylrad.nearbyrooms/RoomRules { // es.enylrad.nearbyrooms/RoomRul
     final class Builder { // es.enylrad.nearbyrooms/RoomRules.Builder|null[0]
         constructor <init>() // es.enylrad.nearbyrooms/RoomRules.Builder.<init>|<init>(){}[0]
 
+        final var entryCode // es.enylrad.nearbyrooms/RoomRules.Builder.entryCode|{}entryCode[0]
+            final fun <get-entryCode>(): kotlin/String // es.enylrad.nearbyrooms/RoomRules.Builder.entryCode.<get-entryCode>|<get-entryCode>(){}[0]
+            final fun <set-entryCode>(kotlin/String) // es.enylrad.nearbyrooms/RoomRules.Builder.entryCode.<set-entryCode>|<set-entryCode>(kotlin.String){}[0]
         final var guestsReach // es.enylrad.nearbyrooms/RoomRules.Builder.guestsReach|{}guestsReach[0]
             final fun <get-guestsReach>(): es.enylrad.nearbyrooms/GuestsReach // es.enylrad.nearbyrooms/RoomRules.Builder.guestsReach.<get-guestsReach>|<get-guestsReach>(){}[0]
             final fun <set-guestsReach>(es.enylrad.nearbyrooms/GuestsReach) // es.enylrad.nearbyrooms/RoomRules.Builder.guestsReach.<set-guestsReach>|<set-guestsReach>(es.enylrad.nearbyrooms.GuestsReach){}[0]
@@ -396,4 +417,5 @@ final class es.enylrad.nearbyrooms/RoomRules { // es.enylrad.nearbyrooms/RoomRul
     }
 }
 
+final fun es.enylrad.nearbyrooms/JoinOptions(kotlin/Function1<es.enylrad.nearbyrooms/JoinOptions.Builder, kotlin/Unit> = ...): es.enylrad.nearbyrooms/JoinOptions // es.enylrad.nearbyrooms/JoinOptions|JoinOptions(kotlin.Function1<es.enylrad.nearbyrooms.JoinOptions.Builder,kotlin.Unit>){}[0]
 final fun es.enylrad.nearbyrooms/RoomRules(kotlin/Function1<es.enylrad.nearbyrooms/RoomRules.Builder, kotlin/Unit> = ...): es.enylrad.nearbyrooms/RoomRules // es.enylrad.nearbyrooms/RoomRules|RoomRules(kotlin.Function1<es.enylrad.nearbyrooms.RoomRules.Builder,kotlin.Unit>){}[0]
