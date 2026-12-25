@@ -53,6 +53,23 @@ class HostilePeerTest {
     }
 
     @Test
+    fun nobodyTakesASeatThatWaitsWithTheDoorOpenWithoutItsKey() = runTest {
+        val rules = RoomRules { seatHoldWhileOpen = 1.minutes }
+        val hostPhone = phone()
+        val host = hostPhone.rooms.create(name = "Room", me = ana, maxMembers = MAX_MEMBERS, rules = rules)
+        val leoPhone = phone().apply { joined(leo) }
+        network.cut(leoPhone.link)
+        runCurrent()
+
+        val impostor = stranger().apply { sendHello(leo.copy(key = "a guess")) }
+        runCurrent()
+
+        assertFalse(impostor.isConnected())
+        assertEquals(listOf(Member("leo", "Leo", isHost = false, isConnected = false)), host.members.value.drop(1))
+        assertIs<JoinResult.Joined>(leoPhone.joinFirst(leo))
+    }
+
+    @Test
     fun nobodyComesBackInTheNameOfWhoLeftWithoutTheirKey() = runTest {
         val host = hostedRoom()
         val leoPhone = phone()

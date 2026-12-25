@@ -76,9 +76,11 @@ The host answers the first of these that holds:
 1. Another version of the library or of the app: `VERSION_MISMATCH`.
 2. A member who was sent away: `KICKED`.
 3. Somebody with a seat to come back to: that seat, whatever comes below. It is who dropped with the door closed, and
-   who left with it closed where [the rules](rooms-for-each-situation.md) let them return.
+   who left with it closed where [the rules](rooms-for-each-situation.md) let them return. It is also who dropped
+   with the door open, while those rules make their seat wait.
 4. The door is closed: `LOCKED`.
-5. The room is full: `FULL`.
+5. The room is full, and no seat is waiting for who dropped with the door open: `FULL`. If one is, the newcomer gets
+   the one that has waited longest.
 
 And it says nothing, and hangs up, to a phone that does not behave as a guest: see
 [the last section](#a-phone-that-is-not-a-friend).
@@ -100,7 +102,8 @@ The radio can take the best part of a minute to notice that a phone went out of 
 sends a `ping` to the ones it talks to: a guest to the host, the host to every member. Anything that arrives from a
 phone counts as a sign of it. One that has been silent for some twenty seconds counts as gone, and is hung up on.
 
-- **A member who drops before the door closes** leaves the list.
+- **A member who drops before the door closes** leaves the list, at once or when the time the rules give their seat is
+  over. Meanwhile they are on it as not connected.
 - **One who drops after** keeps their seat, marked as not connected, and comes back to it with the same `Profile.id`
   and `Profile.key`.
 - **A guest who leaves** says so (`closed`, `LEFT`) and hangs up two seconds later, or as soon as the host does. They

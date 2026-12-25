@@ -280,13 +280,16 @@ public final class es/enylrad/nearbyrooms/Room$DefaultImpls {
 
 public final class es/enylrad/nearbyrooms/RoomRules {
 	public final fun getLeaversMayReturn ()Z
+	public final fun getSeatHoldWhileOpen-UwyO8pc ()J
 }
 
 public final class es/enylrad/nearbyrooms/RoomRules$Builder {
 	public fun <init> ()V
 	public final fun build ()Les/enylrad/nearbyrooms/RoomRules;
 	public final fun getLeaversMayReturn ()Z
+	public final fun getSeatHoldWhileOpen-UwyO8pc ()J
 	public final fun setLeaversMayReturn (Z)V
+	public final fun setSeatHoldWhileOpen-LRDsOJo (J)V
 }
 
 public final class es/enylrad/nearbyrooms/RoomRulesKt {

@@ -23,7 +23,8 @@ public data class Profile(
 
 /**
  * Someone in a room, as every phone in it sees them: the [id] and the [name] of their [Profile]. [isHost] marks who
- * created the room. [isConnected] is false for a member who dropped after the door closed, whose place waits for them.
+ * created the room. [isConnected] is false for a member who dropped and whose place waits for them: after the door
+ * closed, or before it if [RoomRules.seatHoldWhileOpen] says so.
  */
 @Serializable
 public data class Member(
@@ -98,7 +99,8 @@ public interface Room {
 public interface HostedRoom : Room {
     /**
      * Closes the door: from now on nobody new comes in. Who is in can come back after a drop, and after leaving too
-     * unless [RoomRules.leaversMayReturn] says otherwise. Closing it again does nothing.
+     * unless [RoomRules.leaversMayReturn] says otherwise. So can who had dropped and whose seat was still waiting
+     * ([RoomRules.seatHoldWhileOpen]). Closing it again does nothing.
      */
     public fun lock()
 

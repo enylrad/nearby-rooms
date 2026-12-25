@@ -1,5 +1,7 @@
 package es.enylrad.nearbyrooms
 
+import kotlin.time.Duration
+
 /**
  * The door of a room and the seats behind it: who is connected to the host, who has a seat, and what to answer a phone
  * that asks for one. It talks to no phone: [HostSession] does what it says.
@@ -16,6 +18,13 @@ internal class Door(
     private val memberKeys = mutableMapOf<String, String>()
 
     private val kickedIds = mutableSetOf<String>()
+
+    /**
+     * The number of the hold on each seat that waits, for a time, for a member who dropped with the door open. The one
+     * that has waited longest is the first.
+     */
+    private val holdNumbers = linkedMapOf<String, Int>()
+    private var lastHoldNumber = 0
     private var isLocked = false
 
     val hostId = host.id
@@ -30,24 +39,46 @@ internal class Door(
     /** For members who come back before their old connection is gone, and for phones on their way out. */
     val connections = Connections(most = maxMembers + SPARE_CONNECTIONS)
 
+    /** The seats that were waiting for a time wait from now on as any seat does behind a closed door. */
     fun lock() {
         isLocked = true
+        holdNumbers.clear()
     }
 
     fun isSeatless(endpointId: String): Boolean = endpointId in connections && endpointId !in memberIds
 
-    /** A connection is gone. True when that changes who is in the room. */
-    fun disconnect(endpointId: String): Boolean {
+    /** A connection is gone. Null when that changes nothing in who is in the room. */
+    fun disconnect(endpointId: String): Drop? {
         connections.forget(endpointId)
-        val memberId = memberIds.remove(endpointId) ?: return false
-        // Before the door closes a member who drops just leaves; after, their place waits for them.
-        members = if (isLocked) {
-            members.map { if (it.id == memberId) it.copy(isConnected = false) else it }
+        val memberId = memberIds.remove(endpointId) ?: return null
+        val holdTime = rules.seatHoldWhileOpen
+        // After the door closes the place of a member who drops waits for them, with no end. Before, it does for as
+        // long as the rules say, which is no time unless they say one.
+        val hasATime = !isLocked && holdTime > Duration.ZERO
+        if (isLocked || hasATime) {
+            members = members.map { if (it.id == memberId) it.copy(isConnected = false) else it }
         } else {
-            memberKeys -= memberId
-            members.filterNot { it.id == memberId }
+            vacate(memberId)
         }
+        val hold = if (hasATime) Hold(memberId, number = ++lastHoldNumber, holdTime) else null
+        // Put again, so that it goes last: it is the seat that has waited least.
+        holdNumbers -= memberId
+        hold?.let { holdNumbers[memberId] = it.number }
+        return Drop(hold)
+    }
+
+    /** The time of [hold] is over. True when its seat was still waiting, and so is free now. */
+    fun giveUp(hold: Hold): Boolean {
+        // The member may have come back and dropped again since: that is another hold, with its own time.
+        if (holdNumbers[hold.memberId] != hold.number) return false
+        vacate(hold.memberId)
         return true
+    }
+
+    private fun vacate(memberId: String) {
+        holdNumbers -= memberId
+        memberKeys -= memberId
+        members = members.filterNot { it.id == memberId }
     }
 
     /**
@@ -56,10 +87,10 @@ internal class Door(
      */
     fun leave(endpointId: String): Boolean {
         val memberId = memberIds.remove(endpointId) ?: return false
+        val key = memberKeys[memberId]
+        vacate(memberId)
         // With the door open they come in again as anybody would, so there is nothing to keep for them.
-        val mayReturn = isLocked && rules.leaversMayReturn
-        if (!mayReturn) memberKeys -= memberId
-        members = members.filterNot { it.id == memberId }
+        if (isLocked && rules.leaversMayReturn && key != null) memberKeys[memberId] = key
         return true
     }
 
@@ -71,10 +102,9 @@ internal class Door(
     /** Takes the seat of [memberId] for good. Returns the endpoint they were at, if they were connected. */
     fun kick(memberId: String): String? {
         kickedIds += memberId
-        memberKeys -= memberId
         val endpointId = memberIds.entries.firstOrNull { it.value == memberId }?.key
         endpointId?.let(memberIds::remove)
-        members = members.filterNot { it.id == memberId }
+        vacate(memberId)
         return endpointId
     }
 
@@ -95,7 +125,10 @@ internal class Door(
         return Answer.Refuse(refusal)
     }
 
-    /** Null when there is a seat for who says [hello]. */
+    /**
+     * Null when there is a seat for who says [hello]. In a full room there is one while a seat waits for who dropped
+     * with the door open: it is given to who comes.
+     */
     private fun refusalOf(
         hello: Envelope.Hello,
         isReturning: Boolean,
@@ -104,7 +137,7 @@ internal class Door(
         hello.profile.id in kickedIds -> JoinRefusal.KICKED
         isReturning -> null
         isLocked -> JoinRefusal.LOCKED
-        members.size >= maxMembers -> JoinRefusal.FULL
+        members.size >= maxMembers && holdNumbers.isEmpty() -> JoinRefusal.FULL
         else -> null
     }
 
@@ -118,13 +151,28 @@ internal class Door(
         oldEndpointIds.forEach(memberIds::remove)
         memberIds[endpointId] = profile.id
         connections.greet(endpointId)
-        memberKeys[profile.id] = profile.key
-        val member = Member(profile.id, profile.name, isHost = false)
+        holdNumbers -= profile.id
         // Who dropped is still on the list, and takes their place in it. Who left is not, and goes last.
         val isOnTheList = members.any { it.id == profile.id }
+        val isFull = members.size >= maxMembers
+        if (!isOnTheList && isFull) holdNumbers.keys.firstOrNull()?.let(::vacate)
+        memberKeys[profile.id] = profile.key
+        val member = Member(profile.id, profile.name, isHost = false)
         members = if (isOnTheList) members.map { if (it.id == profile.id) member else it } else members + member
         return Answer.Seat(oldEndpointIds)
     }
+
+    /** A member lost their connection. Their seat waits for them with no end, or is free, unless there is a [hold]. */
+    data class Drop(
+        val hold: Hold?,
+    )
+
+    /** The seat of [memberId] waits for them for [time]: then it is time to [giveUp]. */
+    data class Hold(
+        val memberId: String,
+        val number: Int,
+        val time: Duration,
+    )
 
     sealed interface Answer {
         /** Nothing at all, not even hanging up. */
