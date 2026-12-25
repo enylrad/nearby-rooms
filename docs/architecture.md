@@ -10,7 +10,7 @@ flowchart TB
     app["The app"]
     subgraph common["Common code"]
         rooms["NearbyRooms · Room · HostedRoom"]
-        sessions["HostSession · GuestSession · Envelope"]
+        sessions["HostSession · Door · GuestSession · Envelope"]
         nearbyLink(["NearbyLink"])
     end
     subgraph android["Android"]
@@ -31,7 +31,8 @@ flowchart TB
 ```
 
 - **A room is common code.** Who gets in, who is in, who gets each message and when a phone counts as gone are decided
-  in `HostSession` and `GuestSession`, and tested with `InMemoryNetwork`.
+  in `HostSession` and `GuestSession`, and tested with `InMemoryNetwork`. The host keeps who has a seat, and what to
+  answer a phone that asks for one, in its `Door`, which talks to no phone.
 - **A `NearbyLink` only moves bytes** between this phone and the ones it names by their endpoint: it advertises, looks
   for others, connects, sends and hangs up. No call waits: what comes of it arrives later as a `LinkEvent`.
 - **Google's part is the radio**: finding the phones, the connection, and the choice between Bluetooth and Wi-Fi.
