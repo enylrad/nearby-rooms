@@ -73,18 +73,24 @@ public interface Room {
     )
 
     /**
-     * Leaves for good. The room closes for everyone when its host leaves. A guest gives up their seat, so they can't
-     * come back once the door is closed; one who only loses the connection keeps it.
+     * Leaves on purpose. The room closes for everyone when its host leaves. A guest is off the list of [members] at
+     * once, while one who only loses the connection after the door closes stays on it. Coming back is joining again:
+     * with the door closed, the host decides in [HostedRoom.lock] whether they can.
      */
     public fun leave()
 }
 
 /** The room you created. */
 public interface HostedRoom : Room {
-    /** Closes the door: from now on only members who were already in, and haven't left, can come back. */
-    public fun lock()
+    /**
+     * Closes the door: from now on only who is a member at this moment can come back. One who drops always can. One who
+     * leaves on purpose can too, unless [leaversMayReturn] is false.
+     *
+     * Calling it again closes the door on the members of that moment, and whoever left before can no longer come back.
+     */
+    public fun lock(leaversMayReturn: Boolean = true)
 
-    /** Sends a member away. They can't come back to this room. */
+    /** Sends a member away, or keeps out one who has left. They can't come back to this room. */
     public fun kick(memberId: String)
 }
 

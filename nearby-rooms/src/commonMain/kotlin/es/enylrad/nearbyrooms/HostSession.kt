@@ -16,13 +16,14 @@ internal class HostSession(
     HostedRoom {
     private val memberIds = mutableMapOf<String, String>()
 
-    /** The key each member came in with, by their id. */
+    /** The key each one came in with, by their id: every member, and who left but may come back. */
     private val memberKeys = mutableMapOf<String, String>()
 
     /** Every phone connected to this one, let into the room or not. */
     private val connectedEndpoints = mutableSetOf<String>()
     private val kickedIds = mutableSetOf<String>()
     private var isLocked = false
+    private var mayLeaversReturn = false
 
     override val myId = me.id
 
@@ -72,7 +73,12 @@ internal class HostSession(
         to: String?,
     ) = post { pass(Envelope.Text(from = myId, to = to, text = text)) }
 
-    override fun lock() = post { isLocked = true }
+    override fun lock(leaversMayReturn: Boolean) = post {
+        isLocked = true
+        mayLeaversReturn = leaversMayReturn
+        // Whoever left before now isn't one of the members the door closes on.
+        memberKeys.keys.retainAll(memberList.value.map { it.id }.toSet())
+    }
 
     override fun kick(memberId: String) = post {
         kickedIds += memberId
@@ -111,12 +117,12 @@ internal class HostSession(
     }
 
     /**
-     * A member who leaves on purpose gives up their seat, even with the door closed. Hanging up is up to them: they may
-     * be back by the time this phone reads their goodbye, and it would cut the new connection.
+     * A member who leaves on purpose is off the list, even with the door closed, so nobody waits for them. Hanging up
+     * is up to them: they may be back by the time this phone reads their goodbye, and it would cut the new connection.
      */
     private fun onGoodbye(endpointId: String) {
         val memberId = memberIds.remove(endpointId) ?: return
-        memberKeys -= memberId
+        if (!isLocked || !mayLeaversReturn) memberKeys -= memberId
         publish(memberList.value.filterNot { it.id == memberId })
         hangUpUnlessSeated(endpointId)
     }
@@ -133,11 +139,11 @@ internal class HostSession(
         val profile = hello.profile
         // One phone, one seat: another name from the same connection is somebody making members up.
         if (memberIds[endpointId]?.let { seatedAs -> seatedAs != profile.id } == true) return
-        val isReturning = memberList.value.any { it.id == profile.id }
+        val isReturning = profile.id in memberKeys
         // Every member knows the ids of the others, so only the key says that a phone is the one that left.
         val isImpostor = profile.id == me.id || (isReturning && memberKeys[profile.id] != profile.key)
         if (isImpostor || !profile.fitsInARoom()) return hangUp(endpointId)
-        val refusal = refusalOf(hello, isReturning) ?: return seat(endpointId, profile, isReturning)
+        val refusal = refusalOf(hello, isReturning) ?: return seat(endpointId, profile)
         link.send(endpointId, Envelope.Refused(refusal).encode())
         link.disconnectSoon(endpointId)
     }
@@ -158,7 +164,6 @@ internal class HostSession(
     private fun seat(
         endpointId: String,
         profile: Profile,
-        isReturning: Boolean,
     ) {
         // They may be back before the host notices the drop. Forgetting the old endpoint keeps its late goodbye from
         // counting as a new drop.
@@ -169,7 +174,7 @@ internal class HostSession(
         memberIds[endpointId] = profile.id
         memberKeys[profile.id] = profile.key
         val member = Member(profile.id, profile.name, isHost = false)
-        val members = if (isReturning) {
+        val members = if (memberList.value.any { it.id == profile.id }) {
             memberList.value.map { if (it.id == profile.id) member else it }
         } else {
             memberList.value + member

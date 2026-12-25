@@ -73,7 +73,7 @@ The host answers the first of these that holds:
 
 1. Another version of the library or of the app: `VERSION_MISMATCH`.
 2. A member who was sent away: `KICKED`.
-3. A member who was in and dropped: their seat, whatever comes below.
+3. Somebody who was in when the door closed, and dropped or left: their seat, whatever comes below.
 4. The door is closed: `LOCKED`.
 5. The room is full: `FULL`.
 
@@ -101,8 +101,10 @@ phone counts as a sign of it. One that has been silent for some twenty seconds c
 - **One who drops after** keeps their seat, marked as not connected, and comes back to it with the same `Profile.id`
   and `Profile.key`.
 - **A guest who leaves** says so (`closed`, `LEFT`) and hangs up two seconds later, or as soon as the host does. They
-  leave the list and give up their seat, with the door closed too. A host with version 0.1.0 of the library doesn't
-  read it, and takes them for a member who dropped.
+  are off the list at once, with the door closed too, so that an app doesn't wait for them. With the door closed they
+  can join again, as who they were, unless the host closed it with `lock(leaversMayReturn = false)`, or has closed it
+  again since they left. A host with version 0.1.0 of the library doesn't read the message, and takes them for a member
+  who dropped.
 - **A guest who loses the host** is out of the room, with `CONNECTION_LOST`.
 - **A host who leaves** tells every member (`closed`, `HOST_LEFT`), stops advertising, and hangs up two seconds later
   on whoever hasn't done it by themselves.

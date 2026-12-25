@@ -9,11 +9,17 @@ ones are out, and since when.
 
 ## 0.2.0
 
-- **A guest who leaves gives up their seat**, also after the door closes: `Room.leave` takes them off the list of
-  members, and they can't come back to a closed room. Before, their seat waited for them as if they had dropped. One
-  who only loses the connection still keeps it.
+- **A guest who leaves is off the list of members at once**, also after the door closes. Before, `Room.leave` looked the
+  same as a drop, and an app could wait for somebody who had gone on purpose. One who only loses the connection is still
+  on the list, as not connected.
+- **The host says whether who left can come back** to a room with the door closed. They can, as in 0.1.0, unless it is
+  closed with `lock(leaversMayReturn = false)`.
+- **Closing the door again** keeps out whoever has left since, for an app that starts over with who is still there.
 
-Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still keeps their seat.
+`HostedRoom.lock` has a parameter now. Kotlin code that calls `lock()` stays the same, but has to be compiled
+again; from Swift the parameter has to be given.
+
+Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
 
 ## 0.1.0
 
