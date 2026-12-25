@@ -88,8 +88,8 @@ Google gives that library to iOS as a Swift package, which Kotlin can't call. So
 `NearbyRadio`: one Swift file that passes the calls on, which this repository has ready to copy. The
 [guide for iOS](docs/ios.md) goes step by step, and says what is known about a room shared with Android phones.
 
-A second piece, `nearby-rooms-ios-radio`, has that radio written in Kotlin, so that the app copies no file. It is
-[not published yet](docs/ios.md#the-radio-in-kotlin): it has never run on a device.
+A second piece, `nearby-rooms-ios-radio`, has [that radio written in Kotlin](docs/ios.md#the-radio-in-kotlin), so that
+the app copies no file. It still adds Google's package.
 
 **In tests** it is one of the links of `InMemoryNetwork`, in the package `es.enylrad.nearbyrooms.testing`. They always
 reach each other, with no radio, and one can be cut off or silenced.

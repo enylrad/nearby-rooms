@@ -127,8 +127,8 @@ Once Bluetooth is allowed, the link hears by itself when it is turned on or off.
 
 ## The radio in Kotlin
 
-> **Not published yet.** It builds, and it has never run on a device. Until it has, the radio to use is the Swift
-> file of step 3, and what follows is how it is meant to work.
+It has been in rooms shared by an iPad and an Android phone, in a debug build. Not tried: an iPhone, the simulator, and
+a release build.
 
 The module `nearby-rooms-ios-radio` has a radio written in Kotlin, which calls the Objective-C layer that Google's
 package has under its Swift ([why](adr/0002-ios-radio-over-googles-objective-c.md)). With it the app copies no file,
