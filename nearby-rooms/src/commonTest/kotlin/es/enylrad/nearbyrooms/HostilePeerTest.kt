@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -62,13 +63,47 @@ class HostilePeerTest {
     }
 
     @Test
-    fun aNameTooLongToShowIsNotLetIn() = runTest {
+    fun whoDoesNotFitInARoomIsHungUpOn() = runTest {
         val host = hostedRoom()
+        val misfits = mapOf(
+            "an empty id" to leo.copy(id = ""),
+            "a long id" to leo.copy(id = "i".repeat(LONGEST_ID + 1)),
+            "a long key" to leo.copy(key = "k".repeat(LONGEST_KEY + 1)),
+            "a long name" to leo.copy(name = "n".repeat(LONGEST_NAME + 1)),
+        )
 
-        stranger().sendHello(Profile(id = "mallory", name = "M".repeat(OVERSIZED_NAME_LENGTH)))
+        misfits.forEach { (misfit, profile) ->
+            val stranger = stranger()
+            stranger.sendHello(profile)
+            runCurrent()
+
+            assertFalse(stranger.isConnected(), misfit)
+            assertEquals(listOf("ana"), host.members.value.map { it.id }, misfit)
+        }
+    }
+
+    @Test
+    fun theLongestProfileThatFitsIsLetIn() = runTest {
+        val host = hostedRoom()
+        val longest = Profile("i".repeat(LONGEST_ID), "n".repeat(LONGEST_NAME), "k".repeat(LONGEST_KEY))
+
+        phone().joined(longest)
+
+        assertEquals(listOf("ana", longest.id), host.members.value.map { it.id })
+    }
+
+    @Test
+    fun strangersCanNotTakeEveryConnection() = runTest {
+        hostedRoom()
+        val strangers = List(MOST_CONNECTIONS) { stranger() }
+
+        assertFalse(stranger().isConnected())
+        assertTrue(strangers.all { it.isConnected() })
+
+        strangers.first().disconnect(HOST_ENDPOINT)
         runCurrent()
 
-        assertEquals(listOf("ana"), host.members.value.map { it.id })
+        assertIs<JoinResult.Joined>(phone().joinFirst(leo))
     }
 
     @Test
@@ -91,17 +126,19 @@ class HostilePeerTest {
 
         advanceTimeBy(LONG_SILENCE)
 
-        assertTrue((stranger as InMemoryLink).connections.isEmpty())
+        assertFalse(stranger.isConnected())
     }
 
     private fun TestScope.hostedRoom(): HostedRoom =
-        phone().rooms.create(name = "Room", me = ana, maxMembers = 4).also { runCurrent() }
+        phone().rooms.create(name = "Room", me = ana, maxMembers = MAX_MEMBERS).also { runCurrent() }
 
     /** A link nobody drives but the test, already connected to the host. */
     private fun TestScope.stranger(): NearbyLink = network.newLink().also { link ->
         link.connect(HOST_ENDPOINT)
         runCurrent()
     }
+
+    private fun NearbyLink.isConnected(): Boolean = (this as InMemoryLink).connections.isNotEmpty()
 
     private fun NearbyLink.sendHello(profile: Profile) =
         send(HOST_ENDPOINT, Envelope.Hello(Envelope.PROTOCOL, APP_VERSION, profile).encode())
@@ -126,8 +163,15 @@ class HostilePeerTest {
         /** [InMemoryNetwork] names its links in the order they are made, and the host's is always the first. */
         const val HOST_ENDPOINT = "phone-1"
 
-        /** Far beyond what the name field of an app lets through, and still a message Nearby would deliver. */
-        const val OVERSIZED_NAME_LENGTH = 10_000
+        const val MAX_MEMBERS = 4
+
+        /** One for each of [MAX_MEMBERS], and the two to spare. */
+        const val MOST_CONNECTIONS = 6
+
+        /** The limits that [Profile] tells an app about. */
+        const val LONGEST_ID = 64
+        const val LONGEST_KEY = 64
+        const val LONGEST_NAME = 40
 
         /** A message Nearby would deliver, many times longer than any a room is meant for. */
         const val OVERSIZED_MESSAGE_LENGTH = 100_000
