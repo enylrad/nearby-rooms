@@ -46,7 +46,8 @@ class RoomHeartbeatTest {
         val host = hostRooms.create(name = "Room", me = Profile("ana", "Ana"), maxMembers = 2)
         val guestRooms = NearbyRooms(guestLink, appVersion = 1, scope = backgroundScope)
         val found = guestRooms.nearby.first { it.isNotEmpty() }.single()
-        val guest = assertIs<JoinResult.Joined>(guestRooms.join(found, Profile("leo", "Leo"))).room
+        val leo = Profile("leo", "Leo", key = "only Leo's phone knows")
+        val guest = assertIs<JoinResult.Joined>(guestRooms.join(found, leo)).room
         host.lock()
         runCurrent()
         return host to guest

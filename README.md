@@ -80,7 +80,7 @@ room.forgetLeavers() // who left can no longer come back
 - **Every phone talks to the host**, which passes the messages on. When the host leaves, the room closes for everyone.
 - **Keep the same `Profile.id` and `Profile.key` between sessions.** The `id` is who a member is, and everyone in the
   room sees it. The `key` is what proves that a phone coming back is the one that dropped: only the host gets it, so
-  make it impossible to guess.
+  make it impossible to guess. A guest has to have one: `join` refuses a `Profile` without it.
 - **Messages are text**: send JSON, for example. Nothing says whether one arrived.
 - **`rooms.status` says whether rooms can be used now**, and what is missing when they can't: a permission, or
   Bluetooth turned on.
@@ -120,8 +120,7 @@ reach each other, with no radio, and one can be cut off or silenced.
 - iOS 15 or later.
 - `kotlinx-coroutines-core` and `kotlinx-serialization-core` come with it, because their types are in its API: an
   app that declares them too ends up with the higher version of the two.
-- Nothing else does. To read or write a `Profile` or a `Member` in your own messages, add `kotlinx-serialization-json`
-  to your app.
+- Nothing else does. To read or write a `Member` in your own messages, add `kotlinx-serialization-json` to your app.
 
 ## Versions
 

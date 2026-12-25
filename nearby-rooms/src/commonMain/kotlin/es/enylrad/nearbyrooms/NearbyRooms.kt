@@ -97,7 +97,8 @@ public class NearbyRooms(
      * [JoinRefusal.UNREACHABLE]. Cancelling the call stops trying; a member who was coming back after a drop keeps
      * their seat.
      *
-     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer.
+     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer, or has no
+     * [Profile.key].
      * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public suspend fun join(
@@ -109,7 +110,8 @@ public class NearbyRooms(
      * Asks the host of [room] to let this phone in with what [options] bring, and waits for its answer, as the call
      * without them does.
      *
-     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer.
+     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer, or has no
+     * [Profile.key].
      * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public suspend fun join(
@@ -118,6 +120,7 @@ public class NearbyRooms(
         options: JoinOptions,
     ): JoinResult {
         requireFitsInARoom(me)
+        requireAKey(me)
         val session = open(GuestSession(link, scope, room, me, appVersion, options))
         var answer: JoinResult? = null
         try {
