@@ -13,7 +13,7 @@ other. The [tags](https://github.com/enylrad/nearby-rooms/tags) are the versions
 - **No internet, no server, no account.** The phones talk by Bluetooth and Wi-Fi.
 - **An Android phone and an iPhone share a room.**
 - **The host keeps the door.** It can close it, and send a member away. A member who drops after the door closes
-  keeps their seat and comes back to it.
+  keeps their seat and comes back to it. One who leaves gives it up.
 
 ## What it isn't
 
@@ -63,10 +63,10 @@ when (val result = rooms.join(openRooms.first(), me = Profile(id = myId, name = 
 room.members        // who is in, and who has dropped
 room.messages       // what arrives, with its sender
 room.send(text)     // to everyone, or to one member with `to`
-room.leave()
+room.leave()        // for good: a guest gives up their seat
 
 // Only the host.
-room.lock()         // closes the door: only members already in can come back
+room.lock()         // closes the door: only members who drop can come back
 room.kick(memberId)
 ```
 

@@ -100,6 +100,9 @@ phone counts as a sign of it. One that has been silent for some twenty seconds c
 - **A member who drops before the door closes** leaves the list.
 - **One who drops after** keeps their seat, marked as not connected, and comes back to it with the same `Profile.id`
   and `Profile.key`.
+- **A guest who leaves** says so (`closed`, `LEFT`) and hangs up two seconds later, or as soon as the host does. They
+  leave the list and give up their seat, with the door closed too. A host with version 0.1.0 of the library doesn't
+  read it, and takes them for a member who dropped.
 - **A guest who loses the host** is out of the room, with `CONNECTION_LOST`.
 - **A host who leaves** tells every member (`closed`, `HOST_LEFT`), stops advertising, and hangs up two seconds later
   on whoever hasn't done it by themselves.
@@ -116,7 +119,7 @@ Each message is a JSON object in UTF-8, and `type` says which one it is.
 | `refused` | Host | `{"type":"refused","reason":"FULL"}` |
 | `members` | Host | `{"type":"members","members":[…]}` |
 | `text` | Both | `{"type":"text","from":"leo","to":null,"text":"hi"}` |
-| `closed` | Host | `{"type":"closed","reason":"HOST_LEFT"}` |
+| `closed` | Both | `{"type":"closed","reason":"HOST_LEFT"}` |
 | `ping` | Both | `{"type":"ping"}` |
 
 `EnvelopeTest` holds the JSON of each one, letter by letter: a change in Kotlin that changes what travels fails it.

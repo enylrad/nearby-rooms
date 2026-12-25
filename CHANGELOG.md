@@ -7,6 +7,14 @@ its phones still meet the ones of the version before. Each one names the commit 
 The first section can be of a version still to come: the [tags](https://github.com/enylrad/nearby-rooms/tags) say which
 ones are out, and since when.
 
+## 0.2.0
+
+- **A guest who leaves gives up their seat**, also after the door closes: `Room.leave` takes them off the list of
+  members, and they can't come back to a closed room. Before, their seat waited for them as if they had dropped. One
+  who only loses the connection still keeps it.
+
+Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still keeps their seat.
+
 ## 0.1.0
 
 The first version.

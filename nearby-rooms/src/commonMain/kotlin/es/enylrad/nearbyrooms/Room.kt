@@ -72,13 +72,16 @@ public interface Room {
         to: String? = null,
     )
 
-    /** Leaves the room. When the host does, the room closes for everyone. */
+    /**
+     * Leaves for good. The room closes for everyone when its host leaves. A guest gives up their seat, so they can't
+     * come back once the door is closed; one who only loses the connection keeps it.
+     */
     public fun leave()
 }
 
 /** The room you created. */
 public interface HostedRoom : Room {
-    /** Closes the door: from now on only members who were already in can come back. */
+    /** Closes the door: from now on only members who were already in, and haven't left, can come back. */
     public fun lock()
 
     /** Sends a member away. They can't come back to this room. */

@@ -1,7 +1,9 @@
 package es.enylrad.nearbyrooms
 
+import es.enylrad.nearbyrooms.testing.InMemoryLink
 import es.enylrad.nearbyrooms.testing.InMemoryNetwork
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -12,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class NearbyRoomsTest {
@@ -177,6 +180,92 @@ class NearbyRoomsTest {
         assertIs<JoinResult.Joined>(phone().joinFirst(eva))
     }
 
+    @Test
+    fun aRoomOpenedAgainIsFoundByAGuestOfTheOneBefore() = runTest {
+        val hostPhone = phone()
+        val leoPhone = phone()
+        val firstRoom = hostPhone.rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoRoom = leoPhone.joined(leo)
+
+        firstRoom.leave()
+        runCurrent()
+        assertEquals(ClosedReason.HOST_LEFT, leoRoom.closedReason.value)
+        val openedAgain = hostPhone.rooms.create(name = "Room", me = ana, maxMembers = 4)
+        runCurrent()
+
+        assertIs<JoinResult.Joined>(leoPhone.joinFirst(leo))
+        assertEquals(listOf("ana", "leo"), openedAgain.members.value.map { it.id })
+    }
+
+    @Test
+    fun aGuestWhoLeavesAfterTheDoorClosesGivesUpTheirSeat() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoPhone = phone()
+        val leoRoom = leoPhone.joined(leo)
+        val evaRoom = phone().joined(eva)
+        host.lock()
+
+        leoRoom.leave()
+        runCurrent()
+
+        assertEquals(ClosedReason.LEFT, leoRoom.closedReason.value)
+        assertEquals(listOf("ana", "eva"), host.members.value.map { it.id })
+        assertEquals(listOf("ana", "eva"), evaRoom.members.value.map { it.id })
+        assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), leoPhone.joinFirst(leo))
+    }
+
+    @Test
+    fun aGuestWhoLeavesAndComesBackAtOnceStaysIn() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 2)
+        val leoPhone = phone()
+        val found = leoPhone.rooms.nearby.first { it.isNotEmpty() }.single()
+        val firstTime = assertIs<JoinResult.Joined>(leoPhone.rooms.join(found, leo)).room
+
+        // With the room already found there is no search in between, so the old connection is still there.
+        firstTime.leave()
+        val back = assertIs<JoinResult.Joined>(leoPhone.rooms.join(found, leo)).room
+        advanceTimeBy(AFTER_GOODBYE)
+        runCurrent()
+
+        assertNull(back.closedReason.value)
+        assertEquals(listOf(true, true), host.members.value.map { it.isConnected })
+    }
+
+    @Test
+    fun aGuestWhoLeavesHangsUpEvenIfTheHostHearsNothing() = runTest {
+        val hostPhone = phone().apply { rooms.create(name = "Room", me = ana, maxMembers = 4) }
+        val leoPhone = phone()
+        val leoRoom = leoPhone.joined(leo)
+        network.mute(hostPhone.link)
+
+        leoRoom.leave()
+        advanceTimeBy(AFTER_GOODBYE)
+
+        assertTrue((leoPhone.link as InMemoryLink).connections.isEmpty())
+    }
+
+    @Test
+    fun aMemberWhoGivesUpOnComingBackKeepsTheirSeat() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoPhone = phone().apply { joined(leo) }
+        host.lock()
+        network.cut(leoPhone.link)
+        val found = leoPhone.rooms.nearby.first { it.isNotEmpty() }.single()
+
+        // The host lets them in, but its answer never arrives.
+        val deafLink = object : NearbyLink by leoPhone.link {
+            override val events = leoPhone.link.events.filterNot { it is LinkEvent.Received }
+        }
+        val comingBack = launch { NearbyRooms(deafLink, APP_VERSION, backgroundScope).join(found, leo) }
+        runCurrent()
+        assertEquals(listOf(true, true), host.members.value.map { it.isConnected })
+        comingBack.cancel()
+        runCurrent()
+
+        assertEquals(listOf(true, false), host.members.value.map { it.isConnected })
+        assertIs<JoinResult.Joined>(leoPhone.joinFirst(leo))
+    }
+
     private fun TestScope.phone(appVersion: Int = APP_VERSION): Phone {
         val link = network.newLink()
         return Phone(link, NearbyRooms(link, appVersion, backgroundScope))
@@ -194,7 +283,7 @@ class NearbyRoomsTest {
     private companion object {
         const val APP_VERSION = 7
 
-        /** Well past the time a host gives the guests of a room it left to hang up. */
+        /** Well past the time a phone gives the ones it said goodbye to, to hang up. */
         val AFTER_GOODBYE = 10.seconds
     }
 }

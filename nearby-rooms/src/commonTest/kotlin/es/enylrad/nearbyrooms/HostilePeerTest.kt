@@ -129,6 +129,23 @@ class HostilePeerTest {
         assertFalse(stranger.isConnected())
     }
 
+    @Test
+    fun aGoodbyeOnlyFreesTheSeatOfWhoSaysIt() = runTest {
+        val host = hostedRoom()
+        phone().joined(leo)
+        val evaPhone = phone().apply { joined(eva) }
+
+        stranger().sendGoodbye(ClosedReason.LEFT)
+        evaPhone.link.sendGoodbye(ClosedReason.KICKED)
+        runCurrent()
+
+        assertEquals(listOf("ana", "leo"), host.members.value.map { it.id })
+
+        // It never hangs up by itself, and it no longer has a seat to stay for.
+        advanceTimeBy(LONG_SILENCE)
+        assertFalse(evaPhone.link.isConnected())
+    }
+
     private fun TestScope.hostedRoom(): HostedRoom =
         phone().rooms.create(name = "Room", me = ana, maxMembers = MAX_MEMBERS).also { runCurrent() }
 
@@ -142,6 +159,8 @@ class HostilePeerTest {
 
     private fun NearbyLink.sendHello(profile: Profile) =
         send(HOST_ENDPOINT, Envelope.Hello(Envelope.PROTOCOL, APP_VERSION, profile).encode())
+
+    private fun NearbyLink.sendGoodbye(reason: ClosedReason) = send(HOST_ENDPOINT, Envelope.Closed(reason).encode())
 
     private fun TestScope.phone(): Phone {
         val link = network.newLink()
