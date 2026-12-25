@@ -70,8 +70,8 @@ public class NearbyRooms(
 
     /**
      * Asks the host of [room] to let this phone in, and waits for its answer. A host that takes too long counts as
-     * [JoinRefusal.UNREACHABLE]. Cancelling the call stops trying; a member
-     * who was coming back after a drop keeps their seat.
+     * [JoinRefusal.UNREACHABLE]. Cancelling the call stops trying; a member who was coming back after a drop keeps
+     * their seat.
      */
     public suspend fun join(
         room: FoundRoom,
