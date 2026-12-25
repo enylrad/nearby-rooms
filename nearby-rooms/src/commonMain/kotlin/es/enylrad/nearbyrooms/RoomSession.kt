@@ -18,7 +18,7 @@ import kotlin.time.Duration.Companion.seconds
  * state of the room never needs a lock.
  */
 internal abstract class RoomSession(
-    protected val link: NearbyLink,
+    protected val link: LingeringLink,
     protected val scope: CoroutineScope,
 ) : Room {
     private val queue = Channel<() -> Unit>(Channel.UNLIMITED)

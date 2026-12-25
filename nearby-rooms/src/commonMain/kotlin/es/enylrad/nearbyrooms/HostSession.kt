@@ -1,14 +1,12 @@
 package es.enylrad.nearbyrooms
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
 internal class HostSession(
-    link: NearbyLink,
+    link: LingeringLink,
     scope: CoroutineScope,
     override val name: String,
     private val me: Profile,
@@ -46,6 +44,8 @@ internal class HostSession(
                     pass(envelope.copy(from = senderId))
                 }
 
+                is Envelope.Closed -> onGoodbye(event.endpointId)
+
                 else -> Unit
             }
 
@@ -80,7 +80,7 @@ internal class HostSession(
         memberIds.entries.firstOrNull { it.value == memberId }?.key?.let { endpointId ->
             memberIds.remove(endpointId)
             link.send(endpointId, Envelope.Closed(ClosedReason.KICKED).encode())
-            hangUpSoon(setOf(endpointId))
+            link.disconnectSoon(endpointId)
         }
         publish(memberList.value.filterNot { it.id == memberId })
     }
@@ -89,7 +89,7 @@ internal class HostSession(
         link.stopAdvertising()
         val closed = Envelope.Closed(ClosedReason.HOST_LEFT).encode()
         memberIds.keys.forEach { endpointId -> link.send(endpointId, closed) }
-        hangUpSoon(connectedEndpoints.toSet())
+        connectedEndpoints.forEach(link::disconnectSoon)
         finish(ClosedReason.LEFT)
     }
 
@@ -100,10 +100,25 @@ internal class HostSession(
     private fun onConnected(endpointId: String) {
         if (connectedEndpoints.size >= maxMembers + SPARE_CONNECTIONS) return hangUp(endpointId)
         connectedEndpoints += endpointId
+        hangUpUnlessSeated(endpointId)
+    }
+
+    private fun hangUpUnlessSeated(endpointId: String) {
         scope.launch {
-            delay(HELLO_TIME)
+            delay(SEATLESS_TIME)
             post { if (endpointId in connectedEndpoints && endpointId !in memberIds) hangUp(endpointId) }
         }
+    }
+
+    /**
+     * A member who leaves on purpose gives up their seat, even with the door closed. Hanging up is up to them: they may
+     * be back by the time this phone reads their goodbye, and it would cut the new connection.
+     */
+    private fun onGoodbye(endpointId: String) {
+        val memberId = memberIds.remove(endpointId) ?: return
+        memberKeys -= memberId
+        publish(memberList.value.filterNot { it.id == memberId })
+        hangUpUnlessSeated(endpointId)
     }
 
     private fun hangUp(endpointId: String) {
@@ -124,7 +139,7 @@ internal class HostSession(
         if (isImpostor || !profile.fitsInARoom()) return hangUp(endpointId)
         val refusal = refusalOf(hello, isReturning) ?: return seat(endpointId, profile, isReturning)
         link.send(endpointId, Envelope.Refused(refusal).encode())
-        hangUpSoon(setOf(endpointId))
+        link.disconnectSoon(endpointId)
     }
 
     /** Null when there is a seat for who says [hello]. */
@@ -178,32 +193,16 @@ internal class HostSession(
         memberIds.keys.forEach { endpointId -> link.send(endpointId, bytes) }
     }
 
-    /**
-     * Leaves time for the last message to arrive, then hangs up on whoever hasn't done it by themselves. Only on them:
-     * by then this phone may be in another room, and a phone that hung up may be back in it.
-     */
-    private fun hangUpSoon(endpointIds: Set<String>) {
-        // Undispatched, so that it hears every hang-up from now on.
-        scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val stillConnected = endpointIds.toMutableSet()
-            withTimeoutOrNull(GOODBYE_TIME) {
-                link.events.collect { event ->
-                    if (event is LinkEvent.Disconnected) stillConnected -= event.endpointId
-                }
-            }
-            stillConnected.forEach(link::disconnect)
-        }
-    }
-
     /** A guest's app never sends more than this, and what a member is called goes to every phone on every change. */
     private fun Profile.fitsInARoom(): Boolean =
         id.length in 1..MAX_ID_LENGTH && name.length <= MAX_NAME_LENGTH && key.length <= MAX_ID_LENGTH
 
     private companion object {
-        val GOODBYE_TIME = 2.seconds
-
-        /** A guest says hello as soon as it connects, so this is long even for a slow radio. */
-        val HELLO_TIME = 10.seconds
+        /**
+         * A guest says hello as soon as it connects, and hangs up soon after its goodbye, so this is long even for a
+         * slow radio.
+         */
+        val SEATLESS_TIME = 10.seconds
 
         /** For members who come back before their old connection is gone, and for phones on their way out. */
         const val SPARE_CONNECTIONS = 2

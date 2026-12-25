@@ -21,10 +21,12 @@ import kotlin.time.Duration.Companion.seconds
  * other phones.
  */
 public class NearbyRooms(
-    private val link: NearbyLink,
+    link: NearbyLink,
     private val appVersion: Int,
     private val scope: CoroutineScope,
 ) {
+    private val link = LingeringLink(link, scope)
+
     /** Whether rooms can be used now, and what is missing when they can't. */
     public val status: StateFlow<LinkStatus> = link.status
 
@@ -68,7 +70,8 @@ public class NearbyRooms(
 
     /**
      * Asks the host of [room] to let this phone in, and waits for its answer. A host that takes too long counts as
-     * [JoinRefusal.UNREACHABLE]. Cancelling the call gives the seat up.
+     * [JoinRefusal.UNREACHABLE]. Cancelling the call stops trying; a member
+     * who was coming back after a drop keeps their seat.
      */
     public suspend fun join(
         room: FoundRoom,
@@ -80,7 +83,7 @@ public class NearbyRooms(
             answer = withTimeoutOrNull(JOIN_TIMEOUT) { session.awaitAnswer() }
         } finally {
             // Nobody waits for the answer any more, so this phone must not stay in the room.
-            if (answer == null) session.leave()
+            if (answer == null) session.giveUp()
         }
         return answer ?: JoinResult.Refused(JoinRefusal.UNREACHABLE)
     }
