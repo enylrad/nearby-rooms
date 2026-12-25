@@ -12,6 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -174,6 +175,22 @@ class HostilePeerTest {
         }
 
         assertIs<JoinResult.Joined>(phone().joinFirst(leo))
+    }
+
+    @Test
+    fun aSeatedPhoneCanNotSayHelloAgain() = runTest {
+        val host = hostedRoom()
+        val evaRoom = phone().joined(eva)
+        val leoLink = stranger().apply { sendHello(leo) }
+        runCurrent()
+        val listsBefore = evaRoom.members.value
+
+        leoLink.sendHello(leo.copy(name = "Mallory"))
+        runCurrent()
+
+        assertEquals(listOf("Ana", "Eva", "Leo"), host.members.value.map { it.name })
+        // The same list, and not one like it: the host sent nothing to the others.
+        assertSame(listsBefore, evaRoom.members.value)
     }
 
     private fun TestScope.hostedRoom(): HostedRoom =

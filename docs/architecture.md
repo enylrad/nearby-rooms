@@ -137,7 +137,8 @@ Any phone nearby that knows the service ID can connect to a host. What keeps it 
 - Bytes that are not one of the messages above are ignored, and so is any message but `hello` with a field too many.
 - The host takes `maxMembers` connections and two more, and hangs up on the rest.
 - A phone that connects and doesn't say `hello` in ten seconds is hung up on.
-- One connection is one member: a second `hello` with another `id` is ignored.
+- One connection is one member, seated once: a second `hello` from a phone that has its seat is ignored, whatever it
+  brings. So it can't take another `id`, nor change its name and make the host send the list to everyone again.
 - A `hello` with the `id` of the host, or with the `id` of a member and another `key`, is hung up on.
 - So is one with an empty `id`, an `id` or a `key` of more than 64 characters, or a `name` of more than 40.
 - A guest only believes a list of members with one host, itself in it as a guest, and nobody twice.
