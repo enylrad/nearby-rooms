@@ -13,6 +13,9 @@ ones are out, and since when.
   members, and they can't come back to a closed room. Before, their seat waited for them as if they had dropped. One
   who only loses the connection still keeps it.
 
+- **Fixed: a host ran out of connections** after members came back several times from another connection, or after
+  sending away phones that didn't hang up. Nobody else could join until the room was created again.
+
 Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still keeps their seat.
 
 ## 0.1.0

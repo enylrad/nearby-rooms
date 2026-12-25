@@ -14,6 +14,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** A phone that writes its own messages, instead of the ones the app would send, can't break a room. */
 class HostilePeerTest {
@@ -146,6 +147,35 @@ class HostilePeerTest {
         assertFalse(evaPhone.link.isConnected())
     }
 
+    @Test
+    fun aMemberBackFromAnotherConnectionTakesNoMoreRoom() = runTest {
+        hostedRoom()
+        phone().joined(leo)
+
+        // Leo's phone, each time from a connection the host has not seen, while the one before is still there.
+        repeat(MOST_CONNECTIONS) {
+            stranger().sendHello(leo)
+            runCurrent()
+        }
+
+        assertIs<JoinResult.Joined>(phone().joinFirst(eva))
+    }
+
+    @Test
+    fun aMemberSentAwayWhoDoesNotHangUpTakesNoMoreRoom() = runTest {
+        val host = hostedRoom()
+
+        repeat(MOST_CONNECTIONS) { index ->
+            stranger().sendHello(Profile(id = "ghost-$index", name = "Ghost"))
+            // Later than the check every new connection gets, which would hide it.
+            advanceTimeBy(PAST_THE_HELLO_TIME)
+            host.kick("ghost-$index")
+            advanceTimeBy(LONG_SILENCE)
+        }
+
+        assertIs<JoinResult.Joined>(phone().joinFirst(leo))
+    }
+
     private fun TestScope.hostedRoom(): HostedRoom =
         phone().rooms.create(name = "Room", me = ana, maxMembers = MAX_MEMBERS).also { runCurrent() }
 
@@ -194,6 +224,9 @@ class HostilePeerTest {
 
         /** A message Nearby would deliver, many times longer than any a room is meant for. */
         const val OVERSIZED_MESSAGE_LENGTH = 100_000
+
+        /** After the time a host gives a connection to say hello, and before the silence that makes it hang up. */
+        val PAST_THE_HELLO_TIME = 12.seconds
 
         /** Longer than a phone would take to say hello after connecting. */
         val LONG_SILENCE = 1.minutes

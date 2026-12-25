@@ -81,6 +81,7 @@ internal class HostSession(
             memberIds.remove(endpointId)
             link.send(endpointId, Envelope.Closed(ClosedReason.KICKED).encode())
             link.disconnectSoon(endpointId)
+            hangUpUnlessSeated(endpointId)
         }
         publish(memberList.value.filterNot { it.id == memberId })
     }
@@ -103,6 +104,10 @@ internal class HostSession(
         hangUpUnlessSeated(endpointId)
     }
 
+    /**
+     * Nothing tells this phone that a connection it hung up on itself is gone, so whatever ends one that way goes
+     * through here or through [hangUp]: a connection still counted takes the place of a phone that wants to come in.
+     */
     private fun hangUpUnlessSeated(endpointId: String) {
         scope.launch {
             delay(SEATLESS_TIME)
@@ -164,7 +169,7 @@ internal class HostSession(
         // counting as a new drop.
         memberIds.filterValues { it == profile.id }.keys.forEach { oldEndpointId ->
             memberIds.remove(oldEndpointId)
-            if (oldEndpointId != endpointId) link.disconnect(oldEndpointId)
+            if (oldEndpointId != endpointId) hangUp(oldEndpointId)
         }
         memberIds[endpointId] = profile.id
         memberKeys[profile.id] = profile.key
