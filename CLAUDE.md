@@ -12,6 +12,10 @@ The rules that hold in any repository of the owner (working together, code, test
 - **The public API is a promise.** Everything public has KDoc and is there because an app needs it; the rest is
   `internal`. The compiler refuses a declaration that doesn't say which of the two it is, and detekt a public one
   without KDoc. What breaks an app that uses it says so in the pull request.
+- **`nearby-rooms/api/` is what an app compiles against**, written by Kotlin, and `check` fails when the code no longer
+  matches it. After changing the public API on purpose, run `./gradlew updateKotlinAbi` and commit what it writes: the
+  pull request then shows what an app would notice. A line taken away or changed there breaks apps. The radio of iOS
+  has no such file, since only a Mac builds it.
 - **What travels between phones is a promise too.** `Envelope` and the types inside it are read by phones with other
   versions of the library. A change in their shape raises `Envelope.PROTOCOL` and breaks: two versions stop meeting.
 - **The documents change with the code**, in the same pull request: the README, the guide in `docs/` that tells what
