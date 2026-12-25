@@ -62,6 +62,8 @@ internal class HostSession(
         post { sendAway(memberId) }
     }
 
+    override fun pardon(memberId: String) = post { door.pardon(memberId) }
+
     private fun sendAway(memberId: String) {
         door.kick(memberId)?.let { endpointId ->
             link.send(endpointId, Envelope.Closed(ClosedReason.KICKED).encode())
@@ -91,7 +93,7 @@ internal class HostSession(
     private fun hangUpUnlessSeated(endpointId: String) {
         scope.launch {
             delay(SEATLESS_TIME)
-            post { if (door.isSeatless(endpointId)) hangUp(endpointId) }
+            post { if (endpointId in door.connections && endpointId !in door.seats) hangUp(endpointId) }
         }
     }
 

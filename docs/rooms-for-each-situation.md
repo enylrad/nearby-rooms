@@ -39,6 +39,7 @@ give their seat a time to wait. With the door closed:
 | Who left | comes back, as who they were | is told `LOCKED` |
 | Who left, after `forgetLeavers()` | is told `LOCKED` | is told `LOCKED` |
 | Who was sent away with `kick` | is told `KICKED` | is told `KICKED` |
+| Who was sent away, after `pardon(id)` | comes back, as who they were | comes back, as who they were |
 
 ### A seat that waits with the door open
 
@@ -55,6 +56,9 @@ val rules = RoomRules { seatHoldWhileOpen = 2.minutes }
   owner is off the list. So a seat that waits never keeps out somebody who is there.
 - **Closing the door** makes the seats that are waiting then wait with no end, as behind any closed door.
 - `Duration.INFINITE` is for as long as the room lasts, or until somebody needs the seat.
+
+`pardon` undoes a `kick` made by mistake. It doesn't bring the member back, nor tell them: their app tries to join
+again. With the door open they come in as anybody would.
 
 A guest who comes back does it with the `Profile.id` and the `Profile.key` they had. A phone with version 0.1.0 of the
 library says no goodbye when it leaves, so for the host it has dropped.

@@ -70,6 +70,7 @@ room.leave()        // on purpose: a guest is off the list at once
 // Only the host.
 room.lock()         // closes the door: nobody new comes in
 room.kick(memberId)
+room.pardon(memberId) // undoes a kick: they can join again
 room.forgetLeavers() // who left can no longer come back
 ```
 

@@ -23,6 +23,7 @@ ones are out, and since when.
   host alone, and the host passes none of it on. For a room where many answer one.
 - **`HostedRoom.forgetLeavers`**: who has left can no longer come back, for an app that starts over with who is still
   there.
+- **`HostedRoom.pardon`** undoes a `kick`: the member can join again.
 - **Fixed: a host ran out of connections** after members came back several times from another connection, or after
   sending away phones that didn't hang up. Nobody else could join until the room was created again.
 - **Fixed: a member could change their name** by saying hello again, and make the host send the list of members to
@@ -31,8 +32,8 @@ ones are out, and since when.
   changed again. It throws `IllegalArgumentException` now.
 
 **Breaks:** a class of an app that implements `Room` or `HostedRoom` no longer compiles until it opts in with
-`ImplementedByNearbyRooms`, and has to implement `forgetLeavers`. Apps that only use the rooms the library gives them
-change nothing.
+`ImplementedByNearbyRooms`, and has to implement `forgetLeavers` and `pardon`. Apps that only use the rooms the
+library gives them change nothing.
 
 Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
 
