@@ -23,6 +23,17 @@ final enum class es.enylrad.nearbyrooms/ClosedReason : kotlin/Enum<es.enylrad.ne
     final fun values(): kotlin/Array<es.enylrad.nearbyrooms/ClosedReason> // es.enylrad.nearbyrooms/ClosedReason.values|values#static(){}[0]
 }
 
+final enum class es.enylrad.nearbyrooms/GuestsReach : kotlin/Enum<es.enylrad.nearbyrooms/GuestsReach> { // es.enylrad.nearbyrooms/GuestsReach|null[0]
+    enum entry EVERYONE // es.enylrad.nearbyrooms/GuestsReach.EVERYONE|null[0]
+    enum entry HOST_ONLY // es.enylrad.nearbyrooms/GuestsReach.HOST_ONLY|null[0]
+
+    final val entries // es.enylrad.nearbyrooms/GuestsReach.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<es.enylrad.nearbyrooms/GuestsReach> // es.enylrad.nearbyrooms/GuestsReach.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): es.enylrad.nearbyrooms/GuestsReach // es.enylrad.nearbyrooms/GuestsReach.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<es.enylrad.nearbyrooms/GuestsReach> // es.enylrad.nearbyrooms/GuestsReach.values|values#static(){}[0]
+}
+
 final enum class es.enylrad.nearbyrooms/JoinRefusal : kotlin/Enum<es.enylrad.nearbyrooms/JoinRefusal> { // es.enylrad.nearbyrooms/JoinRefusal|null[0]
     enum entry FULL // es.enylrad.nearbyrooms/JoinRefusal.FULL|null[0]
     enum entry KICKED // es.enylrad.nearbyrooms/JoinRefusal.KICKED|null[0]
@@ -360,6 +371,8 @@ final class es.enylrad.nearbyrooms/Profile { // es.enylrad.nearbyrooms/Profile|n
 }
 
 final class es.enylrad.nearbyrooms/RoomRules { // es.enylrad.nearbyrooms/RoomRules|null[0]
+    final val guestsReach // es.enylrad.nearbyrooms/RoomRules.guestsReach|{}guestsReach[0]
+        final fun <get-guestsReach>(): es.enylrad.nearbyrooms/GuestsReach // es.enylrad.nearbyrooms/RoomRules.guestsReach.<get-guestsReach>|<get-guestsReach>(){}[0]
     final val leaversMayReturn // es.enylrad.nearbyrooms/RoomRules.leaversMayReturn|{}leaversMayReturn[0]
         final fun <get-leaversMayReturn>(): kotlin/Boolean // es.enylrad.nearbyrooms/RoomRules.leaversMayReturn.<get-leaversMayReturn>|<get-leaversMayReturn>(){}[0]
     final val seatHoldWhileOpen // es.enylrad.nearbyrooms/RoomRules.seatHoldWhileOpen|{}seatHoldWhileOpen[0]
@@ -368,6 +381,9 @@ final class es.enylrad.nearbyrooms/RoomRules { // es.enylrad.nearbyrooms/RoomRul
     final class Builder { // es.enylrad.nearbyrooms/RoomRules.Builder|null[0]
         constructor <init>() // es.enylrad.nearbyrooms/RoomRules.Builder.<init>|<init>(){}[0]
 
+        final var guestsReach // es.enylrad.nearbyrooms/RoomRules.Builder.guestsReach|{}guestsReach[0]
+            final fun <get-guestsReach>(): es.enylrad.nearbyrooms/GuestsReach // es.enylrad.nearbyrooms/RoomRules.Builder.guestsReach.<get-guestsReach>|<get-guestsReach>(){}[0]
+            final fun <set-guestsReach>(es.enylrad.nearbyrooms/GuestsReach) // es.enylrad.nearbyrooms/RoomRules.Builder.guestsReach.<set-guestsReach>|<set-guestsReach>(es.enylrad.nearbyrooms.GuestsReach){}[0]
         final var leaversMayReturn // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn|{}leaversMayReturn[0]
             final fun <get-leaversMayReturn>(): kotlin/Boolean // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn.<get-leaversMayReturn>|<get-leaversMayReturn>(){}[0]
             final fun <set-leaversMayReturn>(kotlin/Boolean) // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn.<set-leaversMayReturn>|<set-leaversMayReturn>(kotlin.Boolean){}[0]

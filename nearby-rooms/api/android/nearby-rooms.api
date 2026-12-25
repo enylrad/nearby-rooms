@@ -41,6 +41,14 @@ public final class es/enylrad/nearbyrooms/FoundRoom {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class es/enylrad/nearbyrooms/GuestsReach : java/lang/Enum {
+	public static final field EVERYONE Les/enylrad/nearbyrooms/GuestsReach;
+	public static final field HOST_ONLY Les/enylrad/nearbyrooms/GuestsReach;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/enylrad/nearbyrooms/GuestsReach;
+	public static fun values ()[Les/enylrad/nearbyrooms/GuestsReach;
+}
+
 public abstract interface class es/enylrad/nearbyrooms/HostedRoom : es/enylrad/nearbyrooms/Room {
 	public abstract fun forgetLeavers ()V
 	public abstract fun kick (Ljava/lang/String;)V
@@ -279,6 +287,7 @@ public final class es/enylrad/nearbyrooms/Room$DefaultImpls {
 }
 
 public final class es/enylrad/nearbyrooms/RoomRules {
+	public final fun getGuestsReach ()Les/enylrad/nearbyrooms/GuestsReach;
 	public final fun getLeaversMayReturn ()Z
 	public final fun getSeatHoldWhileOpen-UwyO8pc ()J
 }
@@ -286,8 +295,10 @@ public final class es/enylrad/nearbyrooms/RoomRules {
 public final class es/enylrad/nearbyrooms/RoomRules$Builder {
 	public fun <init> ()V
 	public final fun build ()Les/enylrad/nearbyrooms/RoomRules;
+	public final fun getGuestsReach ()Les/enylrad/nearbyrooms/GuestsReach;
 	public final fun getLeaversMayReturn ()Z
 	public final fun getSeatHoldWhileOpen-UwyO8pc ()J
+	public final fun setGuestsReach (Les/enylrad/nearbyrooms/GuestsReach;)V
 	public final fun setLeaversMayReturn (Z)V
 	public final fun setSeatHoldWhileOpen-LRDsOJo (J)V
 }

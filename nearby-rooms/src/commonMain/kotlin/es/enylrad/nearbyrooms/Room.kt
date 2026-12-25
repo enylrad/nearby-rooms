@@ -80,6 +80,8 @@ public interface Room {
      * Sends [text] to everyone, or only to the member whose [Member.id] is [to]. Keep it small: over Bluetooth alone, a
      * few kilobytes a second at most, and the phones drop a message of more than some 32 kilobytes. Nothing says
      * whether it arrived.
+     *
+     * In a room whose rules say [GuestsReach.HOST_ONLY], what a guest sends reaches the host or nobody.
      */
     public fun send(
         text: String,

@@ -141,7 +141,10 @@ internal class HostSession(
 
     /** Hands a message to this phone and to the guests it is for, except the one who sent it. */
     private fun pass(text: Envelope.Text) {
-        if (text.from != myId && (text.to == null || text.to == myId)) deliver(Message(text.from, text.text))
+        val isFromAGuest = text.from != myId
+        if (isFromAGuest && (text.to == null || text.to == myId)) deliver(Message(text.from, text.text))
+        // The host decides it, so no guest reaches another by writing its own messages.
+        if (isFromAGuest && door.rules.guestsReach == GuestsReach.HOST_ONLY) return
         val bytes = text.encode()
         door.seats.forEach { (endpointId, memberId) ->
             if (memberId != text.from && (text.to == null || text.to == memberId)) link.send(endpointId, bytes)

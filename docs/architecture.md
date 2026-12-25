@@ -92,6 +92,8 @@ A guest waits 25 seconds for the answer. With none, `join` returns `UNREACHABLE`
 1. A guest calls `send`. A `text` goes to the host, with whom it is for, or for nobody in particular.
 2. The host writes who sent it: the member whose connection it came through. So no guest writes in the name of another.
 3. The host gives it to its own app if it is for it, and passes it on to each guest it is for, never back to the sender.
+   Where [the rules](rooms-for-each-situation.md#whom-a-guest-reaches) say that guests reach only the host, it passes
+   on nothing of theirs.
 
 A message of the host takes the same way from step 3. Nothing says whether a message arrived. One of more than 32
 kilobytes is dropped by the phone that receives it.
