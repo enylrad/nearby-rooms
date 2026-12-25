@@ -1,6 +1,6 @@
-# Starts CI or a snapshot again when GitHub had no machine for one of its jobs. Macs are scarce: after some fifteen
-# minutes with none GitHub gives up, and neither is required for a merge, so nobody would notice. A run that failed by
-# itself is left as it is.
+# Starts a workflow again when GitHub had no machine for one of its jobs. Macs are scarce: after some fifteen minutes
+# with none GitHub gives up, and nothing that needs one is required for a merge, so nobody would notice. A run that
+# failed by itself is left as it is.
 #
 # GitHub reads this file from `develop`, whatever branch the run was of, and so is the code it runs: nothing of the
 # pull request is executed here, where there is a permission to write.
@@ -8,7 +8,7 @@ name: Retry
 
 on:
   workflow_run:
-    workflows: [CI, Snapshot]
+    workflows: [CI, Snapshot, Release]
     types: [completed]
 
 permissions:

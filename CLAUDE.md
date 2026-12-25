@@ -27,13 +27,14 @@ The rules that hold in any repository of the owner (working together, code, test
   [`docs/updating-google-nearby.md`](docs/updating-google-nearby.md) has every step.
 - **Kotlin is not raised lightly.** An app can't use a library built with a newer Kotlin than its own.
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>` or
-  `release/<version>`. Pull requests into `develop` are squashed. `master` holds released versions only, and is born
+  `ci/<topic>`. Pull requests into `develop` are squashed. `master` holds released versions only, and is born
   with the first one.
-- The version is `VERSION_NAME` in `gradle.properties`, a snapshot between releases. `./gradlew publishToMavenLocal`
-  publishes on this computer what a release would upload; only on a Mac does that include the radio of iOS.
-- A merge into `develop` that changes the library publishes its snapshot. No version is released without the owner:
-  they start `.github/workflows/release.yml`, which signs and uploads, and they press Publish in Maven Central. The
-  steps are in [docs/RELEASING.md](docs/RELEASING.md).
+- The version is `VERSION_NAME` in `gradle.properties`, always a snapshot: `master` is released without that ending.
+  `./gradlew publishToMavenLocal` publishes on this computer what a release would upload; only on a Mac does that
+  include the radio of iOS.
+- A merge into `develop` that changes the library publishes its snapshot, and a merge into `master` signs and uploads a
+  release. No version is released without the owner: they merge into `master`, and they press Publish in Maven Central.
+  The steps are in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Checks
 

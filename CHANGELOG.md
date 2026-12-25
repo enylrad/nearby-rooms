@@ -4,7 +4,10 @@ What changes in each version for an app that uses the library. A version that br
 its phones still meet the ones of the version before. Each one names the commit of
 [`google/nearby`](https://github.com/google/nearby) it was tried with on iOS.
 
-## 0.1.0 (not released yet)
+The first section can be of a version still to come: the [tags](https://github.com/enylrad/nearby-rooms/tags) say which
+ones are out, and since when.
+
+## 0.1.0
 
 The first version.
 

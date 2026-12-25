@@ -1,13 +1,14 @@
-# Signs the library and uploads it to Maven Central, where it waits: nothing is public until the owner presses Publish
-# in the portal (https://central.sonatype.com/publishing/deployments). A deployment that the portal does not validate
-# is dropped there, and fixed with a pull request like any other.
+# Signs what is merged into `master` and uploads it to Maven Central, where it waits: nothing is public until the owner
+# presses Publish in the portal (https://central.sonatype.com/publishing/deployments). docs/RELEASING.md has the steps.
 #
-# It is started by hand, on `develop`, once the pull request that sets the version is merged. It needs four secrets:
-# the user token of the portal (MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD), and the private GPG key that signs,
-# in ASCII armor, with its passphrase (SIGNING_KEY, SIGNING_KEY_PASSWORD).
+# It needs four secrets: the user token of the portal (MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD), and the private
+# GPG key that signs, in ASCII armor, with its passphrase (SIGNING_KEY, SIGNING_KEY_PASSWORD).
 name: Release
 
 on:
+  push:
+    branches: [master]
+  # To upload again a version that was dropped in the portal.
   workflow_dispatch:
 
 permissions:
@@ -21,43 +22,53 @@ concurrency:
 jobs:
   upload:
     name: upload
+    if: github.ref == 'refs/heads/master'
     # The same machine as the `ios` job of CI: only a Mac builds everything that is published.
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      # Only what went through a pull request is uploaded.
-      - name: Started on develop
-        run: |
-          if [ "$GITHUB_REF" != "refs/heads/develop" ]; then
-            echo "::error::A release is uploaded from develop, and this run was started on $GITHUB_REF."
-            exit 1
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Maven Central takes a snapshot at once, with no portal and no Publish to press: it is refused here.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
       - name: A version that can be released
-        run: |
-          version=$(sed -n 's/^VERSION_NAME=//p' gradle.properties)
-          case "$version" in
-            "" | *-SNAPSHOT)
-              echo "::error::VERSION_NAME in gradle.properties is \"$version\", and a snapshot is not released."
-              exit 1
-              ;;
-          esac
-          echo "Uploading version $version"
+        id: version
+        run: node tooling/bin/check-version.ts release
       - uses: ./.github/actions/mac-toolchain
       # Nothing from an earlier run is used to build what is signed, and nothing of this run is kept.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-disabled: true
+      # A merge doesn't wait for the tests of iOS, and a release does.
+      - name: Every check, and the tests of iOS
+        run: ./gradlew check iosSimulatorArm64Test
       # Both in one run, so that the portal gets them as one deployment: they are used with the same version.
       - name: Sign and upload, without publishing
         env:
+          VERSION: ${{ steps.version.outputs.version }}
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: >-
           ./gradlew :nearby-rooms:publishToMavenCentral :nearby-rooms-ios-radio:publishToMavenCentral
-          --no-configuration-cache
+          "-PVERSION_NAME=$VERSION" --no-configuration-cache
+
+  # Apart, so that what can write in the repository runs none of its code and never sees the keys.
+  tag:
+    name: tag
+    needs: upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the version that was uploaded
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.upload.outputs.version }}
+        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$VERSION" -f "sha=$GITHUB_SHA"

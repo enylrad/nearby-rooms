@@ -4,7 +4,7 @@ Rooms between phones close to each other, with no internet: a Kotlin Multiplatfo
 doesn't know about any game, so any app can use it.
 
 **It is in alpha.** Until `1.0.0`, the API can change from one version to the next, and so can what phones say to each
-other. The [changelog](CHANGELOG.md) says which versions are out.
+other. The [tags](https://github.com/enylrad/nearby-rooms/tags) are the versions that are out.
 
 ## What it is
 
