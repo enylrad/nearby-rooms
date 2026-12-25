@@ -212,6 +212,35 @@ class OldPhoneTest {
     }
 
     @Test
+    fun anOldGuestIsToldTheDoorIsClosedWhereACodeIsAskedFor() = runTest {
+        val rules = RoomRules { entryCode = "blue fox" }
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4, rules = rules).also { runCurrent() }
+        val oldGuest = oldGuest()
+
+        // 0.1.0 has no way of bringing a code.
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+
+        assertEquals(listOf("""{"type":"refused","reason":"LOCKED"}"""), oldGuest.heard())
+        assertEquals(listOf("ana"), host.members.value.map { it.id })
+    }
+
+    @Test
+    fun aGuestBringsAnOldHostACodeItTakesNoNoticeOf() = runTest {
+        val oldHost = oldPhone().apply { link.startAdvertising("Room") }
+        val guestPhone = phone()
+        val found = guestPhone.rooms.nearby.first { it.isNotEmpty() }.single()
+        val joining = async { guestPhone.rooms.join(found, leo, JoinOptions { entryCode = "blue fox" }) }
+        runCurrent()
+
+        // One field more in the only message 0.1.0 reads without minding what it doesn't know.
+        val hello = HELLO_OF_LEO.dropLast(1) + ""","entryCode":"blue fox"}"""
+        assertEquals(listOf(hello), oldHost.heard())
+        oldHost.say("""{"type":"welcome","members":[$ANA,$LEO]}""", to = SECOND_PHONE)
+        assertIs<JoinResult.Joined>(joining.await())
+    }
+
+    @Test
     fun anOldGuestIsToldThatTheHostLeaves() = runTest {
         val host = hostedRoom(maxMembers = 4)
         val oldGuest = oldGuest()

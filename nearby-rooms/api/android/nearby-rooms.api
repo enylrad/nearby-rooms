@@ -59,6 +59,22 @@ public abstract interface class es/enylrad/nearbyrooms/HostedRoom : es/enylrad/n
 public abstract interface annotation class es/enylrad/nearbyrooms/ImplementedByNearbyRooms : java/lang/annotation/Annotation {
 }
 
+public final class es/enylrad/nearbyrooms/JoinOptions {
+	public final fun getEntryCode ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/JoinOptions$Builder {
+	public fun <init> ()V
+	public final fun build ()Les/enylrad/nearbyrooms/JoinOptions;
+	public final fun getEntryCode ()Ljava/lang/String;
+	public final fun setEntryCode (Ljava/lang/String;)V
+}
+
+public final class es/enylrad/nearbyrooms/JoinOptionsKt {
+	public static final fun JoinOptions (Lkotlin/jvm/functions/Function1;)Les/enylrad/nearbyrooms/JoinOptions;
+	public static synthetic fun JoinOptions$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Les/enylrad/nearbyrooms/JoinOptions;
+}
+
 public final class es/enylrad/nearbyrooms/JoinRefusal : java/lang/Enum {
 	public static final field Companion Les/enylrad/nearbyrooms/JoinRefusal$Companion;
 	public static final field FULL Les/enylrad/nearbyrooms/JoinRefusal;
@@ -236,6 +252,7 @@ public final class es/enylrad/nearbyrooms/NearbyRooms {
 	public final fun create (Ljava/lang/String;Les/enylrad/nearbyrooms/Profile;ILes/enylrad/nearbyrooms/RoomRules;)Les/enylrad/nearbyrooms/HostedRoom;
 	public final fun getNearby ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun join (Les/enylrad/nearbyrooms/FoundRoom;Les/enylrad/nearbyrooms/Profile;Les/enylrad/nearbyrooms/JoinOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun join (Les/enylrad/nearbyrooms/FoundRoom;Les/enylrad/nearbyrooms/Profile;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun refreshStatus ()V
 }
@@ -288,6 +305,7 @@ public final class es/enylrad/nearbyrooms/Room$DefaultImpls {
 }
 
 public final class es/enylrad/nearbyrooms/RoomRules {
+	public final fun getEntryCode ()Ljava/lang/String;
 	public final fun getGuestsReach ()Les/enylrad/nearbyrooms/GuestsReach;
 	public final fun getLeaversMayReturn ()Z
 	public final fun getSeatHoldWhileOpen-UwyO8pc ()J
@@ -296,9 +314,11 @@ public final class es/enylrad/nearbyrooms/RoomRules {
 public final class es/enylrad/nearbyrooms/RoomRules$Builder {
 	public fun <init> ()V
 	public final fun build ()Les/enylrad/nearbyrooms/RoomRules;
+	public final fun getEntryCode ()Ljava/lang/String;
 	public final fun getGuestsReach ()Les/enylrad/nearbyrooms/GuestsReach;
 	public final fun getLeaversMayReturn ()Z
 	public final fun getSeatHoldWhileOpen-UwyO8pc ()J
+	public final fun setEntryCode (Ljava/lang/String;)V
 	public final fun setGuestsReach (Les/enylrad/nearbyrooms/GuestsReach;)V
 	public final fun setLeaversMayReturn (Z)V
 	public final fun setSeatHoldWhileOpen-LRDsOJo (J)V

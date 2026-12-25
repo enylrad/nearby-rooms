@@ -21,6 +21,9 @@ ones are out, and since when.
   member on the list as not connected. It is no time unless said, as in 0.1.0.
 - **A rule for whom the guests reach**: with `guestsReach = GuestsReach.HOST_ONLY`, what a guest sends reaches the
   host alone, and the host passes none of it on. For a room where many answer one.
+- **A rule for a code to come in**: a room created with `entryCode` takes only newcomers who bring it, with
+  `join(room, me, JoinOptions { entryCode = code })`. Any other is told `LOCKED`. For telling a room from the one next
+  door. A phone with 0.1.0 can't bring a code, so it can't come into such a room.
 - **`HostedRoom.forgetLeavers`**: who has left can no longer come back, for an app that starts over with who is still
   there.
 - **`HostedRoom.pardon`** undoes a `kick`: the member can join again.
@@ -46,7 +49,8 @@ library gives them change nothing.
 app that could send one that long has to keep it shorter, or cut it. An app that opened a second room without leaving
 the first has to leave it.
 
-Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
+Its phones meet the ones of 0.1.0: the messages are still version 2. `hello` has one field more, for the code of a
+room, which 0.1.0 skips. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
 
 ## 0.1.0
 

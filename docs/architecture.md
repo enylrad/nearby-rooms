@@ -61,7 +61,7 @@ sequenceDiagram
     participant O as The other guests
     H->>H: advertises the name of the room
     G->>H: connects
-    G->>H: hello (protocol, appVersion, profile)
+    G->>H: hello (protocol, appVersion, profile, entryCode)
     alt there is a seat
         H->>G: welcome (members)
         H->>O: members
@@ -78,7 +78,7 @@ The host answers the first of these that holds:
 3. Somebody with a seat to come back to: that seat, whatever comes below. It is who dropped with the door closed, and
    who left with it closed where [the rules](rooms-for-each-situation.md) let them return. It is also who dropped
    with the door open, while those rules make their seat wait.
-4. The door is closed: `LOCKED`.
+4. The door is closed, or the room asks for a code and `hello` brings none or another: `LOCKED`.
 5. The room is full, and no seat is waiting for who dropped with the door open: `FULL`. If one is, the newcomer gets
    the one that has waited longest.
 
@@ -134,6 +134,9 @@ Each message is a JSON object in UTF-8, and `type` says which one it is.
 | `text` | Both | `{"type":"text","from":"leo","to":null,"text":"hi"}` |
 | `closed` | Both | `{"type":"closed","reason":"HOST_LEFT"}` |
 | `ping` | Both | `{"type":"ping"}` |
+
+A `hello` for a room that asks for a code has one field more, `"entryCode":"…"`, which is left out when there is
+none.
 
 `EnvelopeTest` holds the JSON of each one, letter by letter: a change in Kotlin that changes what travels fails it.
 Which changes are allowed, and what they cost, is in

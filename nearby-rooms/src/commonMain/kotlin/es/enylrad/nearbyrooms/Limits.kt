@@ -38,3 +38,12 @@ internal fun requireFitsInAMessage(text: Envelope.Text): Envelope.Text {
     require(size <= MAX_MESSAGE_BYTES) { "A message and its envelope take $MAX_MESSAGE_BYTES bytes at most, not $size" }
     return text
 }
+
+/** As long as a key at most: it travels in the same message. */
+internal const val MAX_ENTRY_CODE_LENGTH = MAX_ID_LENGTH
+
+/** Refuses a code for a room that is longer than any room asks for. */
+internal fun requireFitsInAHello(entryCode: String) {
+    val length = entryCode.length
+    require(length <= MAX_ENTRY_CODE_LENGTH) { "A code has $MAX_ENTRY_CODE_LENGTH characters at most, not $length" }
+}

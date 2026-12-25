@@ -27,6 +27,7 @@ internal class Door(
     private val holdNumbers = linkedMapOf<String, Int>()
     private var lastHoldNumber = 0
     private var isLocked = false
+    private val asksForACode = rules.entryCode.isNotEmpty()
 
     val hostId = host.id
 
@@ -135,7 +136,8 @@ internal class Door(
     }
 
     /**
-     * Null when there is a seat for who says [hello]. In a full room there is one while a seat waits for who dropped
+     * Null when there is a seat for who says [hello]. A wrong code is answered as a closed door, which every version
+     * of the library reads. In a full room there is one while a seat waits for who dropped
      * with the door open: it is given to who comes.
      */
     private fun refusalOf(
@@ -145,7 +147,7 @@ internal class Door(
         hello.protocol != Envelope.PROTOCOL || hello.appVersion != appVersion -> JoinRefusal.VERSION_MISMATCH
         hello.profile.id in kickedKeys -> JoinRefusal.KICKED
         isReturning -> null
-        isLocked -> JoinRefusal.LOCKED
+        isLocked || (asksForACode && hello.entryCode != rules.entryCode) -> JoinRefusal.LOCKED
         members.size >= maxMembers && holdNumbers.isEmpty() -> JoinRefusal.FULL
         else -> null
     }
