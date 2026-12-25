@@ -36,17 +36,20 @@ internal class GuestSession(
     override fun send(
         text: String,
         to: String?,
-    ) = post { link.send(hostId, Envelope.Text(from = myId, to = to, text = text).encode()) }
+    ) {
+        val bytes = requireFitsInAMessage(Envelope.Text(from = myId, to = to, text = text)).encode()
+        post { link.send(hostId, bytes) }
+    }
 
     /** Tells the host, so that it doesn't keep the seat as it does for a phone that drops. */
-    override fun leave() = post {
+    override fun leave() = postLeaving {
         link.send(hostId, Envelope.Closed(ClosedReason.LEFT).encode())
         link.disconnectSoon(hostId)
         close(ClosedReason.LEFT, JoinRefusal.UNREACHABLE)
     }
 
     /** Stops trying to join. It says no goodbye: a member who couldn't come back this time may still try again. */
-    fun giveUp() = post {
+    fun giveUp() = postLeaving {
         link.disconnect(hostId)
         close(ClosedReason.LEFT, JoinRefusal.UNREACHABLE)
     }

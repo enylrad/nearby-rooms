@@ -24,6 +24,13 @@ ones are out, and since when.
 - **`HostedRoom.forgetLeavers`**: who has left can no longer come back, for an app that starts over with who is still
   there.
 - **`HostedRoom.pardon`** undoes a `kick`: the member can join again.
+- **A call that could never work is refused when it is made**, with an `IllegalArgumentException` that says why:
+  `create` and `join` with a `Profile` no room takes, `create` for more than 48 members, and `send` with a text of more
+  than 32 kilobytes. Before, the first waited 25 seconds to be told the host was unreachable, the second made a room
+  whose list of members might not reach anybody, and the third was lost without a word.
+- **A phone is in one room at a time.** `create` and `join` throw `IllegalStateException` while a `NearbyRooms` is in a
+  room or joining one. Before, both rooms took the messages of the other for their own. It is free as soon as `leave`
+  is called, the call to `join` is cancelled or refused, or the room closes.
 - **Fixed: a host ran out of connections** after members came back several times from another connection, or after
   sending away phones that didn't hang up. Nobody else could join until the room was created again.
 - **Fixed: a member could change their name** by saying hello again, and make the host send the list of members to
@@ -34,6 +41,10 @@ ones are out, and since when.
 **Breaks:** a class of an app that implements `Room` or `HostedRoom` no longer compiles until it opts in with
 `ImplementedByNearbyRooms`, and has to implement `forgetLeavers` and `pardon`. Apps that only use the rooms the
 library gives them change nothing.
+
+**Breaks:** `create` refuses more than 48 members, and `send` throws for a text that used to be dropped in silence. An
+app that could send one that long has to keep it shorter, or cut it. An app that opened a second room without leaving
+the first has to leave it.
 
 Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
 

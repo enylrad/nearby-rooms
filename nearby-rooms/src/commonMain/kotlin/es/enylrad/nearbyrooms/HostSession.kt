@@ -51,7 +51,10 @@ internal class HostSession(
     override fun send(
         text: String,
         to: String?,
-    ) = post { pass(Envelope.Text(from = myId, to = to, text = text)) }
+    ) {
+        val envelope = requireFitsInAMessage(Envelope.Text(from = myId, to = to, text = text))
+        post { pass(envelope) }
+    }
 
     override fun lock() = post(door::lock)
 
@@ -73,7 +76,7 @@ internal class HostSession(
         publish()
     }
 
-    override fun leave() = post {
+    override fun leave() = postLeaving {
         link.stopAdvertising()
         val closed = Envelope.Closed(ClosedReason.HOST_LEFT).encode()
         door.seats.keys.forEach { endpointId -> link.send(endpointId, closed) }

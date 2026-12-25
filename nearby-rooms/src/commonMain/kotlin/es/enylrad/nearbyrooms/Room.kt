@@ -10,7 +10,8 @@ import kotlinx.serialization.json.JsonIgnoreUnknownKeys
  * back after a drop. Everyone in the room gets to know it, so what proves that a phone coming back is yours is [key]:
  * only the host ever sees it. Keep it across sessions too, and make it impossible to guess.
  *
- * A host hangs up on an empty [id], on an [id] or a [key] of more than 64 characters, and on a [name] of more than 40.
+ * A room takes an [id] of 1 to 64 characters, a [key] of 64 at most and a [name] of 40 at most: [NearbyRooms.create]
+ * and [NearbyRooms.join] refuse any other, and a host hangs up on a phone that says one anyway.
  */
 @Serializable
 // A host reads it before it knows which version wrote it: see `Envelope.Hello`.
@@ -78,10 +79,12 @@ public interface Room {
 
     /**
      * Sends [text] to everyone, or only to the member whose [Member.id] is [to]. Keep it small: over Bluetooth alone, a
-     * few kilobytes a second at most, and the phones drop a message of more than some 32 kilobytes. Nothing says
-     * whether it arrived.
+     * few kilobytes a second at most. Nothing says whether it arrived.
      *
      * In a room whose rules say [GuestsReach.HOST_ONLY], what a guest sends reaches the host or nobody.
+     *
+     * @throws IllegalArgumentException if [text] takes more than 32 kilobytes with its envelope, which is some hundred
+     * bytes: no phone would read it.
      */
     public fun send(
         text: String,

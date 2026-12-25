@@ -162,11 +162,11 @@ class HostilePeerTest {
     @Test
     fun aMessageFarTooLongIsNotPassedOn() = runTest {
         val host = hostedRoom()
-        val leoRoom = phone().joined(leo)
+        val leoLink = stranger().apply { sendHello(leo) }
         val evaRoom = phone().joined(eva)
 
-        leoRoom.send("x".repeat(OVERSIZED_MESSAGE_LENGTH))
-        leoRoom.send("hi")
+        leoLink.sendText("x".repeat(OVERSIZED_MESSAGE_LENGTH))
+        leoLink.sendText("hi")
 
         assertEquals(Message("leo", "hi"), evaRoom.messages.first())
         assertEquals(Message("leo", "hi"), host.messages.first())
@@ -257,6 +257,9 @@ class HostilePeerTest {
 
     private fun NearbyLink.sendHello(profile: Profile) =
         send(HOST_ENDPOINT, Envelope.Hello(Envelope.PROTOCOL, APP_VERSION, profile).encode())
+
+    private fun NearbyLink.sendText(text: String) =
+        send(HOST_ENDPOINT, Envelope.Text(from = "leo", to = null, text = text).encode())
 
     private fun NearbyLink.sendGoodbye(reason: ClosedReason) = send(HOST_ENDPOINT, Envelope.Closed(reason).encode())
 
