@@ -1,0 +1,339 @@
+public final class es/enylrad/nearbyrooms/AndroidNearbyLink : es/enylrad/nearbyrooms/NearbyLink {
+	public static final field Companion Les/enylrad/nearbyrooms/AndroidNearbyLink$Companion;
+	public fun <init> (Landroid/content/Context;Ljava/lang/String;)V
+	public fun connect (Ljava/lang/String;)V
+	public fun disconnect (Ljava/lang/String;)V
+	public fun getEvents ()Lkotlinx/coroutines/flow/Flow;
+	public fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun refreshStatus ()V
+	public fun send (Ljava/lang/String;[B)V
+	public fun startAdvertising (Ljava/lang/String;)V
+	public fun startDiscovery ()V
+	public fun stopAdvertising ()V
+	public fun stopDiscovery ()V
+}
+
+public final class es/enylrad/nearbyrooms/AndroidNearbyLink$Companion {
+	public final fun isSupported (Landroid/content/Context;)Z
+	public final fun requiredPermissions ()Ljava/util/List;
+}
+
+public final class es/enylrad/nearbyrooms/ClosedReason : java/lang/Enum {
+	public static final field CONNECTION_LOST Les/enylrad/nearbyrooms/ClosedReason;
+	public static final field HOST_LEFT Les/enylrad/nearbyrooms/ClosedReason;
+	public static final field KICKED Les/enylrad/nearbyrooms/ClosedReason;
+	public static final field LEFT Les/enylrad/nearbyrooms/ClosedReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/enylrad/nearbyrooms/ClosedReason;
+	public static fun values ()[Les/enylrad/nearbyrooms/ClosedReason;
+}
+
+public final class es/enylrad/nearbyrooms/FoundRoom {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Les/enylrad/nearbyrooms/FoundRoom;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/FoundRoom;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Les/enylrad/nearbyrooms/FoundRoom;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEndpointId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/GuestsReach : java/lang/Enum {
+	public static final field EVERYONE Les/enylrad/nearbyrooms/GuestsReach;
+	public static final field HOST_ONLY Les/enylrad/nearbyrooms/GuestsReach;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/enylrad/nearbyrooms/GuestsReach;
+	public static fun values ()[Les/enylrad/nearbyrooms/GuestsReach;
+}
+
+public abstract interface class es/enylrad/nearbyrooms/HostedRoom : es/enylrad/nearbyrooms/Room {
+	public abstract fun forgetLeavers ()V
+	public abstract fun kick (Ljava/lang/String;)V
+	public abstract fun lock ()V
+	public abstract fun pardon (Ljava/lang/String;)V
+}
+
+public abstract interface annotation class es/enylrad/nearbyrooms/ImplementedByNearbyRooms : java/lang/annotation/Annotation {
+}
+
+public final class es/enylrad/nearbyrooms/JoinOptions {
+	public final fun getEntryCode ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/JoinOptions$Builder {
+	public fun <init> ()V
+	public final fun build ()Les/enylrad/nearbyrooms/JoinOptions;
+	public final fun getEntryCode ()Ljava/lang/String;
+	public final fun setEntryCode (Ljava/lang/String;)V
+}
+
+public final class es/enylrad/nearbyrooms/JoinOptionsKt {
+	public static final fun JoinOptions (Lkotlin/jvm/functions/Function1;)Les/enylrad/nearbyrooms/JoinOptions;
+	public static synthetic fun JoinOptions$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Les/enylrad/nearbyrooms/JoinOptions;
+}
+
+public final class es/enylrad/nearbyrooms/JoinRefusal : java/lang/Enum {
+	public static final field Companion Les/enylrad/nearbyrooms/JoinRefusal$Companion;
+	public static final field FULL Les/enylrad/nearbyrooms/JoinRefusal;
+	public static final field KICKED Les/enylrad/nearbyrooms/JoinRefusal;
+	public static final field LOCKED Les/enylrad/nearbyrooms/JoinRefusal;
+	public static final field UNREACHABLE Les/enylrad/nearbyrooms/JoinRefusal;
+	public static final field VERSION_MISMATCH Les/enylrad/nearbyrooms/JoinRefusal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/enylrad/nearbyrooms/JoinRefusal;
+	public static fun values ()[Les/enylrad/nearbyrooms/JoinRefusal;
+}
+
+public final class es/enylrad/nearbyrooms/JoinRefusal$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class es/enylrad/nearbyrooms/JoinResult {
+}
+
+public final class es/enylrad/nearbyrooms/JoinResult$Joined : es/enylrad/nearbyrooms/JoinResult {
+	public fun <init> (Les/enylrad/nearbyrooms/Room;)V
+	public final fun component1 ()Les/enylrad/nearbyrooms/Room;
+	public final fun copy (Les/enylrad/nearbyrooms/Room;)Les/enylrad/nearbyrooms/JoinResult$Joined;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/JoinResult$Joined;Les/enylrad/nearbyrooms/Room;ILjava/lang/Object;)Les/enylrad/nearbyrooms/JoinResult$Joined;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRoom ()Les/enylrad/nearbyrooms/Room;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/JoinResult$Refused : es/enylrad/nearbyrooms/JoinResult {
+	public fun <init> (Les/enylrad/nearbyrooms/JoinRefusal;)V
+	public final fun component1 ()Les/enylrad/nearbyrooms/JoinRefusal;
+	public final fun copy (Les/enylrad/nearbyrooms/JoinRefusal;)Les/enylrad/nearbyrooms/JoinResult$Refused;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/JoinResult$Refused;Les/enylrad/nearbyrooms/JoinRefusal;ILjava/lang/Object;)Les/enylrad/nearbyrooms/JoinResult$Refused;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Les/enylrad/nearbyrooms/JoinRefusal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class es/enylrad/nearbyrooms/LinkEvent {
+	public abstract fun getEndpointId ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/LinkEvent$Connected : es/enylrad/nearbyrooms/LinkEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Les/enylrad/nearbyrooms/LinkEvent$Connected;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/LinkEvent$Connected;Ljava/lang/String;ILjava/lang/Object;)Les/enylrad/nearbyrooms/LinkEvent$Connected;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEndpointId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/LinkEvent$Disconnected : es/enylrad/nearbyrooms/LinkEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Les/enylrad/nearbyrooms/LinkEvent$Disconnected;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/LinkEvent$Disconnected;Ljava/lang/String;ILjava/lang/Object;)Les/enylrad/nearbyrooms/LinkEvent$Disconnected;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEndpointId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/LinkEvent$Found : es/enylrad/nearbyrooms/LinkEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Les/enylrad/nearbyrooms/LinkEvent$Found;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/LinkEvent$Found;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Les/enylrad/nearbyrooms/LinkEvent$Found;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEndpointId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/LinkEvent$Lost : es/enylrad/nearbyrooms/LinkEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Les/enylrad/nearbyrooms/LinkEvent$Lost;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/LinkEvent$Lost;Ljava/lang/String;ILjava/lang/Object;)Les/enylrad/nearbyrooms/LinkEvent$Lost;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEndpointId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/LinkEvent$Received : es/enylrad/nearbyrooms/LinkEvent {
+	public fun <init> (Ljava/lang/String;[B)V
+	public final fun getBytes ()[B
+	public fun getEndpointId ()Ljava/lang/String;
+}
+
+public final class es/enylrad/nearbyrooms/LinkStatus : java/lang/Enum {
+	public static final field MISSING_PERMISSION Les/enylrad/nearbyrooms/LinkStatus;
+	public static final field RADIO_OFF Les/enylrad/nearbyrooms/LinkStatus;
+	public static final field READY Les/enylrad/nearbyrooms/LinkStatus;
+	public static final field START_FAILED Les/enylrad/nearbyrooms/LinkStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Les/enylrad/nearbyrooms/LinkStatus;
+	public static fun values ()[Les/enylrad/nearbyrooms/LinkStatus;
+}
+
+public final class es/enylrad/nearbyrooms/Member {
+	public static final field Companion Les/enylrad/nearbyrooms/Member$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZZ)Les/enylrad/nearbyrooms/Member;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/Member;Ljava/lang/String;Ljava/lang/String;ZZILjava/lang/Object;)Les/enylrad/nearbyrooms/Member;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isConnected ()Z
+	public final fun isHost ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class es/enylrad/nearbyrooms/Member$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Les/enylrad/nearbyrooms/Member$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Les/enylrad/nearbyrooms/Member;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Les/enylrad/nearbyrooms/Member;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class es/enylrad/nearbyrooms/Member$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class es/enylrad/nearbyrooms/Message {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Les/enylrad/nearbyrooms/Message;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/Message;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Les/enylrad/nearbyrooms/Message;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSenderId ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class es/enylrad/nearbyrooms/NearbyLink {
+	public abstract fun connect (Ljava/lang/String;)V
+	public abstract fun disconnect (Ljava/lang/String;)V
+	public abstract fun getEvents ()Lkotlinx/coroutines/flow/Flow;
+	public abstract fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun refreshStatus ()V
+	public abstract fun send (Ljava/lang/String;[B)V
+	public abstract fun startAdvertising (Ljava/lang/String;)V
+	public abstract fun startDiscovery ()V
+	public abstract fun stopAdvertising ()V
+	public abstract fun stopDiscovery ()V
+}
+
+public final class es/enylrad/nearbyrooms/NearbyLink$DefaultImpls {
+	public static fun refreshStatus (Les/enylrad/nearbyrooms/NearbyLink;)V
+}
+
+public final class es/enylrad/nearbyrooms/NearbyRooms {
+	public fun <init> (Les/enylrad/nearbyrooms/NearbyLink;ILkotlinx/coroutines/CoroutineScope;)V
+	public final fun create (Ljava/lang/String;Les/enylrad/nearbyrooms/Profile;I)Les/enylrad/nearbyrooms/HostedRoom;
+	public final fun create (Ljava/lang/String;Les/enylrad/nearbyrooms/Profile;ILes/enylrad/nearbyrooms/RoomRules;)Les/enylrad/nearbyrooms/HostedRoom;
+	public final fun getNearby ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun join (Les/enylrad/nearbyrooms/FoundRoom;Les/enylrad/nearbyrooms/Profile;Les/enylrad/nearbyrooms/JoinOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun join (Les/enylrad/nearbyrooms/FoundRoom;Les/enylrad/nearbyrooms/Profile;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun refreshStatus ()V
+}
+
+public final class es/enylrad/nearbyrooms/Profile {
+	public static final field Companion Les/enylrad/nearbyrooms/Profile$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Les/enylrad/nearbyrooms/Profile;
+	public static synthetic fun copy$default (Les/enylrad/nearbyrooms/Profile;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Les/enylrad/nearbyrooms/Profile;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class es/enylrad/nearbyrooms/Profile$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Les/enylrad/nearbyrooms/Profile$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Les/enylrad/nearbyrooms/Profile;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Les/enylrad/nearbyrooms/Profile;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class es/enylrad/nearbyrooms/Profile$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class es/enylrad/nearbyrooms/Room {
+	public abstract fun getClosedReason ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getMembers ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getMessages ()Lkotlinx/coroutines/flow/Flow;
+	public abstract fun getMyId ()Ljava/lang/String;
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun leave ()V
+	public abstract fun send (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun send$default (Les/enylrad/nearbyrooms/Room;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class es/enylrad/nearbyrooms/Room$DefaultImpls {
+	public static synthetic fun send$default (Les/enylrad/nearbyrooms/Room;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class es/enylrad/nearbyrooms/RoomRules {
+	public final fun getEntryCode ()Ljava/lang/String;
+	public final fun getGuestsReach ()Les/enylrad/nearbyrooms/GuestsReach;
+	public final fun getLeaversMayReturn ()Z
+	public final fun getSeatHoldWhileOpen-UwyO8pc ()J
+}
+
+public final class es/enylrad/nearbyrooms/RoomRules$Builder {
+	public fun <init> ()V
+	public final fun build ()Les/enylrad/nearbyrooms/RoomRules;
+	public final fun getEntryCode ()Ljava/lang/String;
+	public final fun getGuestsReach ()Les/enylrad/nearbyrooms/GuestsReach;
+	public final fun getLeaversMayReturn ()Z
+	public final fun getSeatHoldWhileOpen-UwyO8pc ()J
+	public final fun setEntryCode (Ljava/lang/String;)V
+	public final fun setGuestsReach (Les/enylrad/nearbyrooms/GuestsReach;)V
+	public final fun setLeaversMayReturn (Z)V
+	public final fun setSeatHoldWhileOpen-LRDsOJo (J)V
+}
+
+public final class es/enylrad/nearbyrooms/RoomRulesKt {
+	public static final fun RoomRules (Lkotlin/jvm/functions/Function1;)Les/enylrad/nearbyrooms/RoomRules;
+	public static synthetic fun RoomRules$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Les/enylrad/nearbyrooms/RoomRules;
+}
+
+public final class es/enylrad/nearbyrooms/testing/InMemoryNetwork {
+	public fun <init> ()V
+	public final fun cut (Les/enylrad/nearbyrooms/NearbyLink;)V
+	public final fun mute (Les/enylrad/nearbyrooms/NearbyLink;)V
+	public final fun newLink ()Les/enylrad/nearbyrooms/NearbyLink;
+	public final fun refuseStarts (Les/enylrad/nearbyrooms/NearbyLink;Z)V
+}
+

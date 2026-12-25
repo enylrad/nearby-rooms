@@ -12,8 +12,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** A phone that writes its own messages, instead of the ones the app would send, can't break a room. */
 class HostilePeerTest {
@@ -48,6 +50,57 @@ class HostilePeerTest {
 
         assertNull(leoRoom.closedReason.value)
         assertEquals(listOf("ana", "leo", "eva"), host.members.value.filter { it.isConnected }.map { it.id })
+    }
+
+    @Test
+    fun nobodyTakesASeatThatWaitsWithTheDoorOpenWithoutItsKey() = runTest {
+        val rules = RoomRules { seatHoldWhileOpen = 1.minutes }
+        val hostPhone = phone()
+        val host = hostPhone.rooms.create(name = "Room", me = ana, maxMembers = MAX_MEMBERS, rules = rules)
+        val leoPhone = phone().apply { joined(leo) }
+        network.cut(leoPhone.link)
+        runCurrent()
+
+        val impostor = stranger().apply { sendHello(leo.copy(key = "a guess")) }
+        runCurrent()
+
+        assertFalse(impostor.isConnected())
+        assertEquals(listOf(Member("leo", "Leo", isHost = false, isConnected = false)), host.members.value.drop(1))
+        assertIs<JoinResult.Joined>(leoPhone.joinFirst(leo))
+    }
+
+    @Test
+    fun nobodyComesBackInTheNameOfWhoWasPardonedWithoutTheirKey() = runTest {
+        val host = hostedRoom()
+        val leoPhone = phone().apply { joined(leo) }
+        host.lock()
+        host.kick("leo")
+        host.pardon("leo")
+        runCurrent()
+
+        val impostor = stranger().apply { sendHello(leo.copy(key = "a guess")) }
+        runCurrent()
+
+        assertFalse(impostor.isConnected())
+        assertEquals(listOf("ana"), host.members.value.map { it.id })
+        assertIs<JoinResult.Joined>(leoPhone.joinFirst(leo))
+    }
+
+    @Test
+    fun nobodyComesBackInTheNameOfWhoLeftWithoutTheirKey() = runTest {
+        val host = hostedRoom()
+        val leoPhone = phone()
+        val leoRoom = leoPhone.joined(leo)
+        host.lock()
+        leoRoom.leave()
+        runCurrent()
+
+        val impostor = stranger().apply { sendHello(leo.copy(key = "a guess")) }
+        runCurrent()
+
+        assertFalse(impostor.isConnected())
+        assertEquals(listOf("ana"), host.members.value.map { it.id })
+        assertIs<JoinResult.Joined>(leoPhone.joinFirst(leo))
     }
 
     @Test
@@ -109,11 +162,11 @@ class HostilePeerTest {
     @Test
     fun aMessageFarTooLongIsNotPassedOn() = runTest {
         val host = hostedRoom()
-        val leoRoom = phone().joined(leo)
+        val leoLink = stranger().apply { sendHello(leo) }
         val evaRoom = phone().joined(eva)
 
-        leoRoom.send("x".repeat(OVERSIZED_MESSAGE_LENGTH))
-        leoRoom.send("hi")
+        leoLink.sendText("x".repeat(OVERSIZED_MESSAGE_LENGTH))
+        leoLink.sendText("hi")
 
         assertEquals(Message("leo", "hi"), evaRoom.messages.first())
         assertEquals(Message("leo", "hi"), host.messages.first())
@@ -129,6 +182,68 @@ class HostilePeerTest {
         assertFalse(stranger.isConnected())
     }
 
+    @Test
+    fun aGoodbyeOnlyFreesTheSeatOfWhoSaysIt() = runTest {
+        val host = hostedRoom()
+        phone().joined(leo)
+        val evaPhone = phone().apply { joined(eva) }
+
+        stranger().sendGoodbye(ClosedReason.LEFT)
+        evaPhone.link.sendGoodbye(ClosedReason.KICKED)
+        runCurrent()
+
+        assertEquals(listOf("ana", "leo"), host.members.value.map { it.id })
+
+        // It never hangs up by itself, and it no longer has a seat to stay for.
+        advanceTimeBy(LONG_SILENCE)
+        assertFalse(evaPhone.link.isConnected())
+    }
+
+    @Test
+    fun aMemberBackFromAnotherConnectionTakesNoMoreRoom() = runTest {
+        hostedRoom()
+        phone().joined(leo)
+
+        // Leo's phone, each time from a connection the host has not seen, while the one before is still there.
+        repeat(MOST_CONNECTIONS) {
+            stranger().sendHello(leo)
+            runCurrent()
+        }
+
+        assertIs<JoinResult.Joined>(phone().joinFirst(eva))
+    }
+
+    @Test
+    fun aMemberSentAwayWhoDoesNotHangUpTakesNoMoreRoom() = runTest {
+        val host = hostedRoom()
+
+        repeat(MOST_CONNECTIONS) { index ->
+            stranger().sendHello(Profile(id = "ghost-$index", name = "Ghost"))
+            // Later than the check every new connection gets, which would hide it.
+            advanceTimeBy(PAST_THE_HELLO_TIME)
+            host.kick("ghost-$index")
+            advanceTimeBy(LONG_SILENCE)
+        }
+
+        assertIs<JoinResult.Joined>(phone().joinFirst(leo))
+    }
+
+    @Test
+    fun aSeatedPhoneCanNotSayHelloAgain() = runTest {
+        val host = hostedRoom()
+        val evaRoom = phone().joined(eva)
+        val leoLink = stranger().apply { sendHello(leo) }
+        runCurrent()
+        val listsBefore = evaRoom.members.value
+
+        leoLink.sendHello(leo.copy(name = "Mallory"))
+        runCurrent()
+
+        assertEquals(listOf("Ana", "Eva", "Leo"), host.members.value.map { it.name })
+        // The same list, and not one like it: the host sent nothing to the others.
+        assertSame(listsBefore, evaRoom.members.value)
+    }
+
     private fun TestScope.hostedRoom(): HostedRoom =
         phone().rooms.create(name = "Room", me = ana, maxMembers = MAX_MEMBERS).also { runCurrent() }
 
@@ -142,6 +257,11 @@ class HostilePeerTest {
 
     private fun NearbyLink.sendHello(profile: Profile) =
         send(HOST_ENDPOINT, Envelope.Hello(Envelope.PROTOCOL, APP_VERSION, profile).encode())
+
+    private fun NearbyLink.sendText(text: String) =
+        send(HOST_ENDPOINT, Envelope.Text(from = "leo", to = null, text = text).encode())
+
+    private fun NearbyLink.sendGoodbye(reason: ClosedReason) = send(HOST_ENDPOINT, Envelope.Closed(reason).encode())
 
     private fun TestScope.phone(): Phone {
         val link = network.newLink()
@@ -175,6 +295,9 @@ class HostilePeerTest {
 
         /** A message Nearby would deliver, many times longer than any a room is meant for. */
         const val OVERSIZED_MESSAGE_LENGTH = 100_000
+
+        /** After the time a host gives a connection to say hello, and before the silence that makes it hang up. */
+        val PAST_THE_HELLO_TIME = 12.seconds
 
         /** Longer than a phone would take to say hello after connecting. */
         val LONG_SILENCE = 1.minutes

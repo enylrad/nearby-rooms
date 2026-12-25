@@ -45,6 +45,8 @@ only while they are enabled for `io.github.enylrad`, in
 6. **The next one**: a pull request into `develop` with `VERSION_NAME=<next version>-SNAPSHOT`, and its section in
    `CHANGELOG.md`. Until then no snapshot is published, because the version is already released.
 
+When the portal refuses what was uploaded, the run fails with what it found wrong, and no tag is put.
+
 ### When something is wrong before Publish
 
 Nothing is public. Drop the deployment in the portal, and take the tag away if it was put:

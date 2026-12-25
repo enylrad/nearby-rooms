@@ -7,6 +7,51 @@ its phones still meet the ones of the version before. Each one names the commit 
 The first section can be of a version still to come: the [tags](https://github.com/enylrad/nearby-rooms/tags) say which
 ones are out, and since when.
 
+## 0.2.0
+
+- **A room has rules**, which its host gives it when creating it: `create(name, me, maxMembers, rules)`, with
+  `RoomRules { ... }`. Only the host keeps them, so they hold for guests with any version. The guide is
+  [rooms for each situation](docs/rooms-for-each-situation.md).
+- **A guest who leaves is off the list of members at once**, also after the door closes. Before, `Room.leave` looked
+  the same as a drop, and an app waited for somebody who had gone on purpose. One who only loses the connection is
+  still on the list, as not connected.
+- **Who left can come back to a room with the door closed**, as in 0.1.0, unless its rules say
+  `leaversMayReturn = false`.
+- **A rule for the seat of who drops with the door open**: `seatHoldWhileOpen` makes it wait for a time, with the
+  member on the list as not connected. It is no time unless said, as in 0.1.0.
+- **A rule for whom the guests reach**: with `guestsReach = GuestsReach.HOST_ONLY`, what a guest sends reaches the
+  host alone, and the host passes none of it on. For a room where many answer one.
+- **A rule for a code to come in**: a room created with `entryCode` takes only newcomers who bring it, with
+  `join(room, me, JoinOptions { entryCode = code })`. Any other is told `LOCKED`. For telling a room from the one next
+  door. A phone with 0.1.0 can't bring a code, so it can't come into such a room.
+- **`HostedRoom.forgetLeavers`**: who has left can no longer come back, for an app that starts over with who is still
+  there.
+- **`HostedRoom.pardon`** undoes a `kick`: the member can join again.
+- **A call that could never work is refused when it is made**, with an `IllegalArgumentException` that says why:
+  `create` and `join` with a `Profile` no room takes, `create` for more than 48 members, and `send` with a text of more
+  than 32 kilobytes. Before, the first waited 25 seconds to be told the host was unreachable, the second made a room
+  whose list of members might not reach anybody, and the third was lost without a word.
+- **A phone is in one room at a time.** `create` and `join` throw `IllegalStateException` while a `NearbyRooms` is in a
+  room or joining one. Before, both rooms took the messages of the other for their own. It is free as soon as `leave`
+  is called, the call to `join` is cancelled or refused, or the room closes.
+- **Fixed: a host ran out of connections** after members came back several times from another connection, or after
+  sending away phones that didn't hang up. Nobody else could join until the room was created again.
+- **Fixed: a member could change their name** by saying hello again, and make the host send the list of members to
+  every phone as often as they wanted. A member now changes name only by coming back.
+- **Fixed: a host could send itself away** with `kick`, which left every guest with a list of members that never
+  changed again. It throws `IllegalArgumentException` now.
+
+**Breaks:** a class of an app that implements `Room` or `HostedRoom` no longer compiles until it opts in with
+`ImplementedByNearbyRooms`, and has to implement `forgetLeavers` and `pardon`. Apps that only use the rooms the
+library gives them change nothing.
+
+**Breaks:** `create` refuses more than 48 members, and `send` throws for a text that used to be dropped in silence. An
+app that could send one that long has to keep it shorter, or cut it. An app that opened a second room without leaving
+the first has to leave it.
+
+Its phones meet the ones of 0.1.0: the messages are still version 2. `hello` has one field more, for the code of a
+room, which 0.1.0 skips. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
+
 ## 0.1.0
 
 The first version.

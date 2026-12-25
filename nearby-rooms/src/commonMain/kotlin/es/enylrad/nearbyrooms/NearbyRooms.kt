@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
@@ -13,6 +14,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Rooms between phones close to each other, with no internet. Create one, or find the ones around and join one.
+ * A phone is in one room at a time: leave it, or cancel the call that is joining it, before another.
  * Only apps with the same [appVersion] meet in a room, so that they all understand the same messages.
  *
  * @param link The radio of this platform.
@@ -21,10 +23,15 @@ import kotlin.time.Duration.Companion.seconds
  * other phones.
  */
 public class NearbyRooms(
-    private val link: NearbyLink,
+    link: NearbyLink,
     private val appVersion: Int,
     private val scope: CoroutineScope,
 ) {
+    private val link = LingeringLink(link, scope)
+
+    /** The room this phone is in or joining, or the last it was in. */
+    private val lastSession = MutableStateFlow<RoomSession?>(null)
+
     /** Whether rooms can be used now, and what is missing when they can't. */
     public val status: StateFlow<LinkStatus> = link.status
 
@@ -52,37 +59,85 @@ public class NearbyRooms(
     }
 
     /**
-     * Opens a room that the phones around find as [name], with this phone as its host.
+     * Opens a room that the phones around find as [name], with this phone as its host. It behaves as a room of
+     * version 0.1.0 of the library did, except that a guest who leaves is off the list of members at once.
      *
-     * @param maxMembers How many fit in the room, the host included.
-     * @throws IllegalArgumentException if [maxMembers] leaves no room for a guest.
+     * @param maxMembers How many fit in the room, the host included: from 2 to 48.
+     * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
+     * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public fun create(
         name: String,
         me: Profile,
         maxMembers: Int,
+    ): HostedRoom = create(name, me, maxMembers, RoomRules())
+
+    /**
+     * Opens a room that the phones around find as [name], with this phone as its host, which behaves as [rules] say.
+     *
+     * @param maxMembers How many fit in the room, the host included: from 2 to 48.
+     * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
+     * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
+     */
+    public fun create(
+        name: String,
+        me: Profile,
+        maxMembers: Int,
+        rules: RoomRules,
     ): HostedRoom {
-        require(maxMembers >= MIN_MEMBERS) { "A room needs room for $MIN_MEMBERS members at least" }
-        return HostSession(link, scope, name, me, maxMembers, appVersion).also { it.start() }
+        require(maxMembers in MIN_MEMBERS..MAX_ROOM_MEMBERS) {
+            "A room has room for $MIN_MEMBERS to $MAX_ROOM_MEMBERS members, not $maxMembers"
+        }
+        requireFitsInARoom(me)
+        return open(HostSession(link, scope, name, Door(me, maxMembers, appVersion, rules)))
     }
 
     /**
      * Asks the host of [room] to let this phone in, and waits for its answer. A host that takes too long counts as
-     * [JoinRefusal.UNREACHABLE]. Cancelling the call gives the seat up.
+     * [JoinRefusal.UNREACHABLE]. Cancelling the call stops trying; a member who was coming back after a drop keeps
+     * their seat.
+     *
+     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer.
+     * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public suspend fun join(
         room: FoundRoom,
         me: Profile,
+    ): JoinResult = join(room, me, JoinOptions())
+
+    /**
+     * Asks the host of [room] to let this phone in with what [options] bring, and waits for its answer, as the call
+     * without them does.
+     *
+     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer.
+     * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
+     */
+    public suspend fun join(
+        room: FoundRoom,
+        me: Profile,
+        options: JoinOptions,
     ): JoinResult {
-        val session = GuestSession(link, scope, room, me, appVersion).also { it.start() }
+        requireFitsInARoom(me)
+        val session = open(GuestSession(link, scope, room, me, appVersion, options))
         var answer: JoinResult? = null
         try {
             answer = withTimeoutOrNull(JOIN_TIMEOUT) { session.awaitAnswer() }
         } finally {
             // Nobody waits for the answer any more, so this phone must not stay in the room.
-            if (answer == null) session.leave()
+            if (answer == null) session.giveUp()
         }
         return answer ?: JoinResult.Refused(JoinRefusal.UNREACHABLE)
+    }
+
+    /** One radio is in one room: two would each take the messages of the other for its own. */
+    private fun <T : RoomSession> open(session: T): T {
+        val previous = lastSession.value
+        val isFree = previous == null || !previous.isOpen
+        check(isFree && lastSession.compareAndSet(previous, session)) {
+            "This phone is already in a room, or joining one: leave it, or cancel the call to join, before another"
+        }
+        session.start()
+        return session
     }
 
     private companion object {
@@ -118,7 +173,10 @@ public enum class JoinRefusal {
     /** The room already has all the members it was created for. */
     FULL,
 
-    /** The host closed the door, and this phone was not in the room before. */
+    /**
+     * The host closed the door, and this phone was not in the room before. Or the room asks newcomers for a code, and
+     * this phone brought none or another: see [RoomRules.entryCode].
+     */
     LOCKED,
 
     /** The host sent this member away from the room. */

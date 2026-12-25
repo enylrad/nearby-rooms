@@ -21,6 +21,8 @@ internal sealed interface Envelope {
         val protocol: Int,
         val appVersion: Int,
         val profile: Profile,
+        /** For a room that asks newcomers for a code. Left out when there is none, as a version without it does. */
+        val entryCode: String = "",
     ) : Envelope
 
     @Serializable

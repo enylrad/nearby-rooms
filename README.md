@@ -14,12 +14,15 @@ other. The [tags](https://github.com/enylrad/nearby-rooms/tags) are the versions
 - **An Android phone and an iPhone share a room.**
 - **The host keeps the door.** It can close it, and send a member away. A member who drops after the door closes
   keeps their seat and comes back to it.
+- **A room has rules.** Its host says how it behaves when creating it: whether who left can come back, for one. See
+  [rooms for each situation](docs/rooms-for-each-situation.md).
 
 ## What it isn't
 
 - **For phones that are far apart.** They reach each other by radio, or not at all.
 - **For files, sound or a lot of data.** Messages are small text: by Bluetooth alone only a few kilobytes a second get
-  through, and a message of more than some 32 kilobytes is dropped.
+  through, and `send` refuses a message of more than 32 kilobytes.
+- **For a crowd.** A room has 48 members at most, and nobody has tried one that full.
 - **A guard at the door.** While the door is open, any phone nearby with the same app can find the room and join.
 - **The rules of the app.** It passes text on. What the text means, and whose turn it is, is up to the app.
 
@@ -32,7 +35,7 @@ implementation("io.github.enylrad:nearby-rooms:<version>")
 
 An app for iOS adds a second piece, the radio: see [below](#the-radio-of-each-platform).
 
-To try what comes in the next version, use its snapshot, such as `0.1.0-SNAPSHOT`. It changes with no notice and is
+To try what comes in the next version, use its snapshot, such as `0.2.0-SNAPSHOT`. It changes with no notice and is
 gone after 90 days, so it is not for an app that people use:
 
 ```kotlin
@@ -58,18 +61,22 @@ when (val result = rooms.join(openRooms.first(), me = Profile(id = myId, name = 
     is JoinResult.Joined -> result.room
     is JoinResult.Refused -> result.reason // FULL, LOCKED, KICKED, VERSION_MISMATCH, UNREACHABLE
 }
+// A room can ask for a code: rooms.join(room, me, JoinOptions { entryCode = code })
 
 // Everyone, host or guest.
 room.members        // who is in, and who has dropped
 room.messages       // what arrives, with its sender
 room.send(text)     // to everyone, or to one member with `to`
-room.leave()
+room.leave()        // on purpose: a guest is off the list at once
 
 // Only the host.
-room.lock()         // closes the door: only members already in can come back
+room.lock()         // closes the door: nobody new comes in
 room.kick(memberId)
+room.pardon(memberId) // undoes a kick: they can join again
+room.forgetLeavers() // who left can no longer come back
 ```
 
+- **A phone is in one room at a time.** Leave it before creating or joining another.
 - **Every phone talks to the host**, which passes the messages on. When the host leaves, the room closes for everyone.
 - **Keep the same `Profile.id` and `Profile.key` between sessions.** The `id` is who a member is, and everyone in the
   room sees it. The `key` is what proves that a phone coming back is the one that dropped: only the host gets it, so

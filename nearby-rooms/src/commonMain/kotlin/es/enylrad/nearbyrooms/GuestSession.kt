@@ -4,14 +4,16 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 
 internal class GuestSession(
-    link: NearbyLink,
+    link: LingeringLink,
     scope: CoroutineScope,
     room: FoundRoom,
-    private val me: Profile,
-    private val appVersion: Int,
+    me: Profile,
+    appVersion: Int,
+    options: JoinOptions,
 ) : RoomSession(link, scope) {
     private val answer = CompletableDeferred<JoinResult>()
     private val hostId = room.endpointId
+    private val hello = Envelope.Hello(Envelope.PROTOCOL, appVersion, me, options.entryCode)
 
     override val name = room.name
     override val myId = me.id
@@ -26,7 +28,7 @@ internal class GuestSession(
     override fun onLinkEvent(event: LinkEvent) {
         if (event.endpointId != hostId) return
         when (event) {
-            is LinkEvent.Connected -> link.send(hostId, Envelope.Hello(Envelope.PROTOCOL, appVersion, me).encode())
+            is LinkEvent.Connected -> link.send(hostId, hello.encode())
             is LinkEvent.Received -> Envelope.decode(event.bytes)?.let(::onEnvelope)
             is LinkEvent.Disconnected -> close(ClosedReason.CONNECTION_LOST, JoinRefusal.UNREACHABLE)
             else -> Unit
@@ -36,9 +38,20 @@ internal class GuestSession(
     override fun send(
         text: String,
         to: String?,
-    ) = post { link.send(hostId, Envelope.Text(from = myId, to = to, text = text).encode()) }
+    ) {
+        val bytes = requireFitsInAMessage(Envelope.Text(from = myId, to = to, text = text)).encode()
+        post { link.send(hostId, bytes) }
+    }
 
-    override fun leave() = post {
+    /** Tells the host, so that it doesn't keep the seat as it does for a phone that drops. */
+    override fun leave() = postLeaving {
+        link.send(hostId, Envelope.Closed(ClosedReason.LEFT).encode())
+        link.disconnectSoon(hostId)
+        close(ClosedReason.LEFT, JoinRefusal.UNREACHABLE)
+    }
+
+    /** Stops trying to join. It says no goodbye: a member who couldn't come back this time may still try again. */
+    fun giveUp() = postLeaving {
         link.disconnect(hostId)
         close(ClosedReason.LEFT, JoinRefusal.UNREACHABLE)
     }

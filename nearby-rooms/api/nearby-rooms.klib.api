@@ -1,0 +1,421 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nearby-rooms-build:nearby-rooms>
+open annotation class es.enylrad.nearbyrooms/ImplementedByNearbyRooms : kotlin/Annotation { // es.enylrad.nearbyrooms/ImplementedByNearbyRooms|null[0]
+    constructor <init>() // es.enylrad.nearbyrooms/ImplementedByNearbyRooms.<init>|<init>(){}[0]
+}
+
+final enum class es.enylrad.nearbyrooms/ClosedReason : kotlin/Enum<es.enylrad.nearbyrooms/ClosedReason> { // es.enylrad.nearbyrooms/ClosedReason|null[0]
+    enum entry CONNECTION_LOST // es.enylrad.nearbyrooms/ClosedReason.CONNECTION_LOST|null[0]
+    enum entry HOST_LEFT // es.enylrad.nearbyrooms/ClosedReason.HOST_LEFT|null[0]
+    enum entry KICKED // es.enylrad.nearbyrooms/ClosedReason.KICKED|null[0]
+    enum entry LEFT // es.enylrad.nearbyrooms/ClosedReason.LEFT|null[0]
+
+    final val entries // es.enylrad.nearbyrooms/ClosedReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<es.enylrad.nearbyrooms/ClosedReason> // es.enylrad.nearbyrooms/ClosedReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): es.enylrad.nearbyrooms/ClosedReason // es.enylrad.nearbyrooms/ClosedReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<es.enylrad.nearbyrooms/ClosedReason> // es.enylrad.nearbyrooms/ClosedReason.values|values#static(){}[0]
+}
+
+final enum class es.enylrad.nearbyrooms/GuestsReach : kotlin/Enum<es.enylrad.nearbyrooms/GuestsReach> { // es.enylrad.nearbyrooms/GuestsReach|null[0]
+    enum entry EVERYONE // es.enylrad.nearbyrooms/GuestsReach.EVERYONE|null[0]
+    enum entry HOST_ONLY // es.enylrad.nearbyrooms/GuestsReach.HOST_ONLY|null[0]
+
+    final val entries // es.enylrad.nearbyrooms/GuestsReach.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<es.enylrad.nearbyrooms/GuestsReach> // es.enylrad.nearbyrooms/GuestsReach.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): es.enylrad.nearbyrooms/GuestsReach // es.enylrad.nearbyrooms/GuestsReach.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<es.enylrad.nearbyrooms/GuestsReach> // es.enylrad.nearbyrooms/GuestsReach.values|values#static(){}[0]
+}
+
+final enum class es.enylrad.nearbyrooms/JoinRefusal : kotlin/Enum<es.enylrad.nearbyrooms/JoinRefusal> { // es.enylrad.nearbyrooms/JoinRefusal|null[0]
+    enum entry FULL // es.enylrad.nearbyrooms/JoinRefusal.FULL|null[0]
+    enum entry KICKED // es.enylrad.nearbyrooms/JoinRefusal.KICKED|null[0]
+    enum entry LOCKED // es.enylrad.nearbyrooms/JoinRefusal.LOCKED|null[0]
+    enum entry UNREACHABLE // es.enylrad.nearbyrooms/JoinRefusal.UNREACHABLE|null[0]
+    enum entry VERSION_MISMATCH // es.enylrad.nearbyrooms/JoinRefusal.VERSION_MISMATCH|null[0]
+
+    final val entries // es.enylrad.nearbyrooms/JoinRefusal.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<es.enylrad.nearbyrooms/JoinRefusal> // es.enylrad.nearbyrooms/JoinRefusal.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): es.enylrad.nearbyrooms/JoinRefusal // es.enylrad.nearbyrooms/JoinRefusal.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<es.enylrad.nearbyrooms/JoinRefusal> // es.enylrad.nearbyrooms/JoinRefusal.values|values#static(){}[0]
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // es.enylrad.nearbyrooms/JoinRefusal.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<es.enylrad.nearbyrooms/JoinRefusal> // es.enylrad.nearbyrooms/JoinRefusal.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // es.enylrad.nearbyrooms/JoinRefusal.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+final enum class es.enylrad.nearbyrooms/LinkStatus : kotlin/Enum<es.enylrad.nearbyrooms/LinkStatus> { // es.enylrad.nearbyrooms/LinkStatus|null[0]
+    enum entry MISSING_PERMISSION // es.enylrad.nearbyrooms/LinkStatus.MISSING_PERMISSION|null[0]
+    enum entry RADIO_OFF // es.enylrad.nearbyrooms/LinkStatus.RADIO_OFF|null[0]
+    enum entry READY // es.enylrad.nearbyrooms/LinkStatus.READY|null[0]
+    enum entry START_FAILED // es.enylrad.nearbyrooms/LinkStatus.START_FAILED|null[0]
+
+    final val entries // es.enylrad.nearbyrooms/LinkStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<es.enylrad.nearbyrooms/LinkStatus> // es.enylrad.nearbyrooms/LinkStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): es.enylrad.nearbyrooms/LinkStatus // es.enylrad.nearbyrooms/LinkStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<es.enylrad.nearbyrooms/LinkStatus> // es.enylrad.nearbyrooms/LinkStatus.values|values#static(){}[0]
+}
+
+abstract interface es.enylrad.nearbyrooms/HostedRoom : es.enylrad.nearbyrooms/Room { // es.enylrad.nearbyrooms/HostedRoom|null[0]
+    abstract fun forgetLeavers() // es.enylrad.nearbyrooms/HostedRoom.forgetLeavers|forgetLeavers(){}[0]
+    abstract fun kick(kotlin/String) // es.enylrad.nearbyrooms/HostedRoom.kick|kick(kotlin.String){}[0]
+    abstract fun lock() // es.enylrad.nearbyrooms/HostedRoom.lock|lock(){}[0]
+    abstract fun pardon(kotlin/String) // es.enylrad.nearbyrooms/HostedRoom.pardon|pardon(kotlin.String){}[0]
+}
+
+abstract interface es.enylrad.nearbyrooms/NearbyLink { // es.enylrad.nearbyrooms/NearbyLink|null[0]
+    abstract val events // es.enylrad.nearbyrooms/NearbyLink.events|{}events[0]
+        abstract fun <get-events>(): kotlinx.coroutines.flow/Flow<es.enylrad.nearbyrooms/LinkEvent> // es.enylrad.nearbyrooms/NearbyLink.events.<get-events>|<get-events>(){}[0]
+    abstract val status // es.enylrad.nearbyrooms/NearbyLink.status|{}status[0]
+        abstract fun <get-status>(): kotlinx.coroutines.flow/StateFlow<es.enylrad.nearbyrooms/LinkStatus> // es.enylrad.nearbyrooms/NearbyLink.status.<get-status>|<get-status>(){}[0]
+
+    abstract fun connect(kotlin/String) // es.enylrad.nearbyrooms/NearbyLink.connect|connect(kotlin.String){}[0]
+    abstract fun disconnect(kotlin/String) // es.enylrad.nearbyrooms/NearbyLink.disconnect|disconnect(kotlin.String){}[0]
+    abstract fun send(kotlin/String, kotlin/ByteArray) // es.enylrad.nearbyrooms/NearbyLink.send|send(kotlin.String;kotlin.ByteArray){}[0]
+    abstract fun startAdvertising(kotlin/String) // es.enylrad.nearbyrooms/NearbyLink.startAdvertising|startAdvertising(kotlin.String){}[0]
+    abstract fun startDiscovery() // es.enylrad.nearbyrooms/NearbyLink.startDiscovery|startDiscovery(){}[0]
+    abstract fun stopAdvertising() // es.enylrad.nearbyrooms/NearbyLink.stopAdvertising|stopAdvertising(){}[0]
+    abstract fun stopDiscovery() // es.enylrad.nearbyrooms/NearbyLink.stopDiscovery|stopDiscovery(){}[0]
+    open fun refreshStatus() // es.enylrad.nearbyrooms/NearbyLink.refreshStatus|refreshStatus(){}[0]
+}
+
+abstract interface es.enylrad.nearbyrooms/NearbyRadio { // es.enylrad.nearbyrooms/NearbyRadio|null[0]
+    abstract var listener // es.enylrad.nearbyrooms/NearbyRadio.listener|{}listener[0]
+        abstract fun <get-listener>(): es.enylrad.nearbyrooms/NearbyRadioListener? // es.enylrad.nearbyrooms/NearbyRadio.listener.<get-listener>|<get-listener>(){}[0]
+        abstract fun <set-listener>(es.enylrad.nearbyrooms/NearbyRadioListener?) // es.enylrad.nearbyrooms/NearbyRadio.listener.<set-listener>|<set-listener>(es.enylrad.nearbyrooms.NearbyRadioListener?){}[0]
+
+    abstract fun disconnect(kotlin/String) // es.enylrad.nearbyrooms/NearbyRadio.disconnect|disconnect(kotlin.String){}[0]
+    abstract fun requestConnection(kotlin/String) // es.enylrad.nearbyrooms/NearbyRadio.requestConnection|requestConnection(kotlin.String){}[0]
+    abstract fun send(kotlin/String, platform.Foundation/NSData) // es.enylrad.nearbyrooms/NearbyRadio.send|send(kotlin.String;platform.Foundation.NSData){}[0]
+    abstract fun startAdvertising(kotlin/String) // es.enylrad.nearbyrooms/NearbyRadio.startAdvertising|startAdvertising(kotlin.String){}[0]
+    abstract fun startDiscovery() // es.enylrad.nearbyrooms/NearbyRadio.startDiscovery|startDiscovery(){}[0]
+    abstract fun stopAdvertising() // es.enylrad.nearbyrooms/NearbyRadio.stopAdvertising|stopAdvertising(){}[0]
+    abstract fun stopDiscovery() // es.enylrad.nearbyrooms/NearbyRadio.stopDiscovery|stopDiscovery(){}[0]
+}
+
+abstract interface es.enylrad.nearbyrooms/NearbyRadioListener { // es.enylrad.nearbyrooms/NearbyRadioListener|null[0]
+    abstract fun acceptsConnection(kotlin/String): kotlin/Boolean // es.enylrad.nearbyrooms/NearbyRadioListener.acceptsConnection|acceptsConnection(kotlin.String){}[0]
+    abstract fun onConnected(kotlin/String) // es.enylrad.nearbyrooms/NearbyRadioListener.onConnected|onConnected(kotlin.String){}[0]
+    abstract fun onConnectionRequested(kotlin/String) // es.enylrad.nearbyrooms/NearbyRadioListener.onConnectionRequested|onConnectionRequested(kotlin.String){}[0]
+    abstract fun onDisconnected(kotlin/String) // es.enylrad.nearbyrooms/NearbyRadioListener.onDisconnected|onDisconnected(kotlin.String){}[0]
+    abstract fun onEndpointFound(kotlin/String, kotlin/String) // es.enylrad.nearbyrooms/NearbyRadioListener.onEndpointFound|onEndpointFound(kotlin.String;kotlin.String){}[0]
+    abstract fun onEndpointLost(kotlin/String) // es.enylrad.nearbyrooms/NearbyRadioListener.onEndpointLost|onEndpointLost(kotlin.String){}[0]
+    abstract fun onReceived(kotlin/String, platform.Foundation/NSData) // es.enylrad.nearbyrooms/NearbyRadioListener.onReceived|onReceived(kotlin.String;platform.Foundation.NSData){}[0]
+    abstract fun onStartFailed(kotlin/Boolean) // es.enylrad.nearbyrooms/NearbyRadioListener.onStartFailed|onStartFailed(kotlin.Boolean){}[0]
+}
+
+abstract interface es.enylrad.nearbyrooms/Room { // es.enylrad.nearbyrooms/Room|null[0]
+    abstract val closedReason // es.enylrad.nearbyrooms/Room.closedReason|{}closedReason[0]
+        abstract fun <get-closedReason>(): kotlinx.coroutines.flow/StateFlow<es.enylrad.nearbyrooms/ClosedReason?> // es.enylrad.nearbyrooms/Room.closedReason.<get-closedReason>|<get-closedReason>(){}[0]
+    abstract val members // es.enylrad.nearbyrooms/Room.members|{}members[0]
+        abstract fun <get-members>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<es.enylrad.nearbyrooms/Member>> // es.enylrad.nearbyrooms/Room.members.<get-members>|<get-members>(){}[0]
+    abstract val messages // es.enylrad.nearbyrooms/Room.messages|{}messages[0]
+        abstract fun <get-messages>(): kotlinx.coroutines.flow/Flow<es.enylrad.nearbyrooms/Message> // es.enylrad.nearbyrooms/Room.messages.<get-messages>|<get-messages>(){}[0]
+    abstract val myId // es.enylrad.nearbyrooms/Room.myId|{}myId[0]
+        abstract fun <get-myId>(): kotlin/String // es.enylrad.nearbyrooms/Room.myId.<get-myId>|<get-myId>(){}[0]
+    abstract val name // es.enylrad.nearbyrooms/Room.name|{}name[0]
+        abstract fun <get-name>(): kotlin/String // es.enylrad.nearbyrooms/Room.name.<get-name>|<get-name>(){}[0]
+
+    abstract fun leave() // es.enylrad.nearbyrooms/Room.leave|leave(){}[0]
+    abstract fun send(kotlin/String, kotlin/String? = ...) // es.enylrad.nearbyrooms/Room.send|send(kotlin.String;kotlin.String?){}[0]
+}
+
+sealed interface es.enylrad.nearbyrooms/JoinResult { // es.enylrad.nearbyrooms/JoinResult|null[0]
+    final class Joined : es.enylrad.nearbyrooms/JoinResult { // es.enylrad.nearbyrooms/JoinResult.Joined|null[0]
+        constructor <init>(es.enylrad.nearbyrooms/Room) // es.enylrad.nearbyrooms/JoinResult.Joined.<init>|<init>(es.enylrad.nearbyrooms.Room){}[0]
+
+        final val room // es.enylrad.nearbyrooms/JoinResult.Joined.room|{}room[0]
+            final fun <get-room>(): es.enylrad.nearbyrooms/Room // es.enylrad.nearbyrooms/JoinResult.Joined.room.<get-room>|<get-room>(){}[0]
+
+        final fun component1(): es.enylrad.nearbyrooms/Room // es.enylrad.nearbyrooms/JoinResult.Joined.component1|component1(){}[0]
+        final fun copy(es.enylrad.nearbyrooms/Room = ...): es.enylrad.nearbyrooms/JoinResult.Joined // es.enylrad.nearbyrooms/JoinResult.Joined.copy|copy(es.enylrad.nearbyrooms.Room){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/JoinResult.Joined.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/JoinResult.Joined.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // es.enylrad.nearbyrooms/JoinResult.Joined.toString|toString(){}[0]
+    }
+
+    final class Refused : es.enylrad.nearbyrooms/JoinResult { // es.enylrad.nearbyrooms/JoinResult.Refused|null[0]
+        constructor <init>(es.enylrad.nearbyrooms/JoinRefusal) // es.enylrad.nearbyrooms/JoinResult.Refused.<init>|<init>(es.enylrad.nearbyrooms.JoinRefusal){}[0]
+
+        final val reason // es.enylrad.nearbyrooms/JoinResult.Refused.reason|{}reason[0]
+            final fun <get-reason>(): es.enylrad.nearbyrooms/JoinRefusal // es.enylrad.nearbyrooms/JoinResult.Refused.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): es.enylrad.nearbyrooms/JoinRefusal // es.enylrad.nearbyrooms/JoinResult.Refused.component1|component1(){}[0]
+        final fun copy(es.enylrad.nearbyrooms/JoinRefusal = ...): es.enylrad.nearbyrooms/JoinResult.Refused // es.enylrad.nearbyrooms/JoinResult.Refused.copy|copy(es.enylrad.nearbyrooms.JoinRefusal){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/JoinResult.Refused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/JoinResult.Refused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // es.enylrad.nearbyrooms/JoinResult.Refused.toString|toString(){}[0]
+    }
+}
+
+sealed interface es.enylrad.nearbyrooms/LinkEvent { // es.enylrad.nearbyrooms/LinkEvent|null[0]
+    abstract val endpointId // es.enylrad.nearbyrooms/LinkEvent.endpointId|{}endpointId[0]
+        abstract fun <get-endpointId>(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.endpointId.<get-endpointId>|<get-endpointId>(){}[0]
+
+    final class Connected : es.enylrad.nearbyrooms/LinkEvent { // es.enylrad.nearbyrooms/LinkEvent.Connected|null[0]
+        constructor <init>(kotlin/String) // es.enylrad.nearbyrooms/LinkEvent.Connected.<init>|<init>(kotlin.String){}[0]
+
+        final val endpointId // es.enylrad.nearbyrooms/LinkEvent.Connected.endpointId|{}endpointId[0]
+            final fun <get-endpointId>(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Connected.endpointId.<get-endpointId>|<get-endpointId>(){}[0]
+
+        final fun component1(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Connected.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): es.enylrad.nearbyrooms/LinkEvent.Connected // es.enylrad.nearbyrooms/LinkEvent.Connected.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/LinkEvent.Connected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/LinkEvent.Connected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Connected.toString|toString(){}[0]
+    }
+
+    final class Disconnected : es.enylrad.nearbyrooms/LinkEvent { // es.enylrad.nearbyrooms/LinkEvent.Disconnected|null[0]
+        constructor <init>(kotlin/String) // es.enylrad.nearbyrooms/LinkEvent.Disconnected.<init>|<init>(kotlin.String){}[0]
+
+        final val endpointId // es.enylrad.nearbyrooms/LinkEvent.Disconnected.endpointId|{}endpointId[0]
+            final fun <get-endpointId>(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Disconnected.endpointId.<get-endpointId>|<get-endpointId>(){}[0]
+
+        final fun component1(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Disconnected.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): es.enylrad.nearbyrooms/LinkEvent.Disconnected // es.enylrad.nearbyrooms/LinkEvent.Disconnected.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/LinkEvent.Disconnected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/LinkEvent.Disconnected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Disconnected.toString|toString(){}[0]
+    }
+
+    final class Found : es.enylrad.nearbyrooms/LinkEvent { // es.enylrad.nearbyrooms/LinkEvent.Found|null[0]
+        constructor <init>(kotlin/String, kotlin/String) // es.enylrad.nearbyrooms/LinkEvent.Found.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+        final val endpointId // es.enylrad.nearbyrooms/LinkEvent.Found.endpointId|{}endpointId[0]
+            final fun <get-endpointId>(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Found.endpointId.<get-endpointId>|<get-endpointId>(){}[0]
+        final val name // es.enylrad.nearbyrooms/LinkEvent.Found.name|{}name[0]
+            final fun <get-name>(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Found.name.<get-name>|<get-name>(){}[0]
+
+        final fun component1(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Found.component1|component1(){}[0]
+        final fun component2(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Found.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ...): es.enylrad.nearbyrooms/LinkEvent.Found // es.enylrad.nearbyrooms/LinkEvent.Found.copy|copy(kotlin.String;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/LinkEvent.Found.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/LinkEvent.Found.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Found.toString|toString(){}[0]
+    }
+
+    final class Lost : es.enylrad.nearbyrooms/LinkEvent { // es.enylrad.nearbyrooms/LinkEvent.Lost|null[0]
+        constructor <init>(kotlin/String) // es.enylrad.nearbyrooms/LinkEvent.Lost.<init>|<init>(kotlin.String){}[0]
+
+        final val endpointId // es.enylrad.nearbyrooms/LinkEvent.Lost.endpointId|{}endpointId[0]
+            final fun <get-endpointId>(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Lost.endpointId.<get-endpointId>|<get-endpointId>(){}[0]
+
+        final fun component1(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Lost.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): es.enylrad.nearbyrooms/LinkEvent.Lost // es.enylrad.nearbyrooms/LinkEvent.Lost.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/LinkEvent.Lost.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/LinkEvent.Lost.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Lost.toString|toString(){}[0]
+    }
+
+    final class Received : es.enylrad.nearbyrooms/LinkEvent { // es.enylrad.nearbyrooms/LinkEvent.Received|null[0]
+        constructor <init>(kotlin/String, kotlin/ByteArray) // es.enylrad.nearbyrooms/LinkEvent.Received.<init>|<init>(kotlin.String;kotlin.ByteArray){}[0]
+
+        final val bytes // es.enylrad.nearbyrooms/LinkEvent.Received.bytes|{}bytes[0]
+            final fun <get-bytes>(): kotlin/ByteArray // es.enylrad.nearbyrooms/LinkEvent.Received.bytes.<get-bytes>|<get-bytes>(){}[0]
+        final val endpointId // es.enylrad.nearbyrooms/LinkEvent.Received.endpointId|{}endpointId[0]
+            final fun <get-endpointId>(): kotlin/String // es.enylrad.nearbyrooms/LinkEvent.Received.endpointId.<get-endpointId>|<get-endpointId>(){}[0]
+    }
+}
+
+final class es.enylrad.nearbyrooms.testing/InMemoryNetwork { // es.enylrad.nearbyrooms.testing/InMemoryNetwork|null[0]
+    constructor <init>() // es.enylrad.nearbyrooms.testing/InMemoryNetwork.<init>|<init>(){}[0]
+
+    final fun cut(es.enylrad.nearbyrooms/NearbyLink) // es.enylrad.nearbyrooms.testing/InMemoryNetwork.cut|cut(es.enylrad.nearbyrooms.NearbyLink){}[0]
+    final fun mute(es.enylrad.nearbyrooms/NearbyLink) // es.enylrad.nearbyrooms.testing/InMemoryNetwork.mute|mute(es.enylrad.nearbyrooms.NearbyLink){}[0]
+    final fun newLink(): es.enylrad.nearbyrooms/NearbyLink // es.enylrad.nearbyrooms.testing/InMemoryNetwork.newLink|newLink(){}[0]
+    final fun refuseStarts(es.enylrad.nearbyrooms/NearbyLink, kotlin/Boolean) // es.enylrad.nearbyrooms.testing/InMemoryNetwork.refuseStarts|refuseStarts(es.enylrad.nearbyrooms.NearbyLink;kotlin.Boolean){}[0]
+}
+
+final class es.enylrad.nearbyrooms/FoundRoom { // es.enylrad.nearbyrooms/FoundRoom|null[0]
+    constructor <init>(kotlin/String, kotlin/String) // es.enylrad.nearbyrooms/FoundRoom.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+    final val endpointId // es.enylrad.nearbyrooms/FoundRoom.endpointId|{}endpointId[0]
+        final fun <get-endpointId>(): kotlin/String // es.enylrad.nearbyrooms/FoundRoom.endpointId.<get-endpointId>|<get-endpointId>(){}[0]
+    final val name // es.enylrad.nearbyrooms/FoundRoom.name|{}name[0]
+        final fun <get-name>(): kotlin/String // es.enylrad.nearbyrooms/FoundRoom.name.<get-name>|<get-name>(){}[0]
+
+    final fun component1(): kotlin/String // es.enylrad.nearbyrooms/FoundRoom.component1|component1(){}[0]
+    final fun component2(): kotlin/String // es.enylrad.nearbyrooms/FoundRoom.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ...): es.enylrad.nearbyrooms/FoundRoom // es.enylrad.nearbyrooms/FoundRoom.copy|copy(kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/FoundRoom.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/FoundRoom.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // es.enylrad.nearbyrooms/FoundRoom.toString|toString(){}[0]
+}
+
+final class es.enylrad.nearbyrooms/IosNearbyLink : es.enylrad.nearbyrooms/NearbyLink { // es.enylrad.nearbyrooms/IosNearbyLink|null[0]
+    constructor <init>(es.enylrad.nearbyrooms/NearbyRadio) // es.enylrad.nearbyrooms/IosNearbyLink.<init>|<init>(es.enylrad.nearbyrooms.NearbyRadio){}[0]
+
+    final val events // es.enylrad.nearbyrooms/IosNearbyLink.events|{}events[0]
+        final fun <get-events>(): kotlinx.coroutines.flow/Flow<es.enylrad.nearbyrooms/LinkEvent> // es.enylrad.nearbyrooms/IosNearbyLink.events.<get-events>|<get-events>(){}[0]
+    final val status // es.enylrad.nearbyrooms/IosNearbyLink.status|{}status[0]
+        final fun <get-status>(): kotlinx.coroutines.flow/StateFlow<es.enylrad.nearbyrooms/LinkStatus> // es.enylrad.nearbyrooms/IosNearbyLink.status.<get-status>|<get-status>(){}[0]
+
+    final fun connect(kotlin/String) // es.enylrad.nearbyrooms/IosNearbyLink.connect|connect(kotlin.String){}[0]
+    final fun disconnect(kotlin/String) // es.enylrad.nearbyrooms/IosNearbyLink.disconnect|disconnect(kotlin.String){}[0]
+    final fun refreshStatus() // es.enylrad.nearbyrooms/IosNearbyLink.refreshStatus|refreshStatus(){}[0]
+    final fun send(kotlin/String, kotlin/ByteArray) // es.enylrad.nearbyrooms/IosNearbyLink.send|send(kotlin.String;kotlin.ByteArray){}[0]
+    final fun startAdvertising(kotlin/String) // es.enylrad.nearbyrooms/IosNearbyLink.startAdvertising|startAdvertising(kotlin.String){}[0]
+    final fun startDiscovery() // es.enylrad.nearbyrooms/IosNearbyLink.startDiscovery|startDiscovery(){}[0]
+    final fun stopAdvertising() // es.enylrad.nearbyrooms/IosNearbyLink.stopAdvertising|stopAdvertising(){}[0]
+    final fun stopDiscovery() // es.enylrad.nearbyrooms/IosNearbyLink.stopDiscovery|stopDiscovery(){}[0]
+
+    final object Companion { // es.enylrad.nearbyrooms/IosNearbyLink.Companion|null[0]
+        final fun requestPermission(kotlin/Function0<kotlin/Unit>) // es.enylrad.nearbyrooms/IosNearbyLink.Companion.requestPermission|requestPermission(kotlin.Function0<kotlin.Unit>){}[0]
+    }
+}
+
+final class es.enylrad.nearbyrooms/JoinOptions { // es.enylrad.nearbyrooms/JoinOptions|null[0]
+    final val entryCode // es.enylrad.nearbyrooms/JoinOptions.entryCode|{}entryCode[0]
+        final fun <get-entryCode>(): kotlin/String // es.enylrad.nearbyrooms/JoinOptions.entryCode.<get-entryCode>|<get-entryCode>(){}[0]
+
+    final class Builder { // es.enylrad.nearbyrooms/JoinOptions.Builder|null[0]
+        constructor <init>() // es.enylrad.nearbyrooms/JoinOptions.Builder.<init>|<init>(){}[0]
+
+        final var entryCode // es.enylrad.nearbyrooms/JoinOptions.Builder.entryCode|{}entryCode[0]
+            final fun <get-entryCode>(): kotlin/String // es.enylrad.nearbyrooms/JoinOptions.Builder.entryCode.<get-entryCode>|<get-entryCode>(){}[0]
+            final fun <set-entryCode>(kotlin/String) // es.enylrad.nearbyrooms/JoinOptions.Builder.entryCode.<set-entryCode>|<set-entryCode>(kotlin.String){}[0]
+
+        final fun build(): es.enylrad.nearbyrooms/JoinOptions // es.enylrad.nearbyrooms/JoinOptions.Builder.build|build(){}[0]
+    }
+}
+
+final class es.enylrad.nearbyrooms/Member { // es.enylrad.nearbyrooms/Member|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Boolean, kotlin/Boolean = ...) // es.enylrad.nearbyrooms/Member.<init>|<init>(kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val id // es.enylrad.nearbyrooms/Member.id|{}id[0]
+        final fun <get-id>(): kotlin/String // es.enylrad.nearbyrooms/Member.id.<get-id>|<get-id>(){}[0]
+    final val isConnected // es.enylrad.nearbyrooms/Member.isConnected|{}isConnected[0]
+        final fun <get-isConnected>(): kotlin/Boolean // es.enylrad.nearbyrooms/Member.isConnected.<get-isConnected>|<get-isConnected>(){}[0]
+    final val isHost // es.enylrad.nearbyrooms/Member.isHost|{}isHost[0]
+        final fun <get-isHost>(): kotlin/Boolean // es.enylrad.nearbyrooms/Member.isHost.<get-isHost>|<get-isHost>(){}[0]
+    final val name // es.enylrad.nearbyrooms/Member.name|{}name[0]
+        final fun <get-name>(): kotlin/String // es.enylrad.nearbyrooms/Member.name.<get-name>|<get-name>(){}[0]
+
+    final fun component1(): kotlin/String // es.enylrad.nearbyrooms/Member.component1|component1(){}[0]
+    final fun component2(): kotlin/String // es.enylrad.nearbyrooms/Member.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // es.enylrad.nearbyrooms/Member.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // es.enylrad.nearbyrooms/Member.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): es.enylrad.nearbyrooms/Member // es.enylrad.nearbyrooms/Member.copy|copy(kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/Member.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/Member.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // es.enylrad.nearbyrooms/Member.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<es.enylrad.nearbyrooms/Member> { // es.enylrad.nearbyrooms/Member.$serializer|null[0]
+        final val descriptor // es.enylrad.nearbyrooms/Member.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // es.enylrad.nearbyrooms/Member.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // es.enylrad.nearbyrooms/Member.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): es.enylrad.nearbyrooms/Member // es.enylrad.nearbyrooms/Member.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, es.enylrad.nearbyrooms/Member) // es.enylrad.nearbyrooms/Member.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;es.enylrad.nearbyrooms.Member){}[0]
+    }
+
+    final object Companion { // es.enylrad.nearbyrooms/Member.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<es.enylrad.nearbyrooms/Member> // es.enylrad.nearbyrooms/Member.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class es.enylrad.nearbyrooms/Message { // es.enylrad.nearbyrooms/Message|null[0]
+    constructor <init>(kotlin/String, kotlin/String) // es.enylrad.nearbyrooms/Message.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+    final val senderId // es.enylrad.nearbyrooms/Message.senderId|{}senderId[0]
+        final fun <get-senderId>(): kotlin/String // es.enylrad.nearbyrooms/Message.senderId.<get-senderId>|<get-senderId>(){}[0]
+    final val text // es.enylrad.nearbyrooms/Message.text|{}text[0]
+        final fun <get-text>(): kotlin/String // es.enylrad.nearbyrooms/Message.text.<get-text>|<get-text>(){}[0]
+
+    final fun component1(): kotlin/String // es.enylrad.nearbyrooms/Message.component1|component1(){}[0]
+    final fun component2(): kotlin/String // es.enylrad.nearbyrooms/Message.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ...): es.enylrad.nearbyrooms/Message // es.enylrad.nearbyrooms/Message.copy|copy(kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/Message.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/Message.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // es.enylrad.nearbyrooms/Message.toString|toString(){}[0]
+}
+
+final class es.enylrad.nearbyrooms/NearbyRooms { // es.enylrad.nearbyrooms/NearbyRooms|null[0]
+    constructor <init>(es.enylrad.nearbyrooms/NearbyLink, kotlin/Int, kotlinx.coroutines/CoroutineScope) // es.enylrad.nearbyrooms/NearbyRooms.<init>|<init>(es.enylrad.nearbyrooms.NearbyLink;kotlin.Int;kotlinx.coroutines.CoroutineScope){}[0]
+
+    final val nearby // es.enylrad.nearbyrooms/NearbyRooms.nearby|{}nearby[0]
+        final fun <get-nearby>(): kotlinx.coroutines.flow/Flow<kotlin.collections/List<es.enylrad.nearbyrooms/FoundRoom>> // es.enylrad.nearbyrooms/NearbyRooms.nearby.<get-nearby>|<get-nearby>(){}[0]
+    final val status // es.enylrad.nearbyrooms/NearbyRooms.status|{}status[0]
+        final fun <get-status>(): kotlinx.coroutines.flow/StateFlow<es.enylrad.nearbyrooms/LinkStatus> // es.enylrad.nearbyrooms/NearbyRooms.status.<get-status>|<get-status>(){}[0]
+
+    final fun create(kotlin/String, es.enylrad.nearbyrooms/Profile, kotlin/Int): es.enylrad.nearbyrooms/HostedRoom // es.enylrad.nearbyrooms/NearbyRooms.create|create(kotlin.String;es.enylrad.nearbyrooms.Profile;kotlin.Int){}[0]
+    final fun create(kotlin/String, es.enylrad.nearbyrooms/Profile, kotlin/Int, es.enylrad.nearbyrooms/RoomRules): es.enylrad.nearbyrooms/HostedRoom // es.enylrad.nearbyrooms/NearbyRooms.create|create(kotlin.String;es.enylrad.nearbyrooms.Profile;kotlin.Int;es.enylrad.nearbyrooms.RoomRules){}[0]
+    final fun refreshStatus() // es.enylrad.nearbyrooms/NearbyRooms.refreshStatus|refreshStatus(){}[0]
+    final suspend fun join(es.enylrad.nearbyrooms/FoundRoom, es.enylrad.nearbyrooms/Profile): es.enylrad.nearbyrooms/JoinResult // es.enylrad.nearbyrooms/NearbyRooms.join|join(es.enylrad.nearbyrooms.FoundRoom;es.enylrad.nearbyrooms.Profile){}[0]
+    final suspend fun join(es.enylrad.nearbyrooms/FoundRoom, es.enylrad.nearbyrooms/Profile, es.enylrad.nearbyrooms/JoinOptions): es.enylrad.nearbyrooms/JoinResult // es.enylrad.nearbyrooms/NearbyRooms.join|join(es.enylrad.nearbyrooms.FoundRoom;es.enylrad.nearbyrooms.Profile;es.enylrad.nearbyrooms.JoinOptions){}[0]
+}
+
+final class es.enylrad.nearbyrooms/Profile { // es.enylrad.nearbyrooms/Profile|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String = ...) // es.enylrad.nearbyrooms/Profile.<init>|<init>(kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final val id // es.enylrad.nearbyrooms/Profile.id|{}id[0]
+        final fun <get-id>(): kotlin/String // es.enylrad.nearbyrooms/Profile.id.<get-id>|<get-id>(){}[0]
+    final val key // es.enylrad.nearbyrooms/Profile.key|{}key[0]
+        final fun <get-key>(): kotlin/String // es.enylrad.nearbyrooms/Profile.key.<get-key>|<get-key>(){}[0]
+    final val name // es.enylrad.nearbyrooms/Profile.name|{}name[0]
+        final fun <get-name>(): kotlin/String // es.enylrad.nearbyrooms/Profile.name.<get-name>|<get-name>(){}[0]
+
+    final fun component1(): kotlin/String // es.enylrad.nearbyrooms/Profile.component1|component1(){}[0]
+    final fun component2(): kotlin/String // es.enylrad.nearbyrooms/Profile.component2|component2(){}[0]
+    final fun component3(): kotlin/String // es.enylrad.nearbyrooms/Profile.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): es.enylrad.nearbyrooms/Profile // es.enylrad.nearbyrooms/Profile.copy|copy(kotlin.String;kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // es.enylrad.nearbyrooms/Profile.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // es.enylrad.nearbyrooms/Profile.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // es.enylrad.nearbyrooms/Profile.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<es.enylrad.nearbyrooms/Profile> { // es.enylrad.nearbyrooms/Profile.$serializer|null[0]
+        final val descriptor // es.enylrad.nearbyrooms/Profile.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // es.enylrad.nearbyrooms/Profile.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // es.enylrad.nearbyrooms/Profile.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): es.enylrad.nearbyrooms/Profile // es.enylrad.nearbyrooms/Profile.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, es.enylrad.nearbyrooms/Profile) // es.enylrad.nearbyrooms/Profile.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;es.enylrad.nearbyrooms.Profile){}[0]
+    }
+
+    final object Companion { // es.enylrad.nearbyrooms/Profile.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<es.enylrad.nearbyrooms/Profile> // es.enylrad.nearbyrooms/Profile.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class es.enylrad.nearbyrooms/RoomRules { // es.enylrad.nearbyrooms/RoomRules|null[0]
+    final val entryCode // es.enylrad.nearbyrooms/RoomRules.entryCode|{}entryCode[0]
+        final fun <get-entryCode>(): kotlin/String // es.enylrad.nearbyrooms/RoomRules.entryCode.<get-entryCode>|<get-entryCode>(){}[0]
+    final val guestsReach // es.enylrad.nearbyrooms/RoomRules.guestsReach|{}guestsReach[0]
+        final fun <get-guestsReach>(): es.enylrad.nearbyrooms/GuestsReach // es.enylrad.nearbyrooms/RoomRules.guestsReach.<get-guestsReach>|<get-guestsReach>(){}[0]
+    final val leaversMayReturn // es.enylrad.nearbyrooms/RoomRules.leaversMayReturn|{}leaversMayReturn[0]
+        final fun <get-leaversMayReturn>(): kotlin/Boolean // es.enylrad.nearbyrooms/RoomRules.leaversMayReturn.<get-leaversMayReturn>|<get-leaversMayReturn>(){}[0]
+    final val seatHoldWhileOpen // es.enylrad.nearbyrooms/RoomRules.seatHoldWhileOpen|{}seatHoldWhileOpen[0]
+        final fun <get-seatHoldWhileOpen>(): kotlin.time/Duration // es.enylrad.nearbyrooms/RoomRules.seatHoldWhileOpen.<get-seatHoldWhileOpen>|<get-seatHoldWhileOpen>(){}[0]
+
+    final class Builder { // es.enylrad.nearbyrooms/RoomRules.Builder|null[0]
+        constructor <init>() // es.enylrad.nearbyrooms/RoomRules.Builder.<init>|<init>(){}[0]
+
+        final var entryCode // es.enylrad.nearbyrooms/RoomRules.Builder.entryCode|{}entryCode[0]
+            final fun <get-entryCode>(): kotlin/String // es.enylrad.nearbyrooms/RoomRules.Builder.entryCode.<get-entryCode>|<get-entryCode>(){}[0]
+            final fun <set-entryCode>(kotlin/String) // es.enylrad.nearbyrooms/RoomRules.Builder.entryCode.<set-entryCode>|<set-entryCode>(kotlin.String){}[0]
+        final var guestsReach // es.enylrad.nearbyrooms/RoomRules.Builder.guestsReach|{}guestsReach[0]
+            final fun <get-guestsReach>(): es.enylrad.nearbyrooms/GuestsReach // es.enylrad.nearbyrooms/RoomRules.Builder.guestsReach.<get-guestsReach>|<get-guestsReach>(){}[0]
+            final fun <set-guestsReach>(es.enylrad.nearbyrooms/GuestsReach) // es.enylrad.nearbyrooms/RoomRules.Builder.guestsReach.<set-guestsReach>|<set-guestsReach>(es.enylrad.nearbyrooms.GuestsReach){}[0]
+        final var leaversMayReturn // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn|{}leaversMayReturn[0]
+            final fun <get-leaversMayReturn>(): kotlin/Boolean // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn.<get-leaversMayReturn>|<get-leaversMayReturn>(){}[0]
+            final fun <set-leaversMayReturn>(kotlin/Boolean) // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn.<set-leaversMayReturn>|<set-leaversMayReturn>(kotlin.Boolean){}[0]
+        final var seatHoldWhileOpen // es.enylrad.nearbyrooms/RoomRules.Builder.seatHoldWhileOpen|{}seatHoldWhileOpen[0]
+            final fun <get-seatHoldWhileOpen>(): kotlin.time/Duration // es.enylrad.nearbyrooms/RoomRules.Builder.seatHoldWhileOpen.<get-seatHoldWhileOpen>|<get-seatHoldWhileOpen>(){}[0]
+            final fun <set-seatHoldWhileOpen>(kotlin.time/Duration) // es.enylrad.nearbyrooms/RoomRules.Builder.seatHoldWhileOpen.<set-seatHoldWhileOpen>|<set-seatHoldWhileOpen>(kotlin.time.Duration){}[0]
+
+        final fun build(): es.enylrad.nearbyrooms/RoomRules // es.enylrad.nearbyrooms/RoomRules.Builder.build|build(){}[0]
+    }
+}
+
+final fun es.enylrad.nearbyrooms/JoinOptions(kotlin/Function1<es.enylrad.nearbyrooms/JoinOptions.Builder, kotlin/Unit> = ...): es.enylrad.nearbyrooms/JoinOptions // es.enylrad.nearbyrooms/JoinOptions|JoinOptions(kotlin.Function1<es.enylrad.nearbyrooms.JoinOptions.Builder,kotlin.Unit>){}[0]
+final fun es.enylrad.nearbyrooms/RoomRules(kotlin/Function1<es.enylrad.nearbyrooms/RoomRules.Builder, kotlin/Unit> = ...): es.enylrad.nearbyrooms/RoomRules // es.enylrad.nearbyrooms/RoomRules|RoomRules(kotlin.Function1<es.enylrad.nearbyrooms.RoomRules.Builder,kotlin.Unit>){}[0]

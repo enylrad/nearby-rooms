@@ -17,8 +17,9 @@ import kotlin.time.Duration.Companion.seconds
  * One room on this phone. Link events and the calls of the app go through one queue, handled one at a time, so the
  * state of the room never needs a lock.
  */
+@OptIn(ImplementedByNearbyRooms::class)
 internal abstract class RoomSession(
-    protected val link: NearbyLink,
+    protected val link: LingeringLink,
     protected val scope: CoroutineScope,
 ) : Room {
     private val queue = Channel<() -> Unit>(Channel.UNLIMITED)
@@ -29,6 +30,13 @@ internal abstract class RoomSession(
     private val silentBeats = mutableMapOf<String, Int>()
     protected val memberList = MutableStateFlow(emptyList<Member>())
     private val closed = MutableStateFlow<ClosedReason?>(null)
+    private val isLeaving = MutableStateFlow(false)
+
+    /**
+     * Whether this phone is in the room, or on its way in. No longer from the moment it is told to leave, though the
+     * queue takes a while to get there: by then this phone may be in another room.
+     */
+    val isOpen: Boolean get() = !isLeaving.value && closed.value == null
 
     override val members: StateFlow<List<Member>> = memberList.asStateFlow()
     override val messages: Flow<Message> = incoming.receiveAsFlow()
@@ -84,6 +92,12 @@ internal abstract class RoomSession(
         queue.trySend(action)
     }
 
+    /** Runs in the queue the [action] that takes this phone out of the room, which is over for it from now. */
+    protected fun postLeaving(action: () -> Unit) {
+        isLeaving.value = true
+        post(action)
+    }
+
     protected fun deliver(message: Message) {
         incoming.trySend(message)
     }
@@ -101,11 +115,5 @@ internal abstract class RoomSession(
 
         /** With Bluetooth alone, messages can stop for some six seconds without anyone having left. */
         const val MAX_SILENT_BEATS = 4
-
-        /**
-         * Several times the longest message a room is meant for. Nearby delivers up to a megabyte, and without a
-         * limit a phone would read all of it and the host would pass it on to everyone.
-         */
-        const val MAX_MESSAGE_BYTES = 32 * 1024
     }
 }

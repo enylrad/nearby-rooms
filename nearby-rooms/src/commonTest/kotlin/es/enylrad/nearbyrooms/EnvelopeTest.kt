@@ -29,6 +29,15 @@ class EnvelopeTest {
     }
 
     @Test
+    fun aGuestBringsTheCodeOfTheRoomOnlyWhenItHasOne() {
+        assertTravelsAs(
+            """{"type":"hello","protocol":2,"appVersion":3,"profile":{"id":"leo","name":"Leo"},""" +
+                """"entryCode":"blue fox"}""",
+            Envelope.Hello(protocol = 2, appVersion = 3, Profile(id = "leo", name = "Leo"), entryCode = "blue fox"),
+        )
+    }
+
+    @Test
     fun anIntroductionFromALaterVersionIsStillRead() {
         val hello = """{"type":"hello","protocol":99,"appVersion":3,"device":"tablet",""" +
             """"profile":{"id":"leo","name":"Leo","key":"secret","avatar":{"shape":"fox"}}}"""
