@@ -31,8 +31,9 @@ The rules that hold in any repository of the owner (working together, code, test
   with the first one.
 - The version is `VERSION_NAME` in `gradle.properties`, a snapshot between releases. `./gradlew publishToMavenLocal`
   publishes on this computer what a release would upload; only on a Mac does that include the radio of iOS.
-- Nothing is published without the owner: they start `.github/workflows/release.yml`, which signs and uploads, and
-  they press Publish in Maven Central. The steps are in [docs/RELEASING.md](docs/RELEASING.md).
+- A merge into `develop` that changes the library publishes its snapshot. No version is released without the owner:
+  they start `.github/workflows/release.yml`, which signs and uploads, and they press Publish in Maven Central. The
+  steps are in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Checks
 

@@ -3,8 +3,8 @@
 Rooms between phones close to each other, with no internet: a Kotlin Multiplatform library for Android and iOS. It
 doesn't know about any game, so any app can use it.
 
-**It is in alpha.** Its first version is being prepared and isn't on Maven Central yet. Until `1.0.0`, the API can
-change from one version to the next, and so can what phones say to each other.
+**It is in alpha.** Until `1.0.0`, the API can change from one version to the next, and so can what phones say to each
+other. The [changelog](CHANGELOG.md) says which versions are out.
 
 ## What it is
 
@@ -31,6 +31,18 @@ implementation("io.github.enylrad:nearby-rooms:<version>")
 ```
 
 An app for iOS adds a second piece, the radio: see [below](#the-radio-of-each-platform).
+
+To try what comes in the next version, use its snapshot, such as `0.1.0-SNAPSHOT`. It changes with no notice and is
+gone after 90 days, so it is not for an app that people use:
+
+```kotlin
+// In `dependencyResolutionManagement` of settings.gradle.kts.
+repositories {
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+        content { includeGroup("io.github.enylrad") }
+    }
+}
+```
 
 ## Use it
 
