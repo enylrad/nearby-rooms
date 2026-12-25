@@ -39,7 +39,10 @@ internal class HostSession(
                 else -> Unit
             }
 
-            is LinkEvent.Disconnected -> if (door.disconnect(event.endpointId)) publish()
+            is LinkEvent.Disconnected -> door.disconnect(event.endpointId)?.let { drop ->
+                publish()
+                drop.hold?.let(::giveUpLater)
+            }
 
             else -> Unit
         }
@@ -100,6 +103,13 @@ internal class HostSession(
         if (!door.leave(endpointId)) return
         publish()
         hangUpUnlessSeated(endpointId)
+    }
+
+    private fun giveUpLater(hold: Door.Hold) {
+        scope.launch {
+            delay(hold.time)
+            post { if (door.giveUp(hold)) publish() }
+        }
     }
 
     private fun hangUp(endpointId: String) {

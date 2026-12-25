@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -116,6 +117,37 @@ class OldPhoneTest {
         oldGuest.say(HELLO_OF_LEO)
         runCurrent()
         assertEquals(WELCOME_AND_LIST, oldGuest.heard())
+    }
+
+    @Test
+    fun anOldGuestSeesASeatWaitWithTheDoorOpenAndComesBackToItsOwn() = runTest {
+        val rules = RoomRules { seatHoldWhileOpen = 1.minutes }
+        phone().rooms.create(name = "Room", me = ana, maxMembers = 4, rules = rules).also { runCurrent() }
+        val oldGuest = oldGuest()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+        val evaPhone = phone().apply { joined(eva) }
+        oldGuest.heard()
+
+        // What 0.1.0 already read of a member who dropped after the door closed.
+        network.cut(evaPhone.link)
+        runCurrent()
+        val evaDropped = """{"id":"eva","name":"Eva","isHost":false,"isConnected":false}"""
+        assertEquals(listOf("""{"type":"members","members":[$ANA,$LEO,$evaDropped]}"""), oldGuest.heard())
+
+        network.cut(oldGuest.link)
+        runCurrent()
+        oldGuest.connectTo(FIRST_PHONE)
+        runCurrent()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+        assertEquals(
+            listOf(
+                """{"type":"welcome","members":[$ANA,$LEO,$evaDropped]}""",
+                """{"type":"members","members":[$ANA,$LEO,$evaDropped]}""",
+            ),
+            oldGuest.heard(),
+        )
     }
 
     @Test
@@ -233,7 +265,10 @@ class OldPhoneTest {
         runCurrent()
     }
 
-    private fun TestScope.phone(): Phone = Phone(NearbyRooms(network.newLink(), APP_VERSION, backgroundScope))
+    private fun TestScope.phone(): Phone {
+        val link = network.newLink()
+        return Phone(link, NearbyRooms(link, APP_VERSION, backgroundScope))
+    }
 
     private fun TestScope.oldPhone(): OldPhone {
         val oldPhone = OldPhone(network.newLink())
@@ -267,6 +302,7 @@ class OldPhoneTest {
     }
 
     private class Phone(
+        val link: NearbyLink,
         val rooms: NearbyRooms,
     ) {
         suspend fun joinFirst(me: Profile): JoinResult = rooms.join(rooms.nearby.first { it.isNotEmpty() }.single(), me)

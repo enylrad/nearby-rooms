@@ -17,6 +17,8 @@ ones are out, and since when.
   still on the list, as not connected.
 - **Who left can come back to a room with the door closed**, as in 0.1.0, unless its rules say
   `leaversMayReturn = false`.
+- **A rule for the seat of who drops with the door open**: `seatHoldWhileOpen` makes it wait for a time, with the
+  member on the list as not connected. It is no time unless said, as in 0.1.0.
 - **`HostedRoom.forgetLeavers`**: who has left can no longer come back, for an app that starts over with who is still
   there.
 - **Fixed: a host ran out of connections** after members came back several times from another connection, or after

@@ -18,17 +18,19 @@ Only the host has the rules. The guests need nothing, and can have any version o
 | Rule | Unless said | What it changes |
 | --- | --- | --- |
 | `leaversMayReturn` | `true` | Whether a guest who left a room with the door closed can come back to it |
+| `seatHoldWhileOpen` | no time | How long the seat of a member who drops with the door open waits for them |
 
 ## Who leaves, who drops, and who comes back
 
 A guest is out of a room in two ways, and the host tells them apart:
 
 - **They drop**: the connection is lost. With the door closed they stay on the list of members, as not connected, and
-  their seat waits for them.
+  their seat waits for them. With the door open it waits for as long as `seatHoldWhileOpen` says.
 - **They leave**: the app called `leave()`. They are off the list at once, so no app waits for somebody who went on
   purpose.
 
-With the door open, both are simply gone, and come in again as anybody would. With the door closed:
+With the door open, who left is simply gone, and comes in again as anybody would. So is who dropped, unless the rules
+give their seat a time to wait. With the door closed:
 
 | | `leaversMayReturn = true` | `leaversMayReturn = false` |
 | --- | --- | --- |
@@ -36,6 +38,22 @@ With the door open, both are simply gone, and come in again as anybody would. Wi
 | Who left | comes back, as who they were | is told `LOCKED` |
 | Who left, after `forgetLeavers()` | is told `LOCKED` | is told `LOCKED` |
 | Who was sent away with `kick` | is told `KICKED` | is told `KICKED` |
+
+### A seat that waits with the door open
+
+A room that never closes its door, or closes it late, loses whoever drops: a phone that falls asleep comes back as
+somebody new, last on the list, and the app has to work out that it is who it was.
+
+```kotlin
+val rules = RoomRules { seatHoldWhileOpen = 2.minutes }
+```
+
+- Who drops stays on the list, as not connected, and comes back to their place in it.
+- When the time is over they are off the list, and whoever comes then is new.
+- **A full room doesn't turn a newcomer away while a seat waits**: they get the one that has waited longest, and its
+  owner is off the list. So a seat that waits never keeps out somebody who is there.
+- **Closing the door** makes the seats that are waiting then wait with no end, as behind any closed door.
+- `Duration.INFINITE` is for as long as the room lasts, or until somebody needs the seat.
 
 A guest who comes back does it with the `Profile.id` and the `Profile.key` they had. A phone with version 0.1.0 of the
 library says no goodbye when it leaves, so for the host it has dropped.
@@ -54,6 +72,14 @@ room.lock()            // the game starts
 
 ```kotlin
 room.forgetLeavers()   // the next game starts
+```
+
+**A classroom, or a quiz for many.** The door stays open while people arrive, and a phone that locks its screen is
+the same pupil when it wakes up:
+
+```kotlin
+val rules = RoomRules { seatHoldWhileOpen = 5.minutes }
+val room = rooms.create(name, me, maxMembers = 30, rules = rules)
 ```
 
 **A round where leaving is giving up.**

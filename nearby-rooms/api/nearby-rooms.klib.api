@@ -362,6 +362,8 @@ final class es.enylrad.nearbyrooms/Profile { // es.enylrad.nearbyrooms/Profile|n
 final class es.enylrad.nearbyrooms/RoomRules { // es.enylrad.nearbyrooms/RoomRules|null[0]
     final val leaversMayReturn // es.enylrad.nearbyrooms/RoomRules.leaversMayReturn|{}leaversMayReturn[0]
         final fun <get-leaversMayReturn>(): kotlin/Boolean // es.enylrad.nearbyrooms/RoomRules.leaversMayReturn.<get-leaversMayReturn>|<get-leaversMayReturn>(){}[0]
+    final val seatHoldWhileOpen // es.enylrad.nearbyrooms/RoomRules.seatHoldWhileOpen|{}seatHoldWhileOpen[0]
+        final fun <get-seatHoldWhileOpen>(): kotlin.time/Duration // es.enylrad.nearbyrooms/RoomRules.seatHoldWhileOpen.<get-seatHoldWhileOpen>|<get-seatHoldWhileOpen>(){}[0]
 
     final class Builder { // es.enylrad.nearbyrooms/RoomRules.Builder|null[0]
         constructor <init>() // es.enylrad.nearbyrooms/RoomRules.Builder.<init>|<init>(){}[0]
@@ -369,6 +371,9 @@ final class es.enylrad.nearbyrooms/RoomRules { // es.enylrad.nearbyrooms/RoomRul
         final var leaversMayReturn // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn|{}leaversMayReturn[0]
             final fun <get-leaversMayReturn>(): kotlin/Boolean // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn.<get-leaversMayReturn>|<get-leaversMayReturn>(){}[0]
             final fun <set-leaversMayReturn>(kotlin/Boolean) // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn.<set-leaversMayReturn>|<set-leaversMayReturn>(kotlin.Boolean){}[0]
+        final var seatHoldWhileOpen // es.enylrad.nearbyrooms/RoomRules.Builder.seatHoldWhileOpen|{}seatHoldWhileOpen[0]
+            final fun <get-seatHoldWhileOpen>(): kotlin.time/Duration // es.enylrad.nearbyrooms/RoomRules.Builder.seatHoldWhileOpen.<get-seatHoldWhileOpen>|<get-seatHoldWhileOpen>(){}[0]
+            final fun <set-seatHoldWhileOpen>(kotlin.time/Duration) // es.enylrad.nearbyrooms/RoomRules.Builder.seatHoldWhileOpen.<set-seatHoldWhileOpen>|<set-seatHoldWhileOpen>(kotlin.time.Duration){}[0]
 
         final fun build(): es.enylrad.nearbyrooms/RoomRules // es.enylrad.nearbyrooms/RoomRules.Builder.build|build(){}[0]
     }
