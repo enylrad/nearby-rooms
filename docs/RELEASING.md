@@ -13,7 +13,8 @@ Between releases `develop` has a snapshot, `VERSION_NAME=<next version>-SNAPSHOT
    Mac leaves all of it: on any other computer `nearby-rooms-ios-radio` comes out with nothing for iOS inside.
 2. **Version**, on a `release/<version>` branch from `develop`: `VERSION_NAME=<version>` in `gradle.properties`, and
    the date of the version in `CHANGELOG.md`. Commit `chore(release): <version>` and open a pull request into
-   `develop`. Both jobs of CI have to pass on it.
+   `develop`. Both jobs of CI have to pass on it, though GitHub only asks for `checks`. If it finds no Mac for `ios`,
+   the steps of that job are run on another Mac, and the pull request says so.
 3. **Upload**, with the owner's yes, once that pull request is merged:
    ```shell
    gh workflow run release.yml --ref develop
