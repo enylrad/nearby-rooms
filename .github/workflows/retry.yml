@@ -1,0 +1,39 @@
+# Starts CI again when GitHub had no machine for one of its jobs. Macs are scarce: after some fifteen minutes with none
+# GitHub gives up, and `ios` has to pass before a merge. A run that failed by itself is left as it is.
+#
+# GitHub reads this file from `develop`, whatever branch the run was of, and so is the code it runs: nothing of the
+# pull request is executed here, where there is a permission to write.
+name: Retry
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  # To start the run again.
+  actions: write
+  # To read why a job ended.
+  checks: read
+  contents: read
+
+jobs:
+  retry:
+    name: retry
+    # One of these follows the run through all its attempts, so only the first one starts it.
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    # Three more attempts of fifteen minutes, and what the last one takes when it finds a machine.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Start it again while it finds no machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: node tooling/bin/retry-without-machine.ts "$RUN"

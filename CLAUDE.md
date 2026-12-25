@@ -38,4 +38,5 @@ The rules that hold in any repository of the owner (working together, code, test
 
 `./gradlew check assemble` and `node --test "tooling/**/*.test.ts"`: the hooks run both before a push. On Windows and
 Linux the code for iOS only compiles, and `nearby-rooms-ios-radio` not even that. The iOS tests run on a Mac, in the
-`ios` job of every pull request, which also builds that module.
+`ios` job of every pull request, which also builds that module. When GitHub has no Mac for it,
+`.github/workflows/retry.yml` starts it again up to three times; a job that failed by itself is never started again.
