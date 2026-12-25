@@ -37,7 +37,7 @@ A new value in one of Google's enums needs nothing: they come to Kotlin as numbe
 
 ## 4. Try it on devices
 
-With an app that uses the radio in Kotlin, and Google's package at `<new>` in its Xcode project:
+With an app that uses the radio, and Google's package at `<new>` in its Xcode project:
 
 - The app links, and a release build starts.
 - In the simulator, a room is created and closed twice without the app ending.
@@ -54,4 +54,4 @@ Write in the pull request which devices it was tried on, and what was not tried.
 ## 5. Say so
 
 In [`CHANGELOG.md`](../CHANGELOG.md), under a version that is at least a minor one: the commit, and that an app using
-the radio in Kotlin has to move its Xcode project to it.
+the radio has to move its Xcode project to it.

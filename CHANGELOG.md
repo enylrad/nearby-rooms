@@ -14,10 +14,8 @@ The first version.
   and comes back to it.
 - **Android**, from Android 8: `AndroidNearbyLink`, over Google Nearby Connections.
 - **iPhone and iPad**, from iOS 15: `IosNearbyLink`, over the same library, so both kinds of phone share a room. The
-  app adds Google's Swift package, and a radio over it: the one below, or its own in Swift, which the repository has an
-  example of.
-- **A radio for iOS written in Kotlin**, `nearbyConnectionsLink`, in a second artifact: `nearby-rooms-ios-radio`. With
-  it the app needs no Swift file. It is for the commit of Google's package named below, and no other.
+  app makes it with `nearbyConnectionsLink`, from a second artifact, `nearby-rooms-ios-radio`, and adds Google's Swift
+  package at the commit named below, and no other. It can also give the link a `NearbyRadio` of its own.
 - **Tests** with no radio: `InMemoryNetwork`.
 
 The messages between phones are version 2 (`Envelope.PROTOCOL`).

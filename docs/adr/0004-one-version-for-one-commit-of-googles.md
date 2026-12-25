@@ -32,6 +32,6 @@ fails on the phone.
 - **The app writes the commit by hand in Xcode.** A `Package.swift` in this repository could fix it for the app. It is
   left for later: it is one more thing to keep.
 - **An app can't take a fix of Google's by itself.** It waits for a version of the library built for that commit.
-- **For an app with its own radio in Swift the commit is advice**: it is the one the example was tried with.
+- **For an app with its own radio in Swift the commit is advice**: it is the one the library was tried with.
 - **The radio asks before its first call** whether the linked library has the methods it calls, so a wrong commit
   shows as a radio that fails to start. That does not see a method that is still there and does something else.

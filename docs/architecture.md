@@ -20,7 +20,7 @@ flowchart TB
     subgraph ios["iOS"]
         iosLink["IosNearbyLink"]
         radio(["NearbyRadio"])
-        anyRadio["A radio: the app's in Swift, or nearby-rooms-ios-radio"]
+        anyRadio["nearby-rooms-ios-radio, or a radio of the app's"]
         googlePackage["Nearby Connections, Google's Swift package"]
     end
     memory["InMemoryNetwork, for tests"]
@@ -38,7 +38,7 @@ flowchart TB
   Nothing of Google's is in the common code, and on iOS nothing of it is in `nearby-rooms` at all.
 - **On iOS the link still decides**: whom to accept, the status and the permission. `NearbyRadio` is where
   `nearby-rooms` ends, and a radio only passes on.
-- **A radio is the app's, in Swift, or the one of `nearby-rooms-ios-radio`, in Kotlin.** That one calls the
+- **The radio is the one of `nearby-rooms-ios-radio`, unless the app writes its own.** It is in Kotlin, calls the
   Objective-C layer under Google's Swift ([why](adr/0002-ios-radio-over-googles-objective-c.md)) and is a module of
   its own ([why](adr/0003-the-radio-of-ios-is-a-module-of-its-own.md)).
 
