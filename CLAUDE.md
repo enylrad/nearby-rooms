@@ -18,6 +18,7 @@ The rules that hold in any repository of the owner (working together, code, test
   has no such file, since only a Mac builds it.
 - **What travels between phones is a promise too.** `Envelope` and the types inside it are read by phones with other
   versions of the library. A change in their shape raises `Envelope.PROTOCOL` and breaks: two versions stop meeting.
+  `OldPhoneTest` plays a phone with 0.1.0, letter by letter: what changes how a room behaves adds its case there.
 - **The documents change with the code**, in the same pull request: the README, the guide in `docs/` that tells what
   changed, and `CHANGELOG.md` when an app would notice. A decision that is expensive to undo comes with its file in
   `docs/adr/`.
