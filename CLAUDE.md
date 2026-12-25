@@ -17,6 +17,8 @@ The rules that hold in any repository of the owner (working together, code, test
 - **The documents change with the code**, in the same pull request: the README, the guide in `docs/` that tells what
   changed, and `CHANGELOG.md` when an app would notice. A decision that is expensive to undo comes with its file in
   `docs/adr/`.
+- **detekt has to be able to compile the code**, or `check` fails. It knows no compiler plugin, so it can't see what
+  one generates: serialize with `Json.encodeToString<T>(value)`, and not with `T.serializer()`.
 - **The radio is the only part that touches a platform**: it is a `NearbyLink`. Rooms, members and messages are common
   code, tested with `InMemoryNetwork`.
 - **`nearby-rooms-ios-radio` is only built on a Mac.** It is bound to the Objective-C headers of Google Nearby
