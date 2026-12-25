@@ -32,7 +32,8 @@ flowchart TB
 
 - **A room is common code.** Who gets in, who is in, who gets each message and when a phone counts as gone are decided
   in `HostSession` and `GuestSession`, and tested with `InMemoryNetwork`. The host keeps who has a seat, and what to
-  answer a phone that asks for one, in its `Door`, which talks to no phone.
+  answer a phone that asks for one, in its `Door`, which talks to no phone. The `RoomRules` a room was created with
+  go there, and nowhere else: no guest ever gets them.
 - **A `NearbyLink` only moves bytes** between this phone and the ones it names by their endpoint: it advertises, looks
   for others, connects, sends and hangs up. No call waits: what comes of it arrives later as a `LinkEvent`.
 - **Google's part is the radio**: finding the phones, the connection, and the choice between Bluetooth and Wi-Fi.
@@ -74,7 +75,8 @@ The host answers the first of these that holds:
 
 1. Another version of the library or of the app: `VERSION_MISMATCH`.
 2. A member who was sent away: `KICKED`.
-3. A member who was in and dropped: their seat, whatever comes below.
+3. Somebody with a seat to come back to: that seat, whatever comes below. It is who dropped with the door closed, and
+   who left with it closed where [the rules](rooms-for-each-situation.md) let them return.
 4. The door is closed: `LOCKED`.
 5. The room is full: `FULL`.
 
@@ -102,8 +104,9 @@ phone counts as a sign of it. One that has been silent for some twenty seconds c
 - **One who drops after** keeps their seat, marked as not connected, and comes back to it with the same `Profile.id`
   and `Profile.key`.
 - **A guest who leaves** says so (`closed`, `LEFT`) and hangs up two seconds later, or as soon as the host does. They
-  leave the list and give up their seat, with the door closed too. A host with version 0.1.0 of the library doesn't
-  read it, and takes them for a member who dropped.
+  leave the list at once, with the door closed too. The host keeps their key if they may come back, until it is told
+  to forget who left. A host with version 0.1.0 of the library doesn't read the message, and takes them for a member
+  who dropped.
 - **A guest who loses the host** is out of the room, with `CONNECTION_LOST`.
 - **A host who leaves** tells every member (`closed`, `HOST_LEFT`), stops advertising, and hangs up two seconds later
   on whoever hasn't done it by themselves.

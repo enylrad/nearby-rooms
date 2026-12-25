@@ -17,6 +17,7 @@ import kotlin.time.Duration.Companion.seconds
  * One room on this phone. Link events and the calls of the app go through one queue, handled one at a time, so the
  * state of the room never needs a lock.
  */
+@OptIn(ImplementedByNearbyRooms::class)
 internal abstract class RoomSession(
     protected val link: LingeringLink,
     protected val scope: CoroutineScope,

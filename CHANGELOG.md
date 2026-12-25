@@ -9,10 +9,16 @@ ones are out, and since when.
 
 ## 0.2.0
 
-- **A guest who leaves gives up their seat**, also after the door closes: `Room.leave` takes them off the list of
-  members, and they can't come back to a closed room. Before, their seat waited for them as if they had dropped. One
-  who only loses the connection still keeps it.
-
+- **A room has rules**, which its host gives it when creating it: `create(name, me, maxMembers, rules)`, with
+  `RoomRules { ... }`. Only the host keeps them, so they hold for guests with any version. The guide is
+  [rooms for each situation](docs/rooms-for-each-situation.md).
+- **A guest who leaves is off the list of members at once**, also after the door closes. Before, `Room.leave` looked
+  the same as a drop, and an app waited for somebody who had gone on purpose. One who only loses the connection is
+  still on the list, as not connected.
+- **Who left can come back to a room with the door closed**, as in 0.1.0, unless its rules say
+  `leaversMayReturn = false`.
+- **`HostedRoom.forgetLeavers`**: who has left can no longer come back, for an app that starts over with who is still
+  there.
 - **Fixed: a host ran out of connections** after members came back several times from another connection, or after
   sending away phones that didn't hang up. Nobody else could join until the room was created again.
 - **Fixed: a member could change their name** by saying hello again, and make the host send the list of members to
@@ -20,7 +26,11 @@ ones are out, and since when.
 - **Fixed: a host could send itself away** with `kick`, which left every guest with a list of members that never
   changed again. It throws `IllegalArgumentException` now.
 
-Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still keeps their seat.
+**Breaks:** a class of an app that implements `Room` or `HostedRoom` no longer compiles until it opts in with
+`ImplementedByNearbyRooms`, and has to implement `forgetLeavers`. Apps that only use the rooms the library gives them
+change nothing.
+
+Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
 
 ## 0.1.0
 

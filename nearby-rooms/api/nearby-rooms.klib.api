@@ -6,6 +6,10 @@
 // - Show declarations: true
 
 // Library unique name: <nearby-rooms-build:nearby-rooms>
+open annotation class es.enylrad.nearbyrooms/ImplementedByNearbyRooms : kotlin/Annotation { // es.enylrad.nearbyrooms/ImplementedByNearbyRooms|null[0]
+    constructor <init>() // es.enylrad.nearbyrooms/ImplementedByNearbyRooms.<init>|<init>(){}[0]
+}
+
 final enum class es.enylrad.nearbyrooms/ClosedReason : kotlin/Enum<es.enylrad.nearbyrooms/ClosedReason> { // es.enylrad.nearbyrooms/ClosedReason|null[0]
     enum entry CONNECTION_LOST // es.enylrad.nearbyrooms/ClosedReason.CONNECTION_LOST|null[0]
     enum entry HOST_LEFT // es.enylrad.nearbyrooms/ClosedReason.HOST_LEFT|null[0]
@@ -52,6 +56,7 @@ final enum class es.enylrad.nearbyrooms/LinkStatus : kotlin/Enum<es.enylrad.near
 }
 
 abstract interface es.enylrad.nearbyrooms/HostedRoom : es.enylrad.nearbyrooms/Room { // es.enylrad.nearbyrooms/HostedRoom|null[0]
+    abstract fun forgetLeavers() // es.enylrad.nearbyrooms/HostedRoom.forgetLeavers|forgetLeavers(){}[0]
     abstract fun kick(kotlin/String) // es.enylrad.nearbyrooms/HostedRoom.kick|kick(kotlin.String){}[0]
     abstract fun lock() // es.enylrad.nearbyrooms/HostedRoom.lock|lock(){}[0]
 }
@@ -317,6 +322,7 @@ final class es.enylrad.nearbyrooms/NearbyRooms { // es.enylrad.nearbyrooms/Nearb
         final fun <get-status>(): kotlinx.coroutines.flow/StateFlow<es.enylrad.nearbyrooms/LinkStatus> // es.enylrad.nearbyrooms/NearbyRooms.status.<get-status>|<get-status>(){}[0]
 
     final fun create(kotlin/String, es.enylrad.nearbyrooms/Profile, kotlin/Int): es.enylrad.nearbyrooms/HostedRoom // es.enylrad.nearbyrooms/NearbyRooms.create|create(kotlin.String;es.enylrad.nearbyrooms.Profile;kotlin.Int){}[0]
+    final fun create(kotlin/String, es.enylrad.nearbyrooms/Profile, kotlin/Int, es.enylrad.nearbyrooms/RoomRules): es.enylrad.nearbyrooms/HostedRoom // es.enylrad.nearbyrooms/NearbyRooms.create|create(kotlin.String;es.enylrad.nearbyrooms.Profile;kotlin.Int;es.enylrad.nearbyrooms.RoomRules){}[0]
     final fun refreshStatus() // es.enylrad.nearbyrooms/NearbyRooms.refreshStatus|refreshStatus(){}[0]
     final suspend fun join(es.enylrad.nearbyrooms/FoundRoom, es.enylrad.nearbyrooms/Profile): es.enylrad.nearbyrooms/JoinResult // es.enylrad.nearbyrooms/NearbyRooms.join|join(es.enylrad.nearbyrooms.FoundRoom;es.enylrad.nearbyrooms.Profile){}[0]
 }
@@ -352,3 +358,20 @@ final class es.enylrad.nearbyrooms/Profile { // es.enylrad.nearbyrooms/Profile|n
         final fun serializer(): kotlinx.serialization/KSerializer<es.enylrad.nearbyrooms/Profile> // es.enylrad.nearbyrooms/Profile.Companion.serializer|serializer(){}[0]
     }
 }
+
+final class es.enylrad.nearbyrooms/RoomRules { // es.enylrad.nearbyrooms/RoomRules|null[0]
+    final val leaversMayReturn // es.enylrad.nearbyrooms/RoomRules.leaversMayReturn|{}leaversMayReturn[0]
+        final fun <get-leaversMayReturn>(): kotlin/Boolean // es.enylrad.nearbyrooms/RoomRules.leaversMayReturn.<get-leaversMayReturn>|<get-leaversMayReturn>(){}[0]
+
+    final class Builder { // es.enylrad.nearbyrooms/RoomRules.Builder|null[0]
+        constructor <init>() // es.enylrad.nearbyrooms/RoomRules.Builder.<init>|<init>(){}[0]
+
+        final var leaversMayReturn // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn|{}leaversMayReturn[0]
+            final fun <get-leaversMayReturn>(): kotlin/Boolean // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn.<get-leaversMayReturn>|<get-leaversMayReturn>(){}[0]
+            final fun <set-leaversMayReturn>(kotlin/Boolean) // es.enylrad.nearbyrooms/RoomRules.Builder.leaversMayReturn.<set-leaversMayReturn>|<set-leaversMayReturn>(kotlin.Boolean){}[0]
+
+        final fun build(): es.enylrad.nearbyrooms/RoomRules // es.enylrad.nearbyrooms/RoomRules.Builder.build|build(){}[0]
+    }
+}
+
+final fun es.enylrad.nearbyrooms/RoomRules(kotlin/Function1<es.enylrad.nearbyrooms/RoomRules.Builder, kotlin/Unit> = ...): es.enylrad.nearbyrooms/RoomRules // es.enylrad.nearbyrooms/RoomRules|RoomRules(kotlin.Function1<es.enylrad.nearbyrooms.RoomRules.Builder,kotlin.Unit>){}[0]

@@ -23,6 +23,7 @@ class NearbyRoomsTest {
     private val ana = Profile(id = "ana", name = "Ana")
     private val leo = Profile(id = "leo", name = "Leo")
     private val eva = Profile(id = "eva", name = "Eva")
+    private val max = Profile(id = "max", name = "Max")
 
     @Test
     fun aGuestFindsTheRoomJoinsAndTalksWithTheHost() = runTest {
@@ -212,8 +213,8 @@ class NearbyRoomsTest {
     }
 
     @Test
-    fun aGuestWhoLeavesAfterTheDoorClosesGivesUpTheirSeat() = runTest {
-        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+    fun aGuestWhoLeavesAfterTheDoorClosesIsOffTheListAndCanComeBack() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 3)
         val leoPhone = phone()
         val leoRoom = leoPhone.joined(leo)
         val evaRoom = phone().joined(eva)
@@ -221,11 +222,89 @@ class NearbyRoomsTest {
 
         leoRoom.leave()
         runCurrent()
-
         assertEquals(ClosedReason.LEFT, leoRoom.closedReason.value)
         assertEquals(listOf("ana", "eva"), host.members.value.map { it.id })
         assertEquals(listOf("ana", "eva"), evaRoom.members.value.map { it.id })
+        assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), phone().joinFirst(max))
+
+        // Closing a closed door forgets nobody.
+        host.lock()
+        leoPhone.joined(leo.copy(name = "Leo again"))
+        runCurrent()
+        assertEquals(listOf("Ana", "Eva", "Leo again"), host.members.value.map { it.name })
+        assertEquals(listOf("ana", "eva", "leo"), evaRoom.members.value.map { it.id })
+    }
+
+    @Test
+    fun aGuestWhoLeavesBeforeTheDoorClosesIsANewcomer() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoPhone = phone()
+        val leoRoom = leoPhone.joined(leo)
+
+        leoRoom.leave()
+        runCurrent()
+        host.lock()
+
         assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), leoPhone.joinFirst(leo))
+    }
+
+    @Test
+    fun aGuestWhoLeavesCanNotComeBackWhenTheRulesSaySo() = runTest {
+        val rules = RoomRules { leaversMayReturn = false }
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4, rules = rules)
+        val leoPhone = phone()
+        val leoRoom = leoPhone.joined(leo)
+        val evaPhone = phone().apply { joined(eva) }
+        host.lock()
+
+        leoRoom.leave()
+        runCurrent()
+
+        assertEquals(listOf("ana", "eva"), host.members.value.map { it.id })
+        assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), leoPhone.joinFirst(leo))
+
+        // One who only drops still can.
+        network.cut(evaPhone.link)
+        runCurrent()
+        assertIs<JoinResult.Joined>(evaPhone.joinFirst(eva))
+    }
+
+    @Test
+    fun forgettingWhoLeftKeepsThemOutAndNobodyElse() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoPhone = phone()
+        val leoRoom = leoPhone.joined(leo)
+        val evaPhone = phone().apply { joined(eva) }
+        val maxPhone = phone()
+        val maxRoom = maxPhone.joined(max)
+        host.lock()
+        leoRoom.leave()
+        network.cut(evaPhone.link)
+        runCurrent()
+
+        host.forgetLeavers()
+
+        assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), leoPhone.joinFirst(leo))
+        assertIs<JoinResult.Joined>(evaPhone.joinFirst(eva))
+
+        // Who leaves after that is not forgotten.
+        maxRoom.leave()
+        runCurrent()
+        assertIs<JoinResult.Joined>(maxPhone.joinFirst(max))
+    }
+
+    @Test
+    fun theHostCanKeepOutAGuestWhoHasLeft() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoPhone = phone()
+        val leoRoom = leoPhone.joined(leo)
+        host.lock()
+        leoRoom.leave()
+        runCurrent()
+
+        host.kick("leo")
+
+        assertEquals(JoinResult.Refused(JoinRefusal.KICKED), leoPhone.joinFirst(leo))
     }
 
     @Test
