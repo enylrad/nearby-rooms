@@ -1,5 +1,6 @@
-# Signs what is merged into `master` and uploads it to Maven Central, where it waits: nothing is public until the owner
-# presses Publish in the portal (https://central.sonatype.com/publishing/deployments). docs/RELEASING.md has the steps.
+# Signs what is merged into `master`, uploads it to Maven Central and tags it once the portal says it is valid. There
+# it waits: nothing is public until the owner presses Publish in the portal
+# (https://central.sonatype.com/publishing/deployments). docs/RELEASING.md has the steps.
 #
 # It needs four secrets: the user token of the portal (MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD), and the private
 # GPG key that signs, in ASCII armor, with its passphrase (SIGNING_KEY, SIGNING_KEY_PASSWORD).
@@ -48,6 +49,8 @@ jobs:
         run: ./gradlew check iosSimulatorArm64Test
       # Both in one run, so that the portal gets them as one deployment: they are used with the same version.
       - name: Sign and upload, without publishing
+        # With `pipefail`, so that a build that fails is not hidden by what copies its output.
+        shell: bash
         env:
           VERSION: ${{ steps.version.outputs.version }}
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
@@ -56,7 +59,14 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: >-
           ./gradlew :nearby-rooms:publishToMavenCentral :nearby-rooms-ios-radio:publishToMavenCentral
-          "-PVERSION_NAME=$VERSION" --no-configuration-cache
+          "-PVERSION_NAME=$VERSION" --no-configuration-cache | tee "$RUNNER_TEMP/upload.log"
+      # The plugin only waits for the portal when it also publishes. Without this the tag would be put on a version
+      # the portal may still refuse.
+      - name: Wait until Maven Central says it is valid
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: node tooling/bin/wait-for-validation.ts "$RUNNER_TEMP/upload.log"
 
   # Apart, so that what can write in the repository runs none of its code and never sees the keys.
   tag:
