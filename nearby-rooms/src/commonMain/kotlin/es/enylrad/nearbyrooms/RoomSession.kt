@@ -30,6 +30,13 @@ internal abstract class RoomSession(
     private val silentBeats = mutableMapOf<String, Int>()
     protected val memberList = MutableStateFlow(emptyList<Member>())
     private val closed = MutableStateFlow<ClosedReason?>(null)
+    private val isLeaving = MutableStateFlow(false)
+
+    /**
+     * Whether this phone is in the room, or on its way in. No longer from the moment it is told to leave, though the
+     * queue takes a while to get there: by then this phone may be in another room.
+     */
+    val isOpen: Boolean get() = !isLeaving.value && closed.value == null
 
     override val members: StateFlow<List<Member>> = memberList.asStateFlow()
     override val messages: Flow<Message> = incoming.receiveAsFlow()
@@ -83,6 +90,12 @@ internal abstract class RoomSession(
     /** Runs [action] in the queue, after everything that came before it. */
     protected fun post(action: () -> Unit) {
         queue.trySend(action)
+    }
+
+    /** Runs in the queue the [action] that takes this phone out of the room, which is over for it from now. */
+    protected fun postLeaving(action: () -> Unit) {
+        isLeaving.value = true
+        post(action)
     }
 
     protected fun deliver(message: Message) {

@@ -76,7 +76,7 @@ internal class HostSession(
         publish()
     }
 
-    override fun leave() = post {
+    override fun leave() = postLeaving {
         link.stopAdvertising()
         val closed = Envelope.Closed(ClosedReason.HOST_LEFT).encode()
         door.seats.keys.forEach { endpointId -> link.send(endpointId, closed) }

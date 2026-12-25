@@ -2,8 +2,10 @@ package es.enylrad.nearbyrooms
 
 import es.enylrad.nearbyrooms.testing.InMemoryNetwork
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -85,6 +87,57 @@ class LimitsTest {
         guest.send(longestText)
         assertEquals(Message("ana", longestText), guest.messages.first())
         assertEquals(Message("leo", longestText), host.messages.first())
+    }
+
+    @Test
+    fun aPhoneIsInOneRoomAtATime() = runTest {
+        phone().create(name = "Another room", me = ana, maxMembers = 4)
+        val rooms = phone()
+        val found = rooms.nearby.first { it.isNotEmpty() }.single()
+        val mine = rooms.create(name = "Room", me = leo, maxMembers = 4)
+
+        assertFailsWith<IllegalStateException> { rooms.create(name = "Room", me = leo, maxMembers = 4) }
+        assertFailsWith<IllegalStateException> { rooms.join(found, leo) }
+
+        // Free from the moment it leaves, without waiting for the room to say it is closed.
+        mine.leave()
+        val joined = assertIs<JoinResult.Joined>(rooms.join(found, leo)).room
+        assertFailsWith<IllegalStateException> { rooms.create(name = "Room", me = leo, maxMembers = 4) }
+        joined.leave()
+        rooms.create(name = "Room", me = leo, maxMembers = 4)
+    }
+
+    @Test
+    fun aPhoneThatIsJoiningARoomIsFreeOnceItStopsOrIsRefused() = runTest {
+        val hostLink = network.newLink()
+        val host = NearbyRooms(hostLink, APP_VERSION, backgroundScope).create(name = "Room", me = ana, maxMembers = 4)
+        host.kick("leo")
+        val rooms = phone()
+        val found = rooms.nearby.first { it.isNotEmpty() }.single()
+
+        assertEquals(JoinResult.Refused(JoinRefusal.KICKED), rooms.join(found, leo))
+        network.mute(hostLink)
+        val joining = launch { rooms.join(found, Profile(id = "eva", name = "Eva")) }
+        runCurrent()
+        assertFailsWith<IllegalStateException> { rooms.create(name = "Room", me = leo, maxMembers = 4) }
+
+        joining.cancel()
+        runCurrent()
+        rooms.create(name = "Mine", me = leo, maxMembers = 4)
+    }
+
+    @Test
+    fun aPhoneWhoseRoomClosedIsFree() = runTest {
+        val host = phone().create(name = "Room", me = ana, maxMembers = 4)
+        val rooms = phone()
+        val found = rooms.nearby.first { it.isNotEmpty() }.single()
+        val room = assertIs<JoinResult.Joined>(rooms.join(found, leo)).room
+
+        host.leave()
+        runCurrent()
+
+        assertEquals(ClosedReason.HOST_LEFT, room.closedReason.value)
+        rooms.create(name = "Mine", me = leo, maxMembers = 4)
     }
 
     private fun TestScope.phone(): NearbyRooms = NearbyRooms(network.newLink(), APP_VERSION, backgroundScope)

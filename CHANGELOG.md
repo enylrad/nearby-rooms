@@ -28,6 +28,9 @@ ones are out, and since when.
   `create` and `join` with a `Profile` no room takes, `create` for more than 48 members, and `send` with a text of more
   than 32 kilobytes. Before, the first waited 25 seconds to be told the host was unreachable, the second made a room
   whose list of members might not reach anybody, and the third was lost without a word.
+- **A phone is in one room at a time.** `create` and `join` throw `IllegalStateException` while a `NearbyRooms` is in a
+  room or joining one. Before, both rooms took the messages of the other for their own. It is free as soon as `leave`
+  is called, the call to `join` is cancelled or refused, or the room closes.
 - **Fixed: a host ran out of connections** after members came back several times from another connection, or after
   sending away phones that didn't hang up. Nobody else could join until the room was created again.
 - **Fixed: a member could change their name** by saying hello again, and make the host send the list of members to
@@ -40,7 +43,8 @@ ones are out, and since when.
 library gives them change nothing.
 
 **Breaks:** `create` refuses more than 48 members, and `send` throws for a text that used to be dropped in silence. An
-app that could send one that long has to keep it shorter, or cut it.
+app that could send one that long has to keep it shorter, or cut it. An app that opened a second room without leaving
+the first has to leave it.
 
 Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
 

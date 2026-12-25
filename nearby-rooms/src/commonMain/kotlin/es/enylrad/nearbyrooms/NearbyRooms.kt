@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
@@ -13,6 +14,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Rooms between phones close to each other, with no internet. Create one, or find the ones around and join one.
+ * A phone is in one room at a time: leave it, or cancel the call that is joining it, before another.
  * Only apps with the same [appVersion] meet in a room, so that they all understand the same messages.
  *
  * @param link The radio of this platform.
@@ -26,6 +28,9 @@ public class NearbyRooms(
     private val scope: CoroutineScope,
 ) {
     private val link = LingeringLink(link, scope)
+
+    /** The room this phone is in or joining, or the last it was in. */
+    private val lastSession = MutableStateFlow<RoomSession?>(null)
 
     /** Whether rooms can be used now, and what is missing when they can't. */
     public val status: StateFlow<LinkStatus> = link.status
@@ -59,6 +64,7 @@ public class NearbyRooms(
      *
      * @param maxMembers How many fit in the room, the host included: from 2 to 48.
      * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
+     * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public fun create(
         name: String,
@@ -71,6 +77,7 @@ public class NearbyRooms(
      *
      * @param maxMembers How many fit in the room, the host included: from 2 to 48.
      * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
+     * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public fun create(
         name: String,
@@ -82,7 +89,7 @@ public class NearbyRooms(
             "A room has room for $MIN_MEMBERS to $MAX_ROOM_MEMBERS members, not $maxMembers"
         }
         requireFitsInARoom(me)
-        return HostSession(link, scope, name, Door(me, maxMembers, appVersion, rules)).also { it.start() }
+        return open(HostSession(link, scope, name, Door(me, maxMembers, appVersion, rules)))
     }
 
     /**
@@ -91,13 +98,14 @@ public class NearbyRooms(
      * their seat.
      *
      * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer.
+     * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public suspend fun join(
         room: FoundRoom,
         me: Profile,
     ): JoinResult {
         requireFitsInARoom(me)
-        val session = GuestSession(link, scope, room, me, appVersion).also { it.start() }
+        val session = open(GuestSession(link, scope, room, me, appVersion))
         var answer: JoinResult? = null
         try {
             answer = withTimeoutOrNull(JOIN_TIMEOUT) { session.awaitAnswer() }
@@ -106,6 +114,17 @@ public class NearbyRooms(
             if (answer == null) session.giveUp()
         }
         return answer ?: JoinResult.Refused(JoinRefusal.UNREACHABLE)
+    }
+
+    /** One radio is in one room: two would each take the messages of the other for its own. */
+    private fun <T : RoomSession> open(session: T): T {
+        val previous = lastSession.value
+        val isFree = previous == null || !previous.isOpen
+        check(isFree && lastSession.compareAndSet(previous, session)) {
+            "This phone is already in a room, or joining one: leave it, or cancel the call to join, before another"
+        }
+        session.start()
+        return session
     }
 
     private companion object {

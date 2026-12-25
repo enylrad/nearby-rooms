@@ -75,6 +75,7 @@ room.pardon(memberId) // undoes a kick: they can join again
 room.forgetLeavers() // who left can no longer come back
 ```
 
+- **A phone is in one room at a time.** Leave it before creating or joining another.
 - **Every phone talks to the host**, which passes the messages on. When the host leaves, the room closes for everyone.
 - **Keep the same `Profile.id` and `Profile.key` between sessions.** The `id` is who a member is, and everyone in the
   room sees it. The `key` is what proves that a phone coming back is the one that dropped: only the host gets it, so
