@@ -13,6 +13,13 @@ ones are out, and since when.
   members, and they can't come back to a closed room. Before, their seat waited for them as if they had dropped. One
   who only loses the connection still keeps it.
 
+- **Fixed: a host ran out of connections** after members came back several times from another connection, or after
+  sending away phones that didn't hang up. Nobody else could join until the room was created again.
+- **Fixed: a member could change their name** by saying hello again, and make the host send the list of members to
+  every phone as often as they wanted. A member now changes name only by coming back.
+- **Fixed: a host could send itself away** with `kick`, which left every guest with a list of members that never
+  changed again. It throws `IllegalArgumentException` now.
+
 Its phones meet the ones of 0.1.0. When the host has 0.1.0, a guest who leaves still keeps their seat.
 
 ## 0.1.0
