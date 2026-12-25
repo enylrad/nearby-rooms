@@ -9,7 +9,8 @@ Between releases `develop` has a snapshot, `VERSION_NAME=<next version>-SNAPSHOT
 
 1. **Rehearse**, with `develop` still in its snapshot. `./gradlew publishToMavenLocal` leaves on this computer what a
    release would upload. Build a real app against it, with a `mavenLocal()` that is never committed: its release build
-   for Android, and its iOS app on a Mac. It is the only time anybody uses the library as it will be published.
+   for Android, and its iOS app on a Mac. It is the only time anybody uses the library as it will be published. Only a
+   Mac leaves all of it: on any other computer `nearby-rooms-ios-radio` comes out with nothing for iOS inside.
 2. **Version**, on a `release/<version>` branch from `develop`: `VERSION_NAME=<version>` in `gradle.properties`, and
    the date of the version in `CHANGELOG.md`. Commit `chore(release): <version>` and open a pull request into
    `develop`. Both jobs of CI have to pass on it.
@@ -21,8 +22,9 @@ Between releases `develop` has a snapshot, `VERSION_NAME=<next version>-SNAPSHOT
    they wait. Nothing is public yet. From here to the tag, nothing else is merged into `develop`.
 4. **Look at it** in [the portal](https://central.sonatype.com/publishing/deployments) before going on:
    - The deployment says *Validated*.
-   - It has the four artifacts, with the right version: `nearby-rooms`, `nearby-rooms-android`,
-     `nearby-rooms-iosarm64` and `nearby-rooms-iossimulatorarm64`.
+   - It has the seven artifacts, with the right version: `nearby-rooms`, `nearby-rooms-android`,
+     `nearby-rooms-iosarm64` and `nearby-rooms-iossimulatorarm64`, and `nearby-rooms-ios-radio`,
+     `nearby-rooms-ios-radio-iosarm64` and `nearby-rooms-ios-radio-iossimulatorarm64`.
    - Each one has its `.pom`, its `.module`, its sources and its javadoc, and a signature (`.asc`) beside every file.
 
    If it failed, or something is missing, drop it there and fix it with a pull request like any other. There is no tag
