@@ -21,6 +21,9 @@ internal class HostSession(
 
     /** Every phone connected to this one, let into the room or not. */
     private val connectedEndpoints = mutableSetOf<String>()
+
+    /** The connections that have been given a seat. One that connects again is another connection. */
+    private val greetedEndpoints = mutableSetOf<String>()
     private val kickedIds = mutableSetOf<String>()
     private var isLocked = false
 
@@ -51,6 +54,7 @@ internal class HostSession(
 
             is LinkEvent.Disconnected -> {
                 connectedEndpoints -= event.endpointId
+                greetedEndpoints -= event.endpointId
                 val memberId = memberIds.remove(event.endpointId) ?: return
                 // Before the door closes a member who drops just leaves; after, their place waits for them.
                 publish(
@@ -74,13 +78,19 @@ internal class HostSession(
 
     override fun lock() = post { isLocked = true }
 
-    override fun kick(memberId: String) = post {
+    override fun kick(memberId: String) {
+        require(memberId != myId) { "The host can't send itself away: leave() closes the room" }
+        post { sendAway(memberId) }
+    }
+
+    private fun sendAway(memberId: String) {
         kickedIds += memberId
         memberKeys -= memberId
         memberIds.entries.firstOrNull { it.value == memberId }?.key?.let { endpointId ->
             memberIds.remove(endpointId)
             link.send(endpointId, Envelope.Closed(ClosedReason.KICKED).encode())
             link.disconnectSoon(endpointId)
+            hangUpUnlessSeated(endpointId)
         }
         publish(memberList.value.filterNot { it.id == memberId })
     }
@@ -98,11 +108,16 @@ internal class HostSession(
      * in the time a guest takes to, is hung up on.
      */
     private fun onConnected(endpointId: String) {
+        greetedEndpoints -= endpointId
         if (connectedEndpoints.size >= maxMembers + SPARE_CONNECTIONS) return hangUp(endpointId)
         connectedEndpoints += endpointId
         hangUpUnlessSeated(endpointId)
     }
 
+    /**
+     * Nothing tells this phone that a connection it hung up on itself is gone, so whatever ends one that way goes
+     * through here or through [hangUp]: a connection still counted takes the place of a phone that wants to come in.
+     */
     private fun hangUpUnlessSeated(endpointId: String) {
         scope.launch {
             delay(SEATLESS_TIME)
@@ -123,6 +138,7 @@ internal class HostSession(
 
     private fun hangUp(endpointId: String) {
         connectedEndpoints -= endpointId
+        greetedEndpoints -= endpointId
         link.disconnect(endpointId)
     }
 
@@ -131,8 +147,9 @@ internal class HostSession(
         hello: Envelope.Hello,
     ) {
         val profile = hello.profile
-        // One phone, one seat: another name from the same connection is somebody making members up.
-        if (memberIds[endpointId]?.let { seatedAs -> seatedAs != profile.id } == true) return
+        // One connection, one seat, taken once: a second hello is somebody making members up, or making the host
+        // send the list to everyone again.
+        if (endpointId in greetedEndpoints) return
         val isReturning = memberList.value.any { it.id == profile.id }
         // Every member knows the ids of the others, so only the key says that a phone is the one that left.
         val isImpostor = profile.id == me.id || (isReturning && memberKeys[profile.id] != profile.key)
@@ -164,9 +181,10 @@ internal class HostSession(
         // counting as a new drop.
         memberIds.filterValues { it == profile.id }.keys.forEach { oldEndpointId ->
             memberIds.remove(oldEndpointId)
-            if (oldEndpointId != endpointId) link.disconnect(oldEndpointId)
+            if (oldEndpointId != endpointId) hangUp(oldEndpointId)
         }
         memberIds[endpointId] = profile.id
+        greetedEndpoints += endpointId
         memberKeys[profile.id] = profile.key
         val member = Member(profile.id, profile.name, isHost = false)
         val members = if (isReturning) {
