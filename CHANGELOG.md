@@ -7,6 +7,10 @@ its phones still meet the ones of the version before. Each one names the commit 
 The first section can be of a version still to come: the [tags](https://github.com/enylrad/nearby-rooms/tags) say which
 ones are out, and since when.
 
+## 0.3.0
+
+Nothing yet.
+
 ## 0.2.0
 
 - **A room has rules**, which its host gives it when creating it: `create(name, me, maxMembers, rules)`, with
