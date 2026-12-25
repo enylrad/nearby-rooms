@@ -78,7 +78,12 @@ internal class HostSession(
 
     override fun lock() = post { isLocked = true }
 
-    override fun kick(memberId: String) = post {
+    override fun kick(memberId: String) {
+        require(memberId != myId) { "The host can't send itself away: leave() closes the room" }
+        post { sendAway(memberId) }
+    }
+
+    private fun sendAway(memberId: String) {
         kickedIds += memberId
         memberKeys -= memberId
         memberIds.entries.firstOrNull { it.value == memberId }?.key?.let { endpointId ->

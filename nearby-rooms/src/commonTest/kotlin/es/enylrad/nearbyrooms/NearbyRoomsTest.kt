@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -118,6 +119,19 @@ class NearbyRoomsTest {
 
         assertEquals(ClosedReason.KICKED, leoRoom.closedReason.value)
         assertEquals(JoinResult.Refused(JoinRefusal.KICKED), phone().joinFirst(leo))
+    }
+
+    @Test
+    fun theHostCanNotSendItselfAway() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoRoom = phone().joined(leo)
+
+        assertFailsWith<IllegalArgumentException> { host.kick("ana") }
+        runCurrent()
+
+        assertEquals(listOf("ana", "leo"), host.members.value.map { it.id })
+        assertEquals(listOf("ana", "leo"), leoRoom.members.value.map { it.id })
+        assertNull(host.closedReason.value)
     }
 
     @Test

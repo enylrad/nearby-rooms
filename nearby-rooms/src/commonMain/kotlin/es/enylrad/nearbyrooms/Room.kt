@@ -84,7 +84,11 @@ public interface HostedRoom : Room {
     /** Closes the door: from now on only members who were already in, and haven't left, can come back. */
     public fun lock()
 
-    /** Sends a member away. They can't come back to this room. */
+    /**
+     * Sends a member away. They can't come back to this room.
+     *
+     * @throws IllegalArgumentException for the host's own id: a host leaves its room with [leave].
+     */
     public fun kick(memberId: String)
 }
 
