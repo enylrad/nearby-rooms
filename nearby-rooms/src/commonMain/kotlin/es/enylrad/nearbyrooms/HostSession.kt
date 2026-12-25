@@ -72,13 +72,13 @@ internal class HostSession(
         link.stopAdvertising()
         val closed = Envelope.Closed(ClosedReason.HOST_LEFT).encode()
         door.seats.keys.forEach { endpointId -> link.send(endpointId, closed) }
-        door.connections.forEach(link::disconnectSoon)
+        door.connections.endpoints.forEach(link::disconnectSoon)
         finish(ClosedReason.LEFT)
     }
 
     /** A phone that takes more room than it could be given is hung up on, and so is one that never says who it is. */
     private fun onConnected(endpointId: String) {
-        if (door.connect(endpointId)) hangUpUnlessSeated(endpointId) else hangUp(endpointId)
+        if (door.connections.add(endpointId)) hangUpUnlessSeated(endpointId) else hangUp(endpointId)
     }
 
     /**
@@ -103,7 +103,7 @@ internal class HostSession(
     }
 
     private fun hangUp(endpointId: String) {
-        door.forget(endpointId)
+        door.connections.forget(endpointId)
         link.disconnect(endpointId)
     }
 

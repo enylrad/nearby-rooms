@@ -32,8 +32,8 @@ flowchart TB
 
 - **A room is common code.** Who gets in, who is in, who gets each message and when a phone counts as gone are decided
   in `HostSession` and `GuestSession`, and tested with `InMemoryNetwork`. The host keeps who has a seat, and what to
-  answer a phone that asks for one, in its `Door`, which talks to no phone. The `RoomRules` a room was created with
-  go there, and nowhere else: no guest ever gets them.
+  answer a phone that asks for one, in its `Door`, which talks to no phone and counts its `Connections`. The
+  `RoomRules` a room was created with go there, and nowhere else: no guest ever gets them.
 - **A `NearbyLink` only moves bytes** between this phone and the ones it names by their endpoint: it advertises, looks
   for others, connects, sends and hangs up. No call waits: what comes of it arrives later as a `LinkEvent`.
 - **Google's part is the radio**: finding the phones, the connection, and the choice between Bluetooth and Wi-Fi.
