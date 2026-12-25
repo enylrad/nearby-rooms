@@ -54,7 +54,8 @@ public class NearbyRooms(
     }
 
     /**
-     * Opens a room that the phones around find as [name], with this phone as its host.
+     * Opens a room that the phones around find as [name], with this phone as its host. It behaves as a room of
+     * version 0.1.0 of the library did, except that a guest who leaves is off the list of members at once.
      *
      * @param maxMembers How many fit in the room, the host included.
      * @throws IllegalArgumentException if [maxMembers] leaves no room for a guest.
@@ -63,9 +64,22 @@ public class NearbyRooms(
         name: String,
         me: Profile,
         maxMembers: Int,
+    ): HostedRoom = create(name, me, maxMembers, RoomRules())
+
+    /**
+     * Opens a room that the phones around find as [name], with this phone as its host, which behaves as [rules] say.
+     *
+     * @param maxMembers How many fit in the room, the host included.
+     * @throws IllegalArgumentException if [maxMembers] leaves no room for a guest.
+     */
+    public fun create(
+        name: String,
+        me: Profile,
+        maxMembers: Int,
+        rules: RoomRules,
     ): HostedRoom {
         require(maxMembers >= MIN_MEMBERS) { "A room needs room for $MIN_MEMBERS members at least" }
-        return HostSession(link, scope, name, Door(me, maxMembers, appVersion)).also { it.start() }
+        return HostSession(link, scope, name, Door(me, maxMembers, appVersion, rules)).also { it.start() }
     }
 
     /**

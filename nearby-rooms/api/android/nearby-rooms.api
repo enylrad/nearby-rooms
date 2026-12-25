@@ -42,8 +42,12 @@ public final class es/enylrad/nearbyrooms/FoundRoom {
 }
 
 public abstract interface class es/enylrad/nearbyrooms/HostedRoom : es/enylrad/nearbyrooms/Room {
+	public abstract fun forgetLeavers ()V
 	public abstract fun kick (Ljava/lang/String;)V
 	public abstract fun lock ()V
+}
+
+public abstract interface annotation class es/enylrad/nearbyrooms/ImplementedByNearbyRooms : java/lang/annotation/Annotation {
 }
 
 public final class es/enylrad/nearbyrooms/JoinRefusal : java/lang/Enum {
@@ -220,6 +224,7 @@ public final class es/enylrad/nearbyrooms/NearbyLink$DefaultImpls {
 public final class es/enylrad/nearbyrooms/NearbyRooms {
 	public fun <init> (Les/enylrad/nearbyrooms/NearbyLink;ILkotlinx/coroutines/CoroutineScope;)V
 	public final fun create (Ljava/lang/String;Les/enylrad/nearbyrooms/Profile;I)Les/enylrad/nearbyrooms/HostedRoom;
+	public final fun create (Ljava/lang/String;Les/enylrad/nearbyrooms/Profile;ILes/enylrad/nearbyrooms/RoomRules;)Les/enylrad/nearbyrooms/HostedRoom;
 	public final fun getNearby ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun join (Les/enylrad/nearbyrooms/FoundRoom;Les/enylrad/nearbyrooms/Profile;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -271,6 +276,22 @@ public abstract interface class es/enylrad/nearbyrooms/Room {
 
 public final class es/enylrad/nearbyrooms/Room$DefaultImpls {
 	public static synthetic fun send$default (Les/enylrad/nearbyrooms/Room;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class es/enylrad/nearbyrooms/RoomRules {
+	public final fun getLeaversMayReturn ()Z
+}
+
+public final class es/enylrad/nearbyrooms/RoomRules$Builder {
+	public fun <init> ()V
+	public final fun build ()Les/enylrad/nearbyrooms/RoomRules;
+	public final fun getLeaversMayReturn ()Z
+	public final fun setLeaversMayReturn (Z)V
+}
+
+public final class es/enylrad/nearbyrooms/RoomRulesKt {
+	public static final fun RoomRules (Lkotlin/jvm/functions/Function1;)Les/enylrad/nearbyrooms/RoomRules;
+	public static synthetic fun RoomRules$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Les/enylrad/nearbyrooms/RoomRules;
 }
 
 public final class es/enylrad/nearbyrooms/testing/InMemoryNetwork {

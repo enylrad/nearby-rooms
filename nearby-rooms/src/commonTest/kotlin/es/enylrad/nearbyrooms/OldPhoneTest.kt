@@ -97,6 +97,28 @@ class OldPhoneTest {
     }
 
     @Test
+    fun anOldGuestComesBackAlsoWhereWhoLeavesCanNot() = runTest {
+        val rules = RoomRules { leaversMayReturn = false }
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4, rules = rules).also { runCurrent() }
+        val oldGuest = oldGuest()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+        host.lock()
+
+        // 0.1.0 leaves a room by hanging up, which a host can't tell from a drop.
+        network.cut(oldGuest.link)
+        runCurrent()
+        host.forgetLeavers()
+        oldGuest.heard()
+
+        oldGuest.connectTo(FIRST_PHONE)
+        runCurrent()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+        assertEquals(WELCOME_AND_LIST, oldGuest.heard())
+    }
+
+    @Test
     fun anOldGuestIsToldWhyItCanNotJoinOrStay() = runTest {
         val host = hostedRoom(maxMembers = 2)
         val oldGuest = oldGuest()

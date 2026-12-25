@@ -53,6 +53,23 @@ class HostilePeerTest {
     }
 
     @Test
+    fun nobodyComesBackInTheNameOfWhoLeftWithoutTheirKey() = runTest {
+        val host = hostedRoom()
+        val leoPhone = phone()
+        val leoRoom = leoPhone.joined(leo)
+        host.lock()
+        leoRoom.leave()
+        runCurrent()
+
+        val impostor = stranger().apply { sendHello(leo.copy(key = "a guess")) }
+        runCurrent()
+
+        assertFalse(impostor.isConnected())
+        assertEquals(listOf("ana"), host.members.value.map { it.id })
+        assertIs<JoinResult.Joined>(leoPhone.joinFirst(leo))
+    }
+
+    @Test
     fun oneConnectionTakesOneSeat() = runTest {
         val host = hostedRoom()
         val stranger = stranger()

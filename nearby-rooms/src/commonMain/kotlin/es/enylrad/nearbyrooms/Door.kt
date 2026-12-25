@@ -8,10 +8,11 @@ internal class Door(
     private val host: Profile,
     private val maxMembers: Int,
     private val appVersion: Int,
+    private val rules: RoomRules,
 ) {
     private val memberIds = mutableMapOf<String, String>()
 
-    /** The key each member came in with, by their id. */
+    /** The key of everyone with a seat to come back to, by their id: the members, and who left and may return. */
     private val memberKeys = mutableMapOf<String, String>()
 
     /** Every phone connected to the host, let into the room or not. */
@@ -72,13 +73,21 @@ internal class Door(
     }
 
     /**
-     * A member who leaves on purpose gives up their seat, even with the door closed. True when the phone had one.
+     * A member who leaves on purpose is off the list at once, even with the door closed, so that nobody waits for
+     * them. True when the phone had a seat.
      */
     fun leave(endpointId: String): Boolean {
         val memberId = memberIds.remove(endpointId) ?: return false
-        memberKeys -= memberId
+        // With the door open they come in again as anybody would, so there is nothing to keep for them.
+        val mayReturn = isLocked && rules.leaversMayReturn
+        if (!mayReturn) memberKeys -= memberId
         members = members.filterNot { it.id == memberId }
         return true
+    }
+
+    /** From now on, who left is a newcomer: with the door closed, they stay out. */
+    fun forgetLeavers() {
+        memberKeys.keys.retainAll(members.map { it.id }.toSet())
     }
 
     /** Takes the seat of [memberId] for good. Returns the endpoint they were at, if they were connected. */
@@ -100,11 +109,11 @@ internal class Door(
         // One connection, one seat, taken once: a second hello is somebody making members up, or making the host
         // send the list to everyone again.
         if (endpointId in greetedEndpoints) return Answer.Ignore
-        val isReturning = members.any { it.id == profile.id }
+        val isReturning = profile.id in memberKeys
         // Every member knows the ids of the others, so only the key says that a phone is the one that left.
         val isImpostor = profile.id == host.id || (isReturning && memberKeys[profile.id] != profile.key)
         if (isImpostor || !profile.fitsInARoom()) return Answer.HangUp
-        val refusal = refusalOf(hello, isReturning) ?: return seat(endpointId, profile, isReturning)
+        val refusal = refusalOf(hello, isReturning) ?: return seat(endpointId, profile)
         return Answer.Refuse(refusal)
     }
 
@@ -124,7 +133,6 @@ internal class Door(
     private fun seat(
         endpointId: String,
         profile: Profile,
-        isReturning: Boolean,
     ): Answer.Seat {
         // They may be back before the host notices the drop. Forgetting the old endpoint keeps its late goodbye from
         // counting as a new drop.
@@ -134,7 +142,9 @@ internal class Door(
         greetedEndpoints += endpointId
         memberKeys[profile.id] = profile.key
         val member = Member(profile.id, profile.name, isHost = false)
-        members = if (isReturning) members.map { if (it.id == profile.id) member else it } else members + member
+        // Who dropped is still on the list, and takes their place in it. Who left is not, and goes last.
+        val isOnTheList = members.any { it.id == profile.id }
+        members = if (isOnTheList) members.map { if (it.id == profile.id) member else it } else members + member
         return Answer.Seat(oldEndpointIds)
     }
 

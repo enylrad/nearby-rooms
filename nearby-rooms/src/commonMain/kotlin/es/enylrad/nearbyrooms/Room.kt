@@ -42,7 +42,20 @@ public data class Message(
     val text: String,
 )
 
+/**
+ * Marks what only the library implements: [Room] and [HostedRoom]. Each version may ask more of them, which would
+ * break a class of an app that did. An app that needs a room of its own for a test opts in, and takes that on.
+ */
+@RequiresOptIn(
+    message = "Only nearby-rooms implements this: a later version may add to it. Test with InMemoryNetwork instead.",
+    level = RequiresOptIn.Level.ERROR,
+)
+@Retention(AnnotationRetention.BINARY)
+@Target(AnnotationTarget.CLASS)
+public annotation class ImplementedByNearbyRooms
+
 /** A room you are in, as host or as guest. Every phone talks to the host, which passes messages on. */
+@SubclassOptInRequired(ImplementedByNearbyRooms::class)
 public interface Room {
     /** The name the host gave the room. */
     public val name: String
@@ -73,16 +86,27 @@ public interface Room {
     )
 
     /**
-     * Leaves for good. The room closes for everyone when its host leaves. A guest gives up their seat, so they can't
-     * come back once the door is closed; one who only loses the connection keeps it.
+     * Leaves on purpose. The room closes for everyone when its host leaves. A guest is off the list of members at once,
+     * while one who only loses the connection stays on it. Whether they can come back once the door is closed is up to
+     * the host: see [RoomRules.leaversMayReturn].
      */
     public fun leave()
 }
 
 /** The room you created. */
+@SubclassOptInRequired(ImplementedByNearbyRooms::class)
 public interface HostedRoom : Room {
-    /** Closes the door: from now on only members who were already in, and haven't left, can come back. */
+    /**
+     * Closes the door: from now on nobody new comes in. Who is in can come back after a drop, and after leaving too
+     * unless [RoomRules.leaversMayReturn] says otherwise. Closing it again does nothing.
+     */
     public fun lock()
+
+    /**
+     * Forgets everyone who has left: with the door closed, they can't come back. For starting over with who is still
+     * there. It does nothing to who is in, connected or not, nor to who leaves later.
+     */
+    public fun forgetLeavers()
 
     /**
      * Sends a member away. They can't come back to this room.

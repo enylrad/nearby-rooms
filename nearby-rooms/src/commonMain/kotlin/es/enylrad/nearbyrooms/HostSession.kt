@@ -6,6 +6,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 /** The room on the phone of its host: it does with the radio what its [door] decides. */
+@OptIn(ImplementedByNearbyRooms::class)
 internal class HostSession(
     link: LingeringLink,
     scope: CoroutineScope,
@@ -50,6 +51,8 @@ internal class HostSession(
     ) = post { pass(Envelope.Text(from = myId, to = to, text = text)) }
 
     override fun lock() = post(door::lock)
+
+    override fun forgetLeavers() = post(door::forgetLeavers)
 
     override fun kick(memberId: String) {
         require(memberId != myId) { "The host can't send itself away: leave() closes the room" }
