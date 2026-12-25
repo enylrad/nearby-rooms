@@ -9,7 +9,10 @@ ones are out, and since when.
 
 ## 0.3.0
 
-Nothing yet.
+- **An empty key gives no seat back.** A host took a guest who had brought no `key` for whoever came later with the
+  same id and none either, and every member knows the ids of the others: any of them could take the seat of one who
+  had dropped. Now a host hangs up on whoever asks for a seat that waits without the key it was taken with. A guest
+  with no key still comes in as a newcomer, but not back to a seat that waits for them.
 
 ## 0.2.0
 

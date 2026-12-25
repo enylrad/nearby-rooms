@@ -28,7 +28,7 @@ class OldPhoneTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
     private val leo = Profile(id = "leo", name = "Leo", key = "secret")
-    private val eva = Profile(id = "eva", name = "Eva")
+    private val eva = Profile(id = "eva", name = "Eva", key = "only Eva's phone knows")
 
     @Test
     fun anOldGuestJoinsTalksAndSeesWhoComesIn() = runTest {

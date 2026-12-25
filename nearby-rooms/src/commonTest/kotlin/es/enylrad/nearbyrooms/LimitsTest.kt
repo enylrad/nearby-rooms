@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 class LimitsTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
-    private val leo = Profile(id = "leo", name = "Leo")
+    private val leo = Profile(id = "leo", name = "Leo", key = "only Leo's phone knows")
 
     @Test
     fun aRoomTakesFromTwoToFortyEightMembers() = runTest {

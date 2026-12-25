@@ -156,6 +156,7 @@ with version 0.1.0 of the library still shares a room with this one, as guest an
 - A phone that connects and doesn't say `hello` in ten seconds is hung up on.
 - One connection is one member, seated once: a second `hello` from a phone that has its seat is ignored, whatever it
   brings. So it can't take another `id`, nor change its name and make the host send the list to everyone again.
-- A `hello` with the `id` of the host, or with the `id` of a member and another `key`, is hung up on.
+- A `hello` with the `id` of the host, or with the `id` of a member and another `key` or none, is hung up on. An
+  empty `key` proves nothing, so the seat of a member who brought none is given back to nobody.
 - So is one with an empty `id`, an `id` or a `key` of more than 64 characters, or a `name` of more than 40.
 - A guest only believes a list of members with one host, itself in it as a guest, and nobody twice.
