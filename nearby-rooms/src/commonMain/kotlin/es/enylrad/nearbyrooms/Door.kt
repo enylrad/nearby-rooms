@@ -10,7 +10,7 @@ internal class Door(
     private val host: Profile,
     private val maxMembers: Int,
     private val appVersion: Int,
-    private val rules: RoomRules,
+    val rules: RoomRules,
 ) {
     private val memberIds = mutableMapOf<String, String>()
 

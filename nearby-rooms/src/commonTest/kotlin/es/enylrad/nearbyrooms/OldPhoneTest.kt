@@ -151,6 +151,29 @@ class OldPhoneTest {
     }
 
     @Test
+    fun anOldGuestReachesOnlyTheHostWhereTheRulesSaySo() = runTest {
+        val rules = RoomRules { guestsReach = GuestsReach.HOST_ONLY }
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4, rules = rules).also { runCurrent() }
+        val oldGuest = oldGuest()
+        oldGuest.say(HELLO_OF_LEO)
+        val otherOldGuest = oldGuest()
+        otherOldGuest.say(HELLO_OF_EVA)
+        runCurrent()
+        oldGuest.heard()
+        otherOldGuest.heard()
+
+        oldGuest.say("""{"type":"text","from":"leo","to":null,"text":"to all"}""")
+        oldGuest.say("""{"type":"text","from":"leo","to":"eva","text":"to another guest"}""")
+        host.send("from the host")
+        runCurrent()
+
+        assertEquals(Message("leo", "to all"), host.messages.first())
+        val fromTheHost = listOf("""{"type":"text","from":"ana","to":null,"text":"from the host"}""")
+        assertEquals(fromTheHost, otherOldGuest.heard())
+        assertEquals(fromTheHost, oldGuest.heard())
+    }
+
+    @Test
     fun anOldGuestIsToldWhyItCanNotJoinOrStay() = runTest {
         val host = hostedRoom(maxMembers = 2)
         val oldGuest = oldGuest()

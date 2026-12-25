@@ -32,6 +32,11 @@ public class RoomRules private constructor(
      * drops after it. [kotlin.time.Duration.INFINITE] is as long as the room lasts.
      */
     public val seatHoldWhileOpen: Duration,
+    /**
+     * Whom the messages of a guest reach. It is [GuestsReach.EVERYONE] unless said. What the host sends reaches whom
+     * it is for, whatever this says.
+     */
+    public val guestsReach: GuestsReach,
 ) {
     /** The rules of a room being written. Each one starts as in a room created without rules. */
     public class Builder {
@@ -41,6 +46,9 @@ public class RoomRules private constructor(
         /** See [RoomRules.seatHoldWhileOpen]. */
         public var seatHoldWhileOpen: Duration = Duration.ZERO
 
+        /** See [RoomRules.guestsReach]. */
+        public var guestsReach: GuestsReach = GuestsReach.EVERYONE
+
         /**
          * The rules as they are now.
          *
@@ -48,7 +56,7 @@ public class RoomRules private constructor(
          */
         public fun build(): RoomRules {
             require(!seatHoldWhileOpen.isNegative()) { "A seat can't wait for less than no time: $seatHoldWhileOpen" }
-            return RoomRules(leaversMayReturn, seatHoldWhileOpen)
+            return RoomRules(leaversMayReturn, seatHoldWhileOpen, guestsReach)
         }
     }
 }
@@ -56,3 +64,16 @@ public class RoomRules private constructor(
 /** The rules of a room: the ones [configure] sets, and every other as in a room created without rules. */
 public fun RoomRules(configure: RoomRules.Builder.() -> Unit = {}): RoomRules =
     RoomRules.Builder().apply(configure).build()
+
+/** Whom the messages of a guest reach: see [RoomRules.guestsReach]. */
+public enum class GuestsReach {
+    /** Any member: all of them, or the one a message is for. */
+    EVERYONE,
+
+    /**
+     * The host alone. What a guest sends to everyone reaches only the host, and what it sends to another guest reaches
+     * nobody. For a room where many answer one: the host passes nothing on, so a message costs the same with thirty
+     * guests as with two. The guests still see who is in.
+     */
+    HOST_ONLY,
+}

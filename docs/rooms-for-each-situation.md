@@ -19,6 +19,7 @@ Only the host has the rules. The guests need nothing, and can have any version o
 | --- | --- | --- |
 | `leaversMayReturn` | `true` | Whether a guest who left a room with the door closed can come back to it |
 | `seatHoldWhileOpen` | no time | How long the seat of a member who drops with the door open waits for them |
+| `guestsReach` | `EVERYONE` | Whether what a guest sends reaches any member, or the host alone |
 
 ## Who leaves, who drops, and who comes back
 
@@ -58,6 +59,24 @@ val rules = RoomRules { seatHoldWhileOpen = 2.minutes }
 A guest who comes back does it with the `Profile.id` and the `Profile.key` they had. A phone with version 0.1.0 of the
 library says no goodbye when it leaves, so for the host it has dropped.
 
+## Whom a guest reaches
+
+Every message goes through the host. In a room as it comes, the host passes on to every guest what one of them sends
+to all: with thirty guests, one answer is thirty messages, most of them for phones that do nothing with it.
+
+```kotlin
+val rules = RoomRules { guestsReach = GuestsReach.HOST_ONLY }
+```
+
+| A guest sends | `EVERYONE` | `HOST_ONLY` |
+| --- | --- | --- |
+| to all (`send(text)`) | the host and every other guest get it | only the host gets it |
+| to the host (`send(text, to = hostId)`) | the host gets it | the host gets it |
+| to another guest | that guest gets it | nobody gets it |
+
+What the host sends reaches whom it is for in both. The guests still see the list of members. The host is who decides,
+so a guest gets around it neither with an older version nor by writing its own messages.
+
 ## Examples
 
 **A game among friends.** Somebody closes the app by mistake, or takes a call, and wants to go on. The rules are the
@@ -78,7 +97,10 @@ room.forgetLeavers()   // the next game starts
 the same pupil when it wakes up:
 
 ```kotlin
-val rules = RoomRules { seatHoldWhileOpen = 5.minutes }
+val rules = RoomRules {
+    seatHoldWhileOpen = 5.minutes
+    guestsReach = GuestsReach.HOST_ONLY   // the answers are for the teacher
+}
 val room = rooms.create(name, me, maxMembers = 30, rules = rules)
 ```
 

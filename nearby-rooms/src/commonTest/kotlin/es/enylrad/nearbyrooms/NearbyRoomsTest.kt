@@ -5,6 +5,8 @@ import es.enylrad.nearbyrooms.testing.InMemoryNetwork
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -120,6 +122,30 @@ class NearbyRoomsTest {
 
         assertEquals(ClosedReason.KICKED, leoRoom.closedReason.value)
         assertEquals(JoinResult.Refused(JoinRefusal.KICKED), phone().joinFirst(leo))
+    }
+
+    @Test
+    fun whereGuestsReachOnlyTheHostTheirMessagesGoNoFurther() = runTest {
+        val rules = RoomRules { guestsReach = GuestsReach.HOST_ONLY }
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4, rules = rules)
+        val leoRoom = phone().joined(leo)
+        val evaRoom = phone().joined(eva)
+
+        leoRoom.send("to all")
+        leoRoom.send("to the host", to = "ana")
+        leoRoom.send("to another guest", to = "eva")
+        // So that what the host says is the last to be sent.
+        runCurrent()
+        host.send("from the host")
+        host.send("only for Leo", to = "leo")
+
+        assertEquals(listOf(Message("leo", "to all"), Message("leo", "to the host")), host.messages.take(2).toList())
+        assertEquals(Message("ana", "from the host"), evaRoom.messages.first())
+        assertEquals(
+            listOf(Message("ana", "from the host"), Message("ana", "only for Leo")),
+            leoRoom.messages.take(2).toList(),
+        )
+        assertEquals(listOf("ana", "leo", "eva"), evaRoom.members.value.map { it.id })
     }
 
     @Test

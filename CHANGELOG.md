@@ -19,6 +19,8 @@ ones are out, and since when.
   `leaversMayReturn = false`.
 - **A rule for the seat of who drops with the door open**: `seatHoldWhileOpen` makes it wait for a time, with the
   member on the list as not connected. It is no time unless said, as in 0.1.0.
+- **A rule for whom the guests reach**: with `guestsReach = GuestsReach.HOST_ONLY`, what a guest sends reaches the
+  host alone, and the host passes none of it on. For a room where many answer one.
 - **`HostedRoom.forgetLeavers`**: who has left can no longer come back, for an app that starts over with who is still
   there.
 - **Fixed: a host ran out of connections** after members came back several times from another connection, or after
