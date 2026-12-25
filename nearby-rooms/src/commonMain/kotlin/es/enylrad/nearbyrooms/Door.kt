@@ -15,11 +15,6 @@ internal class Door(
     /** The key of everyone with a seat to come back to, by their id: the members, and who left and may return. */
     private val memberKeys = mutableMapOf<String, String>()
 
-    /** Every phone connected to the host, let into the room or not. */
-    private val connectedEndpoints = mutableSetOf<String>()
-
-    /** The connections that have been given a seat. One that connects again is another connection. */
-    private val greetedEndpoints = mutableSetOf<String>()
     private val kickedIds = mutableSetOf<String>()
     private var isLocked = false
 
@@ -32,35 +27,18 @@ internal class Door(
     /** The id of the member each endpoint with a seat belongs to. */
     val seats: Map<String, String> get() = memberIds
 
-    /** Every phone connected to the host, let into the room or not. */
-    val connections: Set<String> get() = connectedEndpoints
+    /** For members who come back before their old connection is gone, and for phones on their way out. */
+    val connections = Connections(most = maxMembers + SPARE_CONNECTIONS)
 
     fun lock() {
         isLocked = true
     }
 
-    /**
-     * Counts a phone that has just connected. False when it takes more room than it could be given: any phone nearby
-     * can connect.
-     */
-    fun connect(endpointId: String): Boolean {
-        greetedEndpoints -= endpointId
-        if (connectedEndpoints.size >= maxMembers + SPARE_CONNECTIONS) return false
-        connectedEndpoints += endpointId
-        return true
-    }
-
-    fun isSeatless(endpointId: String): Boolean = endpointId in connectedEndpoints && endpointId !in memberIds
-
-    /** Stops counting a connection that the host hangs up on, since nothing tells it that such a one is gone. */
-    fun forget(endpointId: String) {
-        connectedEndpoints -= endpointId
-        greetedEndpoints -= endpointId
-    }
+    fun isSeatless(endpointId: String): Boolean = endpointId in connections && endpointId !in memberIds
 
     /** A connection is gone. True when that changes who is in the room. */
     fun disconnect(endpointId: String): Boolean {
-        forget(endpointId)
+        connections.forget(endpointId)
         val memberId = memberIds.remove(endpointId) ?: return false
         // Before the door closes a member who drops just leaves; after, their place waits for them.
         members = if (isLocked) {
@@ -108,7 +86,7 @@ internal class Door(
         val profile = hello.profile
         // One connection, one seat, taken once: a second hello is somebody making members up, or making the host
         // send the list to everyone again.
-        if (endpointId in greetedEndpoints) return Answer.Ignore
+        if (connections.isGreeted(endpointId)) return Answer.Ignore
         val isReturning = profile.id in memberKeys
         // Every member knows the ids of the others, so only the key says that a phone is the one that left.
         val isImpostor = profile.id == host.id || (isReturning && memberKeys[profile.id] != profile.key)
@@ -139,7 +117,7 @@ internal class Door(
         val oldEndpointIds = memberIds.filterValues { it == profile.id }.keys - endpointId
         oldEndpointIds.forEach(memberIds::remove)
         memberIds[endpointId] = profile.id
-        greetedEndpoints += endpointId
+        connections.greet(endpointId)
         memberKeys[profile.id] = profile.key
         val member = Member(profile.id, profile.name, isHost = false)
         // Who dropped is still on the list, and takes their place in it. Who left is not, and goes last.
@@ -165,7 +143,6 @@ internal class Door(
     }
 
     private companion object {
-        /** For members who come back before their old connection is gone, and for phones on their way out. */
         const val SPARE_CONNECTIONS = 2
     }
 }
