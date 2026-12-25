@@ -181,6 +181,23 @@ class NearbyRoomsTest {
     }
 
     @Test
+    fun aRoomOpenedAgainIsFoundByAGuestOfTheOneBefore() = runTest {
+        val hostPhone = phone()
+        val leoPhone = phone()
+        val firstRoom = hostPhone.rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoRoom = leoPhone.joined(leo)
+
+        firstRoom.leave()
+        runCurrent()
+        assertEquals(ClosedReason.HOST_LEFT, leoRoom.closedReason.value)
+        val openedAgain = hostPhone.rooms.create(name = "Room", me = ana, maxMembers = 4)
+        runCurrent()
+
+        assertIs<JoinResult.Joined>(leoPhone.joinFirst(leo))
+        assertEquals(listOf("ana", "leo"), openedAgain.members.value.map { it.id })
+    }
+
+    @Test
     fun aGuestWhoLeavesAfterTheDoorClosesGivesUpTheirSeat() = runTest {
         val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
         val leoPhone = phone()
