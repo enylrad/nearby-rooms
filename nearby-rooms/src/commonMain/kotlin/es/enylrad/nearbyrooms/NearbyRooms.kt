@@ -65,7 +65,7 @@ public class NearbyRooms(
         maxMembers: Int,
     ): HostedRoom {
         require(maxMembers >= MIN_MEMBERS) { "A room needs room for $MIN_MEMBERS members at least" }
-        return HostSession(link, scope, name, me, maxMembers, appVersion).also { it.start() }
+        return HostSession(link, scope, name, Door(me, maxMembers, appVersion)).also { it.start() }
     }
 
     /**
