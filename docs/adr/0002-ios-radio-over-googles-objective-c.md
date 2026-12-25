@@ -45,5 +45,5 @@ is about a thousand lines that pass calls on. Kotlin can call Objective-C.
   look for others carry no error when all went well. The radio does not wait for those answers.
 - **Kotlin's bindings to Objective-C are in Beta.** A later Kotlin can change how they are written.
 - **The module is only built on a Mac**, and has no tests: they would need a double of Google's classes.
-- **It has not run on a device.** Until it has, the module is not published and the Swift file stays in the
-  repository.
+- **It was published once it had run on a device**, an iPad in a room with an Android phone. Until then the Swift file
+  was the only radio an app could use.

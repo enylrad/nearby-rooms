@@ -87,11 +87,19 @@ jobs:
           ./gradlew publishToMavenLocal -PsignAllPublications=false -Dmaven.repo.local="$repository"
           cd "$repository/io/github/enylrad"
           find . -type f | sort
-          for artifact in nearby-rooms nearby-rooms-android nearby-rooms-iosarm64 nearby-rooms-iossimulatorarm64; do
+          for artifact in nearby-rooms nearby-rooms-android nearby-rooms-iosarm64 nearby-rooms-iossimulatorarm64 \
+            nearby-rooms-ios-radio nearby-rooms-ios-radio-iosarm64 nearby-rooms-ios-radio-iossimulatorarm64; do
             for file in .pom .module -sources.jar -javadoc.jar; do
               if ! ls "$artifact"/*/"$artifact"-*"$file" > /dev/null 2>&1; then
                 echo "::error::$artifact has no $file"
                 exit 1
               fi
             done
+          done
+          # Without its bindings to Google's classes, the radio is published and no app can link it.
+          for artifact in nearby-rooms-ios-radio-iosarm64 nearby-rooms-ios-radio-iossimulatorarm64; do
+            if ! ls "$artifact"/*/"$artifact"-*cinterop-nearbyCoreAdapter*.klib > /dev/null 2>&1; then
+              echo "::error::$artifact has no bindings to Google Nearby Connections"
+              exit 1
+            fi
           done

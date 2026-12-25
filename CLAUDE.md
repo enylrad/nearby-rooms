@@ -30,7 +30,7 @@ The rules that hold in any repository of the owner (working together, code, test
   `release/<version>`. Pull requests into `develop` are squashed. `master` holds released versions only, and is born
   with the first one.
 - The version is `VERSION_NAME` in `gradle.properties`, a snapshot between releases. `./gradlew publishToMavenLocal`
-  publishes on this computer what a release would upload.
+  publishes on this computer what a release would upload; only on a Mac does that include the radio of iOS.
 - Nothing is published without the owner: they start `.github/workflows/release.yml`, which signs and uploads, and
   they press Publish in Maven Central. The steps are in [docs/RELEASING.md](docs/RELEASING.md).
 

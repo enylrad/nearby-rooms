@@ -40,7 +40,7 @@ flowchart TB
   `nearby-rooms` ends, and a radio only passes on.
 - **A radio is the app's, in Swift, or the one of `nearby-rooms-ios-radio`, in Kotlin.** That one calls the
   Objective-C layer under Google's Swift ([why](adr/0002-ios-radio-over-googles-objective-c.md)) and is a module of
-  its own ([why](adr/0003-the-radio-of-ios-is-a-module-of-its-own.md)). It is not published yet.
+  its own ([why](adr/0003-the-radio-of-ios-is-a-module-of-its-own.md)).
 
 ## One room, one queue
 
