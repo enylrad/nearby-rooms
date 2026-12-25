@@ -149,6 +149,43 @@ class NearbyRoomsTest {
     }
 
     @Test
+    fun aMemberPardonedWithTheDoorOpenComesInAsAnybodyWould() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 2)
+        val leoPhone = phone().apply { joined(leo) }
+        host.kick("leo")
+        runCurrent()
+
+        host.pardon("leo")
+        host.pardon("eva")
+
+        // As anybody would: the seat they had is somebody else's by now.
+        phone().joined(eva)
+        assertEquals(JoinResult.Refused(JoinRefusal.FULL), leoPhone.joinFirst(leo))
+    }
+
+    @Test
+    fun aMemberPardonedBehindAClosedDoorComesBackAsWhoTheyWere() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
+        val leoPhone = phone().apply { joined(leo) }
+        host.lock()
+        host.kick("leo")
+        host.kick("max")
+        runCurrent()
+        assertEquals(JoinResult.Refused(JoinRefusal.KICKED), leoPhone.joinFirst(leo))
+        // Sending away again who is already out changes nothing.
+        host.kick("leo")
+
+        host.pardon("leo")
+        host.pardon("max")
+
+        leoPhone.joined(leo)
+        runCurrent()
+        assertEquals(listOf("ana", "leo"), host.members.value.map { it.id })
+        // Who was never in has no seat to come back to, and the door is closed.
+        assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), phone().joinFirst(max))
+    }
+
+    @Test
     fun theHostCanNotSendItselfAway() = runTest {
         val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
         val leoRoom = phone().joined(leo)

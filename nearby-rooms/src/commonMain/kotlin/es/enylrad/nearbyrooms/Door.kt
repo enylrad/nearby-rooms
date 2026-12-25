@@ -17,7 +17,8 @@ internal class Door(
     /** The key of everyone with a seat to come back to, by their id: the members, and who left and may return. */
     private val memberKeys = mutableMapOf<String, String>()
 
-    private val kickedIds = mutableSetOf<String>()
+    /** Who was sent away, by their id, with the key they had if they were in the room then. */
+    private val kickedKeys = mutableMapOf<String, String?>()
 
     /**
      * The number of the hold on each seat that waits, for a time, for a member who dropped with the door open. The one
@@ -44,8 +45,6 @@ internal class Door(
         isLocked = true
         holdNumbers.clear()
     }
-
-    fun isSeatless(endpointId: String): Boolean = endpointId in connections && endpointId !in memberIds
 
     /** A connection is gone. Null when that changes nothing in who is in the room. */
     fun disconnect(endpointId: String): Drop? {
@@ -101,11 +100,21 @@ internal class Door(
 
     /** Takes the seat of [memberId] for good. Returns the endpoint they were at, if they were connected. */
     fun kick(memberId: String): String? {
-        kickedIds += memberId
+        // Who is already out has no key here any more: the one they were sent away with stays.
+        kickedKeys[memberId] = memberKeys[memberId] ?: kickedKeys[memberId]
         val endpointId = memberIds.entries.firstOrNull { it.value == memberId }?.key
         endpointId?.let(memberIds::remove)
         vacate(memberId)
         return endpointId
+    }
+
+    /**
+     * Undoes a [kick]. Behind a closed door, who had a seat when they were sent away can take one again, as who left
+     * and may return; otherwise they come in as anybody would.
+     */
+    fun pardon(memberId: String) {
+        val key = kickedKeys.remove(memberId) ?: return
+        if (isLocked) memberKeys[memberId] = key
     }
 
     /** What to do with a phone that says [hello]. When it is given a seat, [members] already has it. */
@@ -134,7 +143,7 @@ internal class Door(
         isReturning: Boolean,
     ): JoinRefusal? = when {
         hello.protocol != Envelope.PROTOCOL || hello.appVersion != appVersion -> JoinRefusal.VERSION_MISMATCH
-        hello.profile.id in kickedIds -> JoinRefusal.KICKED
+        hello.profile.id in kickedKeys -> JoinRefusal.KICKED
         isReturning -> null
         isLocked -> JoinRefusal.LOCKED
         members.size >= maxMembers && holdNumbers.isEmpty() -> JoinRefusal.FULL

@@ -192,6 +192,26 @@ class OldPhoneTest {
     }
 
     @Test
+    fun anOldGuestThatIsPardonedJoinsAgain() = runTest {
+        val host = hostedRoom(maxMembers = 4)
+        val oldGuest = oldGuest()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+        host.kick("leo")
+        runCurrent()
+        network.cut(oldGuest.link)
+        oldGuest.heard()
+
+        host.pardon("leo")
+        oldGuest.connectTo(FIRST_PHONE)
+        runCurrent()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+
+        assertEquals(WELCOME_AND_LIST, oldGuest.heard())
+    }
+
+    @Test
     fun anOldGuestIsToldThatTheHostLeaves() = runTest {
         val host = hostedRoom(maxMembers = 4)
         val oldGuest = oldGuest()

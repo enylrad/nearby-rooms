@@ -113,11 +113,18 @@ public interface HostedRoom : Room {
     public fun forgetLeavers()
 
     /**
-     * Sends a member away. They can't come back to this room.
+     * Sends a member away. They can't come back to this room, unless [pardon] lets them.
      *
      * @throws IllegalArgumentException for the host's own id: a host leaves its room with [leave].
      */
     public fun kick(memberId: String)
+
+    /**
+     * Undoes a [kick]: the member can join again. It doesn't bring them back, nor tell them. With the door closed they
+     * come back as who they were, if they were in the room when they were sent away. It does nothing for an id that
+     * was not sent away.
+     */
+    public fun pardon(memberId: String)
 }
 
 /** Why you are no longer in a room. */

@@ -70,6 +70,7 @@ abstract interface es.enylrad.nearbyrooms/HostedRoom : es.enylrad.nearbyrooms/Ro
     abstract fun forgetLeavers() // es.enylrad.nearbyrooms/HostedRoom.forgetLeavers|forgetLeavers(){}[0]
     abstract fun kick(kotlin/String) // es.enylrad.nearbyrooms/HostedRoom.kick|kick(kotlin.String){}[0]
     abstract fun lock() // es.enylrad.nearbyrooms/HostedRoom.lock|lock(){}[0]
+    abstract fun pardon(kotlin/String) // es.enylrad.nearbyrooms/HostedRoom.pardon|pardon(kotlin.String){}[0]
 }
 
 abstract interface es.enylrad.nearbyrooms/NearbyLink { // es.enylrad.nearbyrooms/NearbyLink|null[0]

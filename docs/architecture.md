@@ -115,7 +115,8 @@ phone counts as a sign of it. One that has been silent for some twenty seconds c
 - **A guest who loses the host** is out of the room, with `CONNECTION_LOST`.
 - **A host who leaves** tells every member (`closed`, `HOST_LEFT`), stops advertising, and hangs up two seconds later
   on whoever hasn't done it by themselves.
-- **A member who is sent away** is told (`closed`, `KICKED`) and can't come back to that room.
+- **A member who is sent away** is told (`closed`, `KICKED`) and can't come back to that room, unless the host pardons
+  them. Nothing tells them of that.
 
 ## What travels
 
