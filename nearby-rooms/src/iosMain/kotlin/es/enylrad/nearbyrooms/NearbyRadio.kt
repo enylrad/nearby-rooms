@@ -3,8 +3,8 @@ package es.enylrad.nearbyrooms
 import platform.Foundation.NSData
 
 /**
- * The part of the radio of iPhone and iPad that reaches Google Nearby Connections. An app writes it in Swift, over
- * the Swift package Google gives that library in, or takes the one the module `nearby-rooms-ios-radio` has in Kotlin.
+ * The part of the radio of iPhone and iPad that reaches Google Nearby Connections. An app takes the one of the module
+ * `nearby-rooms-ios-radio`, or writes its own, such as one in Swift over the package Google gives that library in.
  * It decides nothing: [IosNearbyLink] tells it what to do, and it tells [listener] what happens.
  *
  * What a radio keeps to:

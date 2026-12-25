@@ -30,6 +30,8 @@ change from one version to the next, and so can what phones say to each other.
 implementation("io.github.enylrad:nearby-rooms:<version>")
 ```
 
+An app for iOS adds a second piece, the radio: see [below](#the-radio-of-each-platform).
+
 ## Use it
 
 ```kotlin
@@ -81,15 +83,12 @@ app, and what to do when the app uses the location itself.
 **On iPhone and iPad** it is `IosNearbyLink`, over the same library of Google's:
 
 ```kotlin
-val link = IosNearbyLink(radio)
+val link = nearbyConnectionsLink(serviceId = "com.example.app") // The one of the Android app.
 ```
 
-Google gives that library to iOS as a Swift package, which Kotlin can't call. So the app adds the package and a
-`NearbyRadio`: one Swift file that passes the calls on, which this repository has ready to copy. The
-[guide for iOS](docs/ios.md) goes step by step, and says what is known about a room shared with Android phones.
-
-A second piece, `nearby-rooms-ios-radio`, has [that radio written in Kotlin](docs/ios.md#the-radio-in-kotlin), so that
-the app copies no file. It still adds Google's package.
+That function is in a second artifact, `nearby-rooms-ios-radio`. Google gives its library to iOS as a Swift package,
+and the app adds it to its Xcode project. The [guide for iOS](docs/ios.md) goes step by step, and says what is known
+about a room shared with Android phones.
 
 **In tests** it is one of the links of `InMemoryNetwork`, in the package `es.enylrad.nearbyrooms.testing`. They always
 reach each other, with no radio, and one can be cut off or silenced.

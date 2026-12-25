@@ -46,4 +46,4 @@ is about a thousand lines that pass calls on. Kotlin can call Objective-C.
 - **Kotlin's bindings to Objective-C are in Beta.** A later Kotlin can change how they are written.
 - **The module is only built on a Mac**, and has no tests: they would need a double of Google's classes.
 - **It was published once it had run on a device**, an iPad in a room with an Android phone. Until then the Swift file
-  was the only radio an app could use.
+  was the only radio an app could use. After that the file was taken out of the repository.
