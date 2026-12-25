@@ -6,6 +6,7 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 /** A module for Android and iOS. Its common tests run on this computer's JVM and, on a Mac, on the iOS simulator. */
 class KmpLibraryConventionPlugin : Plugin<Project> {
@@ -21,6 +22,9 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             // What an app can use is said on purpose: a declaration is public only where it is written so.
             explicitApi()
             compilerOptions { refuseWarnings() }
+            // `check` compares what an app compiles against with the files in `api/`: see CLAUDE.md.
+            @OptIn(ExperimentalAbiValidation::class)
+            abiValidation()
 
             extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
                 compileSdk = libs.intVersion("compileSdk")
