@@ -1,9 +1,21 @@
 # Releasing
 
-**Nothing is published without the owner.** They say yes to the upload and to the tag, and they press Publish. Maven
+**No version is released without the owner.** They say yes to the upload and to the tag, and they press Publish. Maven
 Central never deletes a version or lets it be replaced: what is wrong in one is fixed in the next.
 
-Between releases `develop` has a snapshot, `VERSION_NAME=<next version>-SNAPSHOT` in `gradle.properties`.
+## Snapshots
+
+Between releases `develop` has a snapshot, `VERSION_NAME=<next version>-SNAPSHOT` in `gradle.properties`. A merge that
+changes the library publishes it by itself, with `.github/workflows/snapshot.yml`: the owner said yes when they merged.
+The next one takes its place, and Maven Central drops it after 90 days. To publish it again:
+
+```shell
+gh workflow run snapshot.yml --ref develop
+```
+
+It is refused once that version is released: `VERSION_NAME` has to be the next one by then. The portal takes snapshots
+only while they are enabled for `io.github.enylrad`, in
+[its namespaces](https://central.sonatype.com/publishing/namespaces).
 
 ## The steps
 

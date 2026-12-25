@@ -1,6 +1,6 @@
-// Starts a run of CI again while what fails in it is that GitHub had no machine for a job, and stops at any other end.
-// Run by .github/workflows/retry.yml with the number of the run. It needs `gh`, allowed to read checks and to write
-// actions. With `--dry-run` it says what it would do and starts nothing.
+// Starts a run of a workflow again while what fails in it is that GitHub had no machine for a job, and stops at any
+// other end. Run by .github/workflows/retry.yml with the number of the run. It needs `gh`, allowed to read checks and
+// to write actions. With `--dry-run` it says what it would do and starts nothing.
 import { execFileSync } from 'node:child_process'
 import { setTimeout } from 'node:timers/promises'
 import { type Job, type Run, nextStep } from '../guards/retry-without-machine.ts'
