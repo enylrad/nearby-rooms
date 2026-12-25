@@ -51,7 +51,10 @@ internal class HostSession(
     override fun send(
         text: String,
         to: String?,
-    ) = post { pass(Envelope.Text(from = myId, to = to, text = text)) }
+    ) {
+        val envelope = requireFitsInAMessage(Envelope.Text(from = myId, to = to, text = text))
+        post { pass(envelope) }
+    }
 
     override fun lock() = post(door::lock)
 

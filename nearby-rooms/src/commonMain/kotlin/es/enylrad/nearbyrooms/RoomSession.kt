@@ -102,11 +102,5 @@ internal abstract class RoomSession(
 
         /** With Bluetooth alone, messages can stop for some six seconds without anyone having left. */
         const val MAX_SILENT_BEATS = 4
-
-        /**
-         * Several times the longest message a room is meant for. Nearby delivers up to a megabyte, and without a
-         * limit a phone would read all of it and the host would pass it on to everyone.
-         */
-        const val MAX_MESSAGE_BYTES = 32 * 1024
     }
 }

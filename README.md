@@ -21,7 +21,8 @@ other. The [tags](https://github.com/enylrad/nearby-rooms/tags) are the versions
 
 - **For phones that are far apart.** They reach each other by radio, or not at all.
 - **For files, sound or a lot of data.** Messages are small text: by Bluetooth alone only a few kilobytes a second get
-  through, and a message of more than some 32 kilobytes is dropped.
+  through, and `send` refuses a message of more than 32 kilobytes.
+- **For a crowd.** A room has 48 members at most, and nobody has tried one that full.
 - **A guard at the door.** While the door is open, any phone nearby with the same app can find the room and join.
 - **The rules of the app.** It passes text on. What the text means, and whose turn it is, is up to the app.
 

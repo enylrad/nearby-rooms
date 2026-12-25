@@ -95,8 +95,11 @@ A guest waits 25 seconds for the answer. With none, `join` returns `UNREACHABLE`
    Where [the rules](rooms-for-each-situation.md#whom-a-guest-reaches) say that guests reach only the host, it passes
    on nothing of theirs.
 
-A message of the host takes the same way from step 3. Nothing says whether a message arrived. One of more than 32
-kilobytes is dropped by the phone that receives it.
+A message of the host takes the same way from step 3. Nothing says whether a message arrived. `send` refuses one of
+more than 32 kilobytes with its envelope, and a phone drops one that reaches it anyway.
+
+That limit is also why a room has 48 members at most: the list of them travels in one message, and that many fit
+however long their ids and names are.
 
 ## Who is still there
 

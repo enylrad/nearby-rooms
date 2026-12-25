@@ -36,7 +36,10 @@ internal class GuestSession(
     override fun send(
         text: String,
         to: String?,
-    ) = post { link.send(hostId, Envelope.Text(from = myId, to = to, text = text).encode()) }
+    ) {
+        val bytes = requireFitsInAMessage(Envelope.Text(from = myId, to = to, text = text)).encode()
+        post { link.send(hostId, bytes) }
+    }
 
     /** Tells the host, so that it doesn't keep the seat as it does for a phone that drops. */
     override fun leave() = post {

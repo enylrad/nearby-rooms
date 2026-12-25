@@ -57,8 +57,8 @@ public class NearbyRooms(
      * Opens a room that the phones around find as [name], with this phone as its host. It behaves as a room of
      * version 0.1.0 of the library did, except that a guest who leaves is off the list of members at once.
      *
-     * @param maxMembers How many fit in the room, the host included.
-     * @throws IllegalArgumentException if [maxMembers] leaves no room for a guest.
+     * @param maxMembers How many fit in the room, the host included: from 2 to 48.
+     * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
      */
     public fun create(
         name: String,
@@ -69,8 +69,8 @@ public class NearbyRooms(
     /**
      * Opens a room that the phones around find as [name], with this phone as its host, which behaves as [rules] say.
      *
-     * @param maxMembers How many fit in the room, the host included.
-     * @throws IllegalArgumentException if [maxMembers] leaves no room for a guest.
+     * @param maxMembers How many fit in the room, the host included: from 2 to 48.
+     * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
      */
     public fun create(
         name: String,
@@ -78,7 +78,10 @@ public class NearbyRooms(
         maxMembers: Int,
         rules: RoomRules,
     ): HostedRoom {
-        require(maxMembers >= MIN_MEMBERS) { "A room needs room for $MIN_MEMBERS members at least" }
+        require(maxMembers in MIN_MEMBERS..MAX_ROOM_MEMBERS) {
+            "A room has room for $MIN_MEMBERS to $MAX_ROOM_MEMBERS members, not $maxMembers"
+        }
+        requireFitsInARoom(me)
         return HostSession(link, scope, name, Door(me, maxMembers, appVersion, rules)).also { it.start() }
     }
 
@@ -86,11 +89,14 @@ public class NearbyRooms(
      * Asks the host of [room] to let this phone in, and waits for its answer. A host that takes too long counts as
      * [JoinRefusal.UNREACHABLE]. Cancelling the call stops trying; a member who was coming back after a drop keeps
      * their seat.
+     *
+     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer.
      */
     public suspend fun join(
         room: FoundRoom,
         me: Profile,
     ): JoinResult {
+        requireFitsInARoom(me)
         val session = GuestSession(link, scope, room, me, appVersion).also { it.start() }
         var answer: JoinResult? = null
         try {
