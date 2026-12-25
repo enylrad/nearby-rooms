@@ -1,5 +1,6 @@
 # The same checks as the hooks (.githooks), on a clean machine, plus what only a Mac can do: run the iOS tests.
-# `checks` and `ios` are the status checks that .github/rulesets requires before a merge.
+# `checks` is the status check that .github/rulesets requires before a merge. `ios` is not: GitHub can take an hour to
+# find a Mac for it. It has to have passed before a release, as docs/RELEASING.md says.
 name: CI
 
 on:
