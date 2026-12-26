@@ -16,8 +16,10 @@ internal object SampleIcons {
     val plus by lazy { icon("Plus", "M12 5v14", "M5 12h14") }
     val minus by lazy { icon("Minus", "M5 12h14") }
     val check by lazy { icon("Check", "M5 12l4 4 10-10") }
+    val down by lazy { icon("Down", "M7 10l5 5 5-5") }
     val lock by lazy { icon("Lock", "M6 11h12v9H6z", "M8 11V8a4 4 0 0 1 8 0v3") }
     val back by lazy { icon("Back", "M19 12H5", "M11 6l-6 6 6 6", isMirroredWhenReadFromTheRight = true) }
+    val send by lazy { icon("Send", "M4 12l16-8-6 16-2.5-6.5z", isMirroredWhenReadFromTheRight = true) }
 
     private const val SIDE = 24f
     private const val LINE_WIDTH = 2f
