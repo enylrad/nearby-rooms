@@ -1,0 +1,70 @@
+package es.enylrad.nearbyrooms.sample
+
+import es.enylrad.nearbyrooms.NearbyLink
+import es.enylrad.nearbyrooms.NearbyRooms
+import es.enylrad.nearbyrooms.Profile
+import es.enylrad.nearbyrooms.testing.InMemoryNetwork
+import kotlinx.coroutines.test.TestResult
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.assertNotNull
+
+/** A test with [Phones] that always reach each other. */
+internal fun phonesTest(body: Phones.() -> Unit): TestResult = runTest { Phones(this).body() }
+
+/** The phones of one test, each with the sample on it, and the [network] they are in. */
+internal class Phones(
+    private val scope: TestScope,
+) {
+    val network = InMemoryNetwork()
+
+    /** Lets every phone do what it was asked and hear what the others did. */
+    fun runCurrent() {
+        scope.runCurrent()
+    }
+
+    /** A phone whose person is [name], with the id that name gives in small letters, already looking for rooms. */
+    fun phone(
+        name: String,
+        link: NearbyLink = network.newLink(),
+    ): SampleModel {
+        val me = Profile(id = name.lowercase(), name = name, key = "only the phone of $name knows")
+        val rooms = NearbyRooms(link, APP_VERSION, scope.backgroundScope)
+        return SampleModel(rooms, me, scope.backgroundScope).also { runCurrent() }
+    }
+
+    /** A phone that hosts the room of [draft]. */
+    fun hosting(
+        draft: RoomDraft,
+        name: String = "Ana",
+    ): SampleModel = phone(name).also { host ->
+        host.create(draft)
+        runCurrent()
+    }
+
+    /** A phone that is already in the only room it finds. */
+    fun guest(
+        name: String,
+        link: NearbyLink = network.newLink(),
+    ): SampleModel = phone(name, link).also { joinTheRoomAround(it) }
+
+    /** Asks to come into the only room [model] finds, and waits for the answer. */
+    fun joinTheRoomAround(
+        model: SampleModel,
+        entryCode: String = "",
+    ) {
+        model.join(model.state.value.nearby.single(), entryCode)
+        runCurrent()
+    }
+
+    private companion object {
+        const val APP_VERSION = 1
+    }
+}
+
+/** The room this phone is in, which it has to be in. */
+internal fun SampleModel.inRoom(): RoomModel = assertNotNull(room.value, "This phone is in no room")
+
+/** What the room this phone is in shows, or null when it is in none. */
+internal val SampleModel.shownRoom: RoomState? get() = room.value?.state?.value

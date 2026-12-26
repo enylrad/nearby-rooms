@@ -27,5 +27,8 @@ phones.
   `gradle/libs.versions.toml` says which.
 - **It compiles against a later Android than the library**, which Compose asks for. The library still asks an app for
   the one it always did.
+- **What it does with a room is apart from its screens.** `SampleModel` and `RoomModel` ask the library and keep
+  what the screens show. Their tests try them with `InMemoryNetwork`, with no phone and no screen, as an app can try
+  its own.
 - **It has no `api/` folder and no KDoc on everything**: it promises nothing to anybody. Its code keeps every other
   rule.
