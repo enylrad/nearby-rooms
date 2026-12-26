@@ -50,6 +50,10 @@ A room on a phone is a `RoomSession`. The events of the link and the calls of th
 handled one at a time, so the state of a room needs no lock. Its members are a `StateFlow`. Its messages are a channel:
 each one goes to a single collector.
 
+The rooms of a phone share its radio, one after another, so their queues run on a view of the app's dispatcher that
+does one thing at a time. What a room does on leaving comes before what the next one does on starting, also when the
+app gives a scope with several threads. `AnyScopeTest` holds it.
+
 ## Getting in
 
 Every phone talks to the host, and to nobody else.

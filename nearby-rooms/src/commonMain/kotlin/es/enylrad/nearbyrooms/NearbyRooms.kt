@@ -1,7 +1,9 @@
 package es.enylrad.nearbyrooms
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,6 +12,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
+import kotlin.coroutines.ContinuationInterceptor
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -20,14 +23,20 @@ import kotlin.time.Duration.Companion.seconds
  * @param link The radio of this platform.
  * @param appVersion The version of the messages the app sends. Raise it when an older app wouldn't understand them.
  * @param scope Where the rooms do their work. It has to outlive them: cancelling it stops a room without telling the
- * other phones.
+ * other phones. Any dispatcher will do: the rooms do one thing at a time on it, in the order they were asked.
+ * @throws UnsupportedOperationException for a [scope] on `Dispatchers.Unconfined`, which can not be made to do that.
  */
 public class NearbyRooms(
     link: NearbyLink,
     private val appVersion: Int,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
 ) {
-    private val link = LingeringLink(link, scope)
+    /**
+     * The rooms of this phone share one radio, so what one does on leaving has to come before what the next does on
+     * starting. On a dispatcher with several threads nothing else keeps that order.
+     */
+    private val scope = CoroutineScope(scope.coroutineContext + scope.oneAtATime())
+    private val link = LingeringLink(link, this.scope)
 
     /** The room this phone is in or joining, or the last it was in. */
     private val lastSession = MutableStateFlow<RoomSession?>(null)
@@ -143,8 +152,17 @@ public class NearbyRooms(
         return session
     }
 
+    /** The dispatcher of this scope, or [whenItHasNone], made to run one thing at a time. */
+    private fun CoroutineScope.oneAtATime(
+        whenItHasNone: CoroutineDispatcher = Dispatchers.Default,
+    ): CoroutineDispatcher {
+        val dispatcher = coroutineContext[ContinuationInterceptor] as? CoroutineDispatcher ?: whenItHasNone
+        return dispatcher.limitedParallelism(ONE_THREAD)
+    }
+
     private companion object {
         const val MIN_MEMBERS = 2
+        const val ONE_THREAD = 1
 
         /** A host still hanging up the old connection of a phone that comes back takes over ten seconds to answer. */
         val JOIN_TIMEOUT = 25.seconds

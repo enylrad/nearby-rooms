@@ -23,7 +23,8 @@ val rooms = NearbyRooms(link, appVersion = 1, scope = appScope)
 ```
 
 - **Make it once**, where the app keeps what its screens share, such as its `Application`. The `scope` is one that
-  lives as long as the app: a room that is cancelled with a screen ends without telling the other phones.
+  lives as long as the app: a room that is cancelled with a screen ends without telling the other phones. Any dispatcher
+  will do but `Dispatchers.Unconfined`, `Dispatchers.Default` too: the rooms do one thing at a time on it.
 - **The service ID keeps apart the rooms of different apps.** Phones only meet with the same one. The package name does
   well; an app for iOS gives its radio the same text. A debug build with another application ID gets another service ID
   from `context.packageName`, so it never walks into the rooms of the published app.
