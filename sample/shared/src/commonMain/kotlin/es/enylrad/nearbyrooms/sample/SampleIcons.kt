@@ -13,6 +13,9 @@ internal object SampleIcons {
     val radio by lazy { icon("Radio", "M5 12a7 7 0 0 1 14 0", "M8.5 12a3.5 3.5 0 0 1 7 0", "M12 12v8") }
     val warning by lazy { icon("Warning", "M12 4l9 16H3z", "M12 10v4", "M12 17h.01") }
     val door by lazy { icon("Door", "M6 21V4h10v17", "M4 21h16", "M13 12h.01") }
+    val plus by lazy { icon("Plus", "M12 5v14", "M5 12h14") }
+    val minus by lazy { icon("Minus", "M5 12h14") }
+    val check by lazy { icon("Check", "M5 12l4 4 10-10") }
 
     private const val SIDE = 24f
     private const val LINE_WIDTH = 2f

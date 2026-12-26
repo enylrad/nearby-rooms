@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -40,8 +43,11 @@ import es.enylrad.nearbyrooms.LinkStatus
 private val STATUS_BADGE_SIZE = 40.dp
 private val ENTRY_CODE_WIDTH = 132.dp
 
+/** Keeps the last room clear of the button that floats over the end of the list. */
+private val ROOM_FOR_THE_BUTTON = 88.dp
+
 /**
- * The start of the sample: the status of the radio, who this phone is and the rooms around.
+ * The start of the sample: the status of the radio, who this phone is, the rooms around and the way to create one.
  * [onAllow] asks the person for what the radio needs, which each platform does its own way.
  */
 @Composable
@@ -51,9 +57,18 @@ internal fun StartScreen(
     onAllow: () -> Unit,
 ) {
     var entryCode by rememberSaveable { mutableStateOf("") }
+    var isCreating by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         modifier = Modifier.imePadding(),
         topBar = { TopAppBar(title = { Text("Nearby rooms") }) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { isCreating = true },
+                // Material hides the text of this button from a screen reader, which reads its icon.
+                icon = { Icon(SampleIcons.plus, contentDescription = CREATE_A_ROOM) },
+                text = { Text(CREATE_A_ROOM) },
+            )
+        },
     ) { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(horizontal = Gap.WIDE).verticalScroll(rememberScrollState()),
@@ -63,9 +78,18 @@ internal fun StartScreen(
             StatusCard(state.status, onRemedy)
             WhoIAm(state.myName, actions::rename, entryCode, onEntryCodeChange = { entryCode = it })
             state.refusal?.let { refusal -> Notice(refusal.text) }
-            state.problem?.let { problem -> ProblemText(problem) }
+            if (!isCreating) state.problem?.let { problem -> ProblemText(problem) }
             RoomsAround(state, onJoin = { found -> actions.join(found, entryCode) }, onCancel = actions::cancelJoin)
+            Spacer(Modifier.height(ROOM_FOR_THE_BUTTON))
         }
+    }
+    if (isCreating) {
+        CreateRoomSheet(
+            suggestedName = roomNameOf(state.myName),
+            problem = state.problem,
+            onCreate = actions::create,
+            onDismiss = { isCreating = false },
+        )
     }
 }
 

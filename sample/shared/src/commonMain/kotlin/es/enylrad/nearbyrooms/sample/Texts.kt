@@ -1,5 +1,6 @@
 package es.enylrad.nearbyrooms.sample
 
+import es.enylrad.nearbyrooms.GuestsReach
 import es.enylrad.nearbyrooms.JoinRefusal
 import es.enylrad.nearbyrooms.LinkStatus
 
@@ -36,3 +37,15 @@ internal val JoinRefusal.text: String
         JoinRefusal.VERSION_MISMATCH -> "That phone has another version of the app or of the library."
         JoinRefusal.UNREACHABLE -> "The host did not answer."
     }
+
+internal val GuestsReach.label: String
+    get() = when (this) {
+        GuestsReach.EVERYONE -> "Everyone"
+        GuestsReach.HOST_ONLY -> "Only the host"
+    }
+
+/** The name a room starts with in the form, which its host can change. */
+internal fun roomNameOf(host: String): String = if (host.isBlank()) "Room" else "$host's room"
+
+/** What the button that opens the form of a new room says, and the title of that form. */
+internal const val CREATE_A_ROOM = "Create a room"
