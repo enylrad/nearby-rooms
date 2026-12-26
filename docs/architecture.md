@@ -59,6 +59,9 @@ The rooms of a phone share its radio, one after another, so their queues run on 
 does one thing at a time. What a room does on leaving comes before what the next one does on starting, also when the
 app gives a scope with several threads. `AnyScopeTest` holds it.
 
+A room that closes drops its queue, with whatever was still waiting in it, and ends everything it had running: the
+phone may be in another room by then. `ClosedRoomTest` holds it.
+
 ## Getting in
 
 Every phone talks to the host, and to nobody else.

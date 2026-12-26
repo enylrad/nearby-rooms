@@ -24,6 +24,10 @@ ones are out, and since when.
 - **A room never has more members than it was created for.** With the door closed, who had left, or had been sent
   away and pardoned, came back even to a room that had filled up meanwhile, and it ended with one member too many.
   Now they are told `FULL`, as anybody is, until a seat is free.
+- **A room that closed is over.** What an app asked of a room right after `leave`, such as a message or sending
+  somebody away, was still done, and reached phones that had already been told the room was closed. And the time a
+  seat waits went on running in the scope of the app after the room had closed. Now a closed room does nothing
+  more, and leaves nothing running.
 - **A room and a search start once the radio is ready.** A room created while a permission was missing or Bluetooth
   was off was never found, and a search begun then never found, even after `status` went back to `READY`: only
   leaving and creating again helped. Now both start by themselves when it does. And a radio that was asked to start

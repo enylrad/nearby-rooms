@@ -3,6 +3,7 @@ package es.enylrad.nearbyrooms
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -20,11 +21,12 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ImplementedByNearbyRooms::class)
 internal abstract class RoomSession(
     protected val link: LingeringLink,
-    protected val scope: CoroutineScope,
+    scope: CoroutineScope,
 ) : Room {
+    /** Where this room does its work: all of it ends with the room, and so does whatever was still to come. */
+    protected val scope = CoroutineScope(scope.coroutineContext + Job(parent = scope.coroutineContext[Job]))
     private val queue = Channel<() -> Unit>(Channel.UNLIMITED)
     private val incoming = Channel<Message>(Channel.UNLIMITED)
-    private val jobs = mutableListOf<Job>()
 
     /** Beats since each phone was last heard. */
     private val silentBeats = mutableMapOf<String, Int>()
@@ -43,7 +45,7 @@ internal abstract class RoomSession(
     override val closedReason: StateFlow<ClosedReason?> = closed.asStateFlow()
 
     fun start() {
-        jobs += scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
                 if (event is LinkEvent.Received && event.bytes.size > MAX_MESSAGE_BYTES) return@collect
                 // Never waits, and says nothing when the room has just closed: the queue is closed with it.
@@ -53,13 +55,13 @@ internal abstract class RoomSession(
                 }
             }
         }
-        jobs += scope.launch {
+        scope.launch {
             while (true) {
                 delay(BEAT_TIME)
                 post(::beat)
             }
         }
-        jobs += scope.launch { for (action in queue) action() }
+        scope.launch { for (action in queue) action() }
         queue.trySend(::onStart)
     }
 
@@ -107,8 +109,9 @@ internal abstract class RoomSession(
         if (closed.value != null) return
         closed.value = reason
         incoming.close()
-        queue.close()
-        jobs.forEach { it.cancel() }
+        // What was asked of this room and not done yet is not done: by now this phone may be in another one.
+        queue.cancel()
+        scope.cancel()
     }
 
     private companion object {
