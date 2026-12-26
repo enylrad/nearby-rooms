@@ -139,6 +139,15 @@ class IosNearbyLinkTest {
     }
 
     @Test
+    fun aStartThatWasRunningAlreadyDoesNotHideOneThatFailed() {
+        listener.onStartFailed(isAlreadyRunning = false)
+
+        listener.onStartFailed(isAlreadyRunning = true)
+
+        assertEquals(LinkStatus.START_FAILED, link.status.value)
+    }
+
+    @Test
     fun askingAgainForTheStatusClearsAFailedStart() {
         listener.onStartFailed(isAlreadyRunning = false)
 

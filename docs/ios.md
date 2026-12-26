@@ -115,6 +115,8 @@ IosNearbyLink.requestPermission { rooms.refreshStatus() }
 | `RADIO_OFF` | Bluetooth is off. |
 | `START_FAILED` | Google's library refused to advertise or to look for others. `refreshStatus()` takes it away. |
 
+A room created while the status was not `READY`, and a search begun then, start by themselves when it is.
+
 Once Bluetooth is allowed, the link hears by itself when it is turned on or off.
 
 ## In a room with Android phones

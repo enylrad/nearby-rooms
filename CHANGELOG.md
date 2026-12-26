@@ -21,6 +21,10 @@ ones are out, and since when.
   right after leaving another could be closed by the `leave` that came before, which ran later. Now what an app asks
   of its rooms is done in the order it was asked. Only `Dispatchers.Unconfined` is refused, when `NearbyRooms` is
   created.
+- **A room and a search start once the radio is ready.** A room created while a permission was missing or Bluetooth
+  was off was never found, and a search begun then never found, even after `status` went back to `READY`: only
+  leaving and creating again helped. Now both start by themselves when it does. And a radio that was asked to start
+  what it was doing already no longer hides a `START_FAILED` that came before.
 
 ## 0.2.0
 

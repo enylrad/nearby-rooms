@@ -36,12 +36,15 @@ public class NearbyRooms(
      * starting. On a dispatcher with several threads nothing else keeps that order.
      */
     private val scope = CoroutineScope(scope.coroutineContext + scope.oneAtATime())
-    private val link = LingeringLink(link, this.scope)
+    private val link = LingeringLink(RestartingLink(link, this.scope), this.scope)
 
     /** The room this phone is in or joining, or the last it was in. */
     private val lastSession = MutableStateFlow<RoomSession?>(null)
 
-    /** Whether rooms can be used now, and what is missing when they can't. */
+    /**
+     * Whether rooms can be used now, and what is missing when they can't. A room created while something was missing,
+     * and a search begun then, start by themselves when it goes back to [LinkStatus.READY].
+     */
     public val status: StateFlow<LinkStatus> = link.status
 
     /** Reads [status] again. Call it after the user answers a permission request, and when the app comes back. */
@@ -50,7 +53,13 @@ public class NearbyRooms(
     }
 
     /** The rooms around, kept up to date while collected. This phone only looks for them while somebody collects. */
-    public val nearby: Flow<List<FoundRoom>> = channelFlow {
+    public val nearby: Flow<List<FoundRoom>> = roomsAround()
+
+    /**
+     * A function, so that `link` is the one of this class. Where a property is given its value it is the one this
+     * class was made with, which starts nothing again.
+     */
+    private fun roomsAround(): Flow<List<FoundRoom>> = channelFlow {
         val rooms = linkedMapOf<String, FoundRoom>()
         launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
