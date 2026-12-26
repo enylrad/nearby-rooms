@@ -128,8 +128,10 @@ internal class Door(
         // send the list to everyone again.
         if (connections.isGreeted(endpointId)) return Answer.Ignore
         val isReturning = profile.id in memberKeys
-        // Every member knows the ids of the others, so only the key says that a phone is the one that left.
-        val isImpostor = profile.id == host.id || (isReturning && memberKeys[profile.id] != profile.key)
+        // Every member knows the ids of the others, so only the key says that a phone is the one that left. An empty
+        // one says nothing: any phone can bring none.
+        val provesTheSeatIsTheirs = profile.key.isNotEmpty() && memberKeys[profile.id] == profile.key
+        val isImpostor = profile.id == host.id || (isReturning && !provesTheSeatIsTheirs)
         if (isImpostor || !profile.fitsInARoom()) return Answer.HangUp
         val refusal = refusalOf(hello, isReturning) ?: return seat(endpointId, profile)
         return Answer.Refuse(refusal)

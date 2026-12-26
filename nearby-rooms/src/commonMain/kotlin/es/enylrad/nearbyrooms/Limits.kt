@@ -32,6 +32,11 @@ internal fun requireFitsInARoom(profile: Profile) {
     require(keyLength <= MAX_ID_LENGTH) { "A profile key has $MAX_ID_LENGTH characters at most, not $keyLength" }
 }
 
+/** Refuses a guest with no key: a host takes an empty one as proof of nothing, so they could never come back. */
+internal fun requireAKey(guest: Profile) {
+    require(guest.key.isNotEmpty()) { "A guest has a key: with none, no host gives them their seat back after a drop" }
+}
+
 /** Refuses a message that the phones it is for would not read. */
 internal fun requireFitsInAMessage(text: Envelope.Text): Envelope.Text {
     val size = text.encode().size

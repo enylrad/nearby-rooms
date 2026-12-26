@@ -23,9 +23,9 @@ import kotlin.time.Duration.Companion.seconds
 class NearbyRoomsTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
-    private val leo = Profile(id = "leo", name = "Leo")
-    private val eva = Profile(id = "eva", name = "Eva")
-    private val max = Profile(id = "max", name = "Max")
+    private val leo = Profile(id = "leo", name = "Leo", key = "only Leo's phone knows")
+    private val eva = Profile(id = "eva", name = "Eva", key = "only Eva's phone knows")
+    private val max = Profile(id = "max", name = "Max", key = "only Max's phone knows")
 
     @Test
     fun aGuestFindsTheRoomJoinsAndTalksWithTheHost() = runTest {

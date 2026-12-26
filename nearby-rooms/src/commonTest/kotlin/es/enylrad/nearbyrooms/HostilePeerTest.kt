@@ -22,7 +22,10 @@ class HostilePeerTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
     private val leo = Profile(id = "leo", name = "Leo", key = "only Leo's phone knows")
-    private val eva = Profile(id = "eva", name = "Eva")
+    private val eva = Profile(id = "eva", name = "Eva", key = "only Eva's phone knows")
+
+    /** What a phone says whose app gives it no key, as an app with an older version of the library can. */
+    private val keyless = Profile(id = "max", name = "Max")
 
     @Test
     fun nobodyTakesTheHostsPlace() = runTest {
@@ -50,6 +53,36 @@ class HostilePeerTest {
 
         assertNull(leoRoom.closedReason.value)
         assertEquals(listOf("ana", "leo", "eva"), host.members.value.filter { it.isConnected }.map { it.id })
+    }
+
+    @Test
+    fun nobodyTakesTheSeatOfAGuestWhoBroughtNoKey() = runTest {
+        val host = hostedRoom()
+        val keylessPhone = stranger().apply { sendHello(keyless) }
+        runCurrent()
+
+        val impostor = stranger().apply { sendHello(keyless) }
+        runCurrent()
+
+        assertFalse(impostor.isConnected())
+        assertTrue(keylessPhone.isConnected())
+        assertEquals(listOf("ana", "max"), host.members.value.map { it.id })
+    }
+
+    @Test
+    fun aSeatThatWaitsForAGuestWhoBroughtNoKeyIsGivenToNobody() = runTest {
+        val host = hostedRoom()
+        val keylessPhone = stranger().apply { sendHello(keyless) }
+        runCurrent()
+        host.lock()
+        network.cut(keylessPhone)
+        runCurrent()
+
+        val comer = stranger().apply { sendHello(keyless) }
+        runCurrent()
+
+        assertFalse(comer.isConnected())
+        assertEquals(listOf(Member("max", "Max", isHost = false, isConnected = false)), host.members.value.drop(1))
     }
 
     @Test

@@ -17,9 +17,9 @@ class SeatHoldTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
     private val leo = Profile(id = "leo", name = "Leo", key = "only Leo's phone knows")
-    private val eva = Profile(id = "eva", name = "Eva")
-    private val max = Profile(id = "max", name = "Max")
-    private val zoe = Profile(id = "zoe", name = "Zoe")
+    private val eva = Profile(id = "eva", name = "Eva", key = "only Eva's phone knows")
+    private val max = Profile(id = "max", name = "Max", key = "only Max's phone knows")
+    private val zoe = Profile(id = "zoe", name = "Zoe", key = "only Zoe's phone knows")
 
     @Test
     fun aMemberWhoDropsWithTheDoorOpenComesBackToTheirSeat() = runTest {

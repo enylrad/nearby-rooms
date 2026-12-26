@@ -14,7 +14,7 @@ class EntryCodeTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
     private val leo = Profile(id = "leo", name = "Leo", key = "only Leo's phone knows")
-    private val eva = Profile(id = "eva", name = "Eva")
+    private val eva = Profile(id = "eva", name = "Eva", key = "only Eva's phone knows")
 
     @Test
     fun onlyWhoBringsTheCodeComesIn() = runTest {

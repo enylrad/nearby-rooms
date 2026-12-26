@@ -8,7 +8,9 @@ import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 /**
  * Who you are in a room, where the others see you as [name]. Keep the same [id] across sessions, so that you can come
  * back after a drop. Everyone in the room gets to know it, so what proves that a phone coming back is yours is [key]:
- * only the host ever sees it. Keep it across sessions too, and make it impossible to guess.
+ * only the host ever sees it. Keep it across sessions too, and make it impossible to guess. An empty one proves
+ * nothing: a host gives no seat back for it, and [NearbyRooms.join] refuses a guest without one. The host of a room
+ * needs none: nobody takes its place.
  *
  * A room takes an [id] of 1 to 64 characters, a [key] of 64 at most and a [name] of 40 at most: [NearbyRooms.create]
  * and [NearbyRooms.join] refuse any other, and a host hangs up on a phone that says one anyway.

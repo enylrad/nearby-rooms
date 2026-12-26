@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 class LimitsTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
-    private val leo = Profile(id = "leo", name = "Leo")
+    private val leo = Profile(id = "leo", name = "Leo", key = "only Leo's phone knows")
 
     @Test
     fun aRoomTakesFromTwoToFortyEightMembers() = runTest {
@@ -69,6 +69,18 @@ class LimitsTest {
     }
 
     @Test
+    fun aGuestWithoutAKeyIsRefusedWhenItJoins() = runTest {
+        phone().create(name = "Room", me = ana, maxMembers = 4)
+        val guest = phone()
+        val found = guest.nearby.first { it.isNotEmpty() }.single()
+
+        assertFailsWith<IllegalArgumentException> { guest.join(found, Profile(id = "leo", name = "Leo")) }
+
+        assertEquals(0, currentTime)
+        assertIs<JoinResult.Joined>(guest.join(found, leo))
+    }
+
+    @Test
     fun aMessageThatNoPhoneWouldReadIsRefusedWhenItIsSent() = runTest {
         val host = phone().create(name = "Room", me = ana, maxMembers = 4)
         val guestPhone = phone()
@@ -117,7 +129,7 @@ class LimitsTest {
 
         assertEquals(JoinResult.Refused(JoinRefusal.KICKED), rooms.join(found, leo))
         network.mute(hostLink)
-        val joining = launch { rooms.join(found, Profile(id = "eva", name = "Eva")) }
+        val joining = launch { rooms.join(found, leo.copy(id = "eva")) }
         runCurrent()
         assertFailsWith<IllegalStateException> { rooms.create(name = "Room", me = leo, maxMembers = 4) }
 
