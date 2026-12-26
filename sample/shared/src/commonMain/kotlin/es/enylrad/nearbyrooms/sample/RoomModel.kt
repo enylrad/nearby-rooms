@@ -11,6 +11,27 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** What a person asks for in a room. What only a host can do does nothing for a guest. */
+internal interface RoomActions {
+    /** Sends [text] to everyone in the room, or only to the member whose id is [toId]. */
+    fun send(
+        text: String,
+        toId: String? = null,
+    )
+
+    /** Closes the door. */
+    fun lock()
+
+    /** Forgets everyone who has left the room. */
+    fun forgetLeavers()
+
+    /** Sends [member] away. */
+    fun kick(member: Member)
+
+    /** Lets [member], who was sent away, join again. */
+    fun pardon(member: Member)
+}
+
 /**
  * A room this phone is in, with no screen: it keeps [state] up to date, and each of its functions is something a
  * person asks for in it. What only a host can do does nothing for a guest. Once the room closes it stays as it was,
@@ -21,7 +42,7 @@ import kotlinx.coroutines.launch
 internal class RoomModel(
     private val room: Room,
     scope: CoroutineScope,
-) {
+) : RoomActions {
     private val mutableState = MutableStateFlow(
         RoomState(name = room.name, myId = room.myId, isHost = room is HostedRoom, members = room.members.value),
     )
@@ -35,33 +56,28 @@ internal class RoomModel(
         scope.launch { room.closedReason.collect { reason -> mutableState.update { it.copy(closedReason = reason) } } }
     }
 
-    /** Sends [text] to everyone in the room, or only to the member whose id is [toId]. */
-    fun send(
+    override fun send(
         text: String,
-        toId: String? = null,
+        toId: String?,
     ) {
         orProblem(::tellProblem) { room.send(text, toId) } ?: return
         val sent = Message(senderId = room.myId, text = text)
         mutableState.update { it.copy(messages = it.messages + sent) }
     }
 
-    /** Closes the door. */
-    fun lock() = asHost {
+    override fun lock() = asHost {
         lock()
         mutableState.update { it.copy(isLocked = true) }
     }
 
-    /** Forgets everyone who has left the room. */
-    fun forgetLeavers() = asHost { forgetLeavers() }
+    override fun forgetLeavers() = asHost { forgetLeavers() }
 
-    /** Sends [member] away. */
-    fun kick(member: Member) = asHost {
+    override fun kick(member: Member) = asHost {
         kick(member.id)
         mutableState.update { it.copy(sentAway = it.sentAway.without(member) + member) }
     }
 
-    /** Lets [member], who was sent away, join again. */
-    fun pardon(member: Member) = asHost {
+    override fun pardon(member: Member) = asHost {
         pardon(member.id)
         mutableState.update { it.copy(sentAway = it.sentAway.without(member)) }
     }

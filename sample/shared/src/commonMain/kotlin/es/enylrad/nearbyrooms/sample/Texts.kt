@@ -1,5 +1,6 @@
 package es.enylrad.nearbyrooms.sample
 
+import es.enylrad.nearbyrooms.ClosedReason
 import es.enylrad.nearbyrooms.GuestsReach
 import es.enylrad.nearbyrooms.JoinRefusal
 import es.enylrad.nearbyrooms.LinkStatus
@@ -36,6 +37,27 @@ internal val JoinRefusal.text: String
         JoinRefusal.KICKED -> "The host sent you away from that room."
         JoinRefusal.VERSION_MISMATCH -> "That phone has another version of the app or of the library."
         JoinRefusal.UNREACHABLE -> "The host did not answer."
+    }
+
+internal val ClosedReason.text: String
+    get() = when (this) {
+        ClosedReason.LEFT -> "You left the room."
+        ClosedReason.HOST_LEFT -> "The host left, and the room closed for everyone."
+        ClosedReason.KICKED -> "The host sent you away."
+        ClosedReason.CONNECTION_LOST -> "The host is out of reach."
+    }
+
+/** What this phone is in a room and how the room is, under its name. A guest is not told whether the door is open. */
+internal val RoomState.summary: String
+    get() {
+        val role = if (isHost) "You host it" else "You are a guest"
+        val door = when {
+            closedReason != null -> "the room is closed"
+            !isHost -> null
+            isLocked -> "the door is closed"
+            else -> "the door is open"
+        }
+        return listOfNotNull(role, door).joinToString(separator = " · ")
     }
 
 internal val GuestsReach.label: String
