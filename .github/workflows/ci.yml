@@ -80,6 +80,10 @@ jobs:
       # Only a Mac reads Objective-C headers, so no other check builds this module.
       - name: The bindings to Google Nearby Connections
         run: ./gradlew :nearby-rooms-ios-radio:assemble
+      # What Xcode gets of the sample. Its app is not built here: with Google's package,
+      # which has to be downloaded and compiled, the job would take about twice as long.
+      - name: The framework of the sample
+        run: ./gradlew :sample:ios:linkDebugFrameworkIosSimulatorArm64
       # What .github/workflows/release.yml would upload, built the same way but kept on this machine and not signed.
       # A file missing from an artifact is seen here, in the pull request, and not on the day of a release.
       - name: What would be published

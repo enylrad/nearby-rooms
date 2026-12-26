@@ -44,6 +44,10 @@ gradlePlugin {
             id = "buildlogic.sample.android"
             implementationClass = "buildlogic.SampleAndroidConventionPlugin"
         }
+        register("sampleIos") {
+            id = "buildlogic.sample.ios"
+            implementationClass = "buildlogic.SampleIosConventionPlugin"
+        }
         register("sampleShared") {
             id = "buildlogic.sample.shared"
             implementationClass = "buildlogic.SampleSharedConventionPlugin"

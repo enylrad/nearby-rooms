@@ -28,4 +28,5 @@ rootProject.name = "nearby-rooms-build"
 include(":nearby-rooms")
 include(":nearby-rooms-ios-radio")
 include(":sample:android")
+include(":sample:ios")
 include(":sample:shared")

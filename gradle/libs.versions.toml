@@ -62,4 +62,5 @@ maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPubli
 buildlogic-ios-library = { id = "buildlogic.ios.library" }
 buildlogic-kmp-library = { id = "buildlogic.kmp.library" }
 buildlogic-sample-android = { id = "buildlogic.sample.android" }
+buildlogic-sample-ios = { id = "buildlogic.sample.ios" }
 buildlogic-sample-shared = { id = "buildlogic.sample.shared" }
