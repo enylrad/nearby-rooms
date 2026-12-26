@@ -40,5 +40,13 @@ gradlePlugin {
             id = "buildlogic.kmp.library"
             implementationClass = "buildlogic.KmpLibraryConventionPlugin"
         }
+        register("sampleAndroid") {
+            id = "buildlogic.sample.android"
+            implementationClass = "buildlogic.SampleAndroidConventionPlugin"
+        }
+        register("sampleShared") {
+            id = "buildlogic.sample.shared"
+            implementationClass = "buildlogic.SampleSharedConventionPlugin"
+        }
     }
 }

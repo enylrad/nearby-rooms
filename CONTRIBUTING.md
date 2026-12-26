@@ -24,3 +24,6 @@ git config core.hooksPath .githooks
 
 It needs the Android SDK and Node.js, for the checks of the commit messages. The iOS tests need a Mac:
 `./gradlew iosSimulatorArm64Test`.
+
+`./gradlew :sample:android:installDebug` puts [the sample](sample/README.md) on a phone, to try a change between real
+ones.

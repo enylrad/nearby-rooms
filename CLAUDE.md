@@ -24,6 +24,8 @@ The rules that hold in any repository of the owner (working together, code, test
   `docs/adr/`.
 - **detekt has to be able to compile the code**, or `check` fails. It knows no compiler plugin, so it can't see what
   one generates: serialize with `Json.encodeToString<T>(value)`, and not with `T.serializer()`.
+- **`sample/` is an app that uses the library**, to try it between real phones: see its
+  [README](sample/README.md). It is never published, and the library knows nothing of it either.
 - **The radio is the only part that touches a platform**: it is a `NearbyLink`. Rooms, members and messages are common
   code, tested with `InMemoryNetwork`.
 - **`nearby-rooms-ios-radio` is only built on a Mac.** It is bound to the Objective-C headers of Google Nearby
