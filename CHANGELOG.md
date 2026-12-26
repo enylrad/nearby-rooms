@@ -17,6 +17,10 @@ ones are out, and since when.
   empty `key` with an `IllegalArgumentException`, since no host would give that guest their seat back. Give each
   phone one, made once and kept. The host of a room needs none. The phones of this version still meet the ones of
   0.2.0.
+- **Any scope will do**, also one with several threads, such as `Dispatchers.Default`. On one of those, a room created
+  right after leaving another could be closed by the `leave` that came before, which ran later. Now what an app asks
+  of its rooms is done in the order it was asked. Only `Dispatchers.Unconfined` is refused, when `NearbyRooms` is
+  created.
 
 ## 0.2.0
 

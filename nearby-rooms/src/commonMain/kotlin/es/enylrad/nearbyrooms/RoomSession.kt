@@ -46,7 +46,8 @@ internal abstract class RoomSession(
         jobs += scope.launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
                 if (event is LinkEvent.Received && event.bytes.size > MAX_MESSAGE_BYTES) return@collect
-                queue.send {
+                // Never waits, and says nothing when the room has just closed: the queue is closed with it.
+                queue.trySend {
                     silentBeats.remove(event.endpointId)
                     onLinkEvent(event)
                 }
