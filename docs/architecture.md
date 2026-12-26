@@ -38,8 +38,9 @@ flowchart TB
   for others, connects, sends and hangs up. No call waits: what comes of it arrives later as a `LinkEvent`.
 - **Google's part is the radio**: finding the phones, the connection, and the choice between Bluetooth and Wi-Fi.
   Nothing of Google's is in the common code, and on iOS nothing of it is in `nearby-rooms` at all.
-- **On iOS the link still decides**: whom to accept, the status and the permission. `NearbyRadio` is where
-  `nearby-rooms` ends, and a radio only passes on.
+- **On both platforms the link decides**: whom to accept, the status and the permission. A radio only passes on.
+- **On Android the radio is inside**: `PlayServicesRadio`, which an app never sees. On iOS `NearbyRadio` is public,
+  and where `nearby-rooms` ends.
 - **The radio is the one of `nearby-rooms-ios-radio`, unless the app writes its own.** It is in Kotlin, calls the
   Objective-C layer under Google's Swift ([why](adr/0002-ios-radio-over-googles-objective-c.md)) and is a module of
   its own ([why](adr/0003-the-radio-of-ios-is-a-module-of-its-own.md)).
