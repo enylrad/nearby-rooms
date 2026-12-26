@@ -28,6 +28,11 @@ secrets.properties
 google-services.json
 *service-account*.json
 
+# Xcode: what it builds, what each person opens, and who signs the sample
+DerivedData/
+xcuserdata/
+Local.xcconfig
+
 # Android Studio regenerates its settings from Gradle
 *.iml
 .idea/*

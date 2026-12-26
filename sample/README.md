@@ -7,12 +7,16 @@ nothing of it reaches an app that uses the library.
 | --- | --- |
 | `shared/` | The screens, in Compose Multiplatform, and what they show. The same code on every platform |
 | `android/` | The Android app: one activity that shows the shared screens |
+| `ios/` | The framework that Xcode gets: the shared screens over the radio of iOS. Only a Mac builds it |
+| `iosApp/` | The app for iPhone and iPad: the Xcode project, with Google's package and one Swift file |
 
 It finds the rooms around, creates one with each of its rules and joins one. Inside a room it talks, to everyone or to
-one member, and does what a host can: close the door, send a guest away and let them back, forget who left. The app of
-the iPhone comes after.
+one member, and does what a host can: close the door, send a guest away and let them back, forget who left. A phone of
+each platform can be in the same room.
 
 ## Running it
+
+### On Android
 
 On a phone or an emulator with Android 8 or later:
 
@@ -22,6 +26,23 @@ On a phone or an emulator with Android 8 or later:
 
 An emulator has no radio that reaches another phone: it shows the screens, and a room with nobody else in it. Rooms
 need two real phones.
+
+### On an iPhone or an iPad
+
+On a Mac with Xcode, for iOS 15 or later: open `sample/iosApp/iosApp.xcodeproj` and run `iosApp`. The first time, Xcode
+downloads and builds Google's package, which takes some minutes. The simulator needs nothing else, and is as alone as
+an emulator.
+
+A real device needs somebody to sign the app. Write who in `sample/iosApp/Configuration/Local.xcconfig`, which git
+ignores, and not in Xcode, which would write it in the project:
+
+```
+DEVELOPMENT_TEAM = <the ID of your team>
+```
+
+Apple gives an identifier to one team only. With another team, change it in `Config.xcconfig`, and with it the Bonjour
+type in `Info.plist`: [how](../docs/ios.md#3-declare-what-ios-asks-for). It is the service ID too, so the Android app
+needs the same `applicationId`, or the two never meet.
 
 ## What is particular here
 
@@ -33,9 +54,11 @@ need two real phones.
   what the screens show. Their tests try them with `InMemoryNetwork`, with no phone and no screen, as an app can try
   its own.
 - **A screen only draws.** Each one takes what it shows and what a person can ask for, so its previews need no room.
-- **The rooms outlive a screen.** Android keeps them in its `Application`: turning the phone, or going to another app,
-  leaves no room. Closing the app does.
+- **The rooms outlive a screen.** Android keeps them in its `Application`, and iOS beside the function that makes its
+  screen: turning the phone, or going to another app, leaves no room. Closing the app does. iOS stops an app that is
+  behind, though, so the others may see its phone drop until it comes back.
 - **A phone makes up who it is once**: an id and a key, kept, since a room gives a seat back only to the same ones. Its
   name starts as the model of the phone, and a change at the start lasts until the app closes.
+  Android leaves both out of its backups. iOS doesn't: a backup restored on another device makes two with the same id.
 - **It has no `api/` folder and no KDoc on everything**: it promises nothing to anybody. Its code keeps every other
   rule.
