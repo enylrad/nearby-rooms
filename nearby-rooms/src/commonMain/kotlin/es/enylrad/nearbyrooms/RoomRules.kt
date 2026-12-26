@@ -17,6 +17,7 @@ public class RoomRules private constructor(
     /**
      * Whether a guest who left a room with the door closed can come back to it, as who they were. They are off the
      * list of members meanwhile, and [HostedRoom.forgetLeavers] ends it for those who are out. It is true unless said.
+     * Their seat does not wait for them: if the room is full by then, they are told [JoinRefusal.FULL].
      *
      * A guest who only loses the connection comes back whatever this says, and so does one whose phone has version
      * 0.1.0 of the library, which says no goodbye.

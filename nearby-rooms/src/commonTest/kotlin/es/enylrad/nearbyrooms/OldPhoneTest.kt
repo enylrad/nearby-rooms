@@ -212,6 +212,29 @@ class OldPhoneTest {
     }
 
     @Test
+    fun anOldGuestThatIsPardonedIsToldTheRoomIsFullWhileItsSeatIsTaken() = runTest {
+        val host = hostedRoom(maxMembers = 2)
+        val oldGuest = oldGuest()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+        host.kick("leo")
+        runCurrent()
+        network.cut(oldGuest.link)
+        oldGuest.heard()
+        oldGuest().say(HELLO_OF_EVA)
+        runCurrent()
+        host.lock()
+
+        host.pardon("leo")
+        oldGuest.connectTo(FIRST_PHONE)
+        runCurrent()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+
+        assertEquals(listOf("""{"type":"refused","reason":"FULL"}"""), oldGuest.heard())
+    }
+
+    @Test
     fun anOldGuestIsToldTheDoorIsClosedWhereACodeIsAskedFor() = runTest {
         val rules = RoomRules { entryCode = "blue fox" }
         val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4, rules = rules).also { runCurrent() }

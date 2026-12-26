@@ -21,6 +21,9 @@ ones are out, and since when.
   right after leaving another could be closed by the `leave` that came before, which ran later. Now what an app asks
   of its rooms is done in the order it was asked. Only `Dispatchers.Unconfined` is refused, when `NearbyRooms` is
   created.
+- **A room never has more members than it was created for.** With the door closed, who had left, or had been sent
+  away and pardoned, came back even to a room that had filled up meanwhile, and it ended with one member too many.
+  Now they are told `FULL`, as anybody is, until a seat is free.
 - **A room and a search start once the radio is ready.** A room created while a permission was missing or Bluetooth
   was off was never found, and a search begun then never found, even after `status` went back to `READY`: only
   leaving and creating again helped. Now both start by themselves when it does. And a radio that was asked to start

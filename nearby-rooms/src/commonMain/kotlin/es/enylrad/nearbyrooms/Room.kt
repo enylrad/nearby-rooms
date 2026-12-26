@@ -126,8 +126,8 @@ public interface HostedRoom : Room {
 
     /**
      * Undoes a [kick]: the member can join again. It doesn't bring them back, nor tell them. With the door closed they
-     * come back as who they were, if they were in the room when they were sent away. It does nothing for an id that
-     * was not sent away.
+     * come back as who they were, if they were in the room when they were sent away and it has a seat free: the one
+     * they had may be somebody else's by then. It does nothing for an id that was not sent away.
      */
     public fun pardon(memberId: String)
 }
