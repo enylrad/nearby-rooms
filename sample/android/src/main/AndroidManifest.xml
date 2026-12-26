@@ -5,6 +5,7 @@
     <!-- Nothing the sample keeps is worth a copy: a room lasts while its phones are together. Android 12 and later
          read it in data_extraction_rules.xml, and the ones before in the two other attributes. -->
     <application
+        android:name=".SampleApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"

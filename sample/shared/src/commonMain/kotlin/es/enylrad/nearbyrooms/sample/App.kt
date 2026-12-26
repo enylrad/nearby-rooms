@@ -1,25 +1,34 @@
 package es.enylrad.nearbyrooms.sample
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 
-/** The whole sample, the same on every platform. */
+/**
+ * The whole sample, the same on every platform: the start, or the room this phone is in. [onAllow] asks the person
+ * for what the radio needs, which each platform does its own way.
+ */
 @Composable
-fun App() {
+fun App(
+    session: SampleSession,
+    onAllow: () -> Unit,
+) {
     SampleTheme {
-        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
-            Text(text = "Nearby rooms", style = MaterialTheme.typography.headlineMedium)
+        val room by session.model.room.collectAsState()
+        val shownRoom = room
+        if (shownRoom == null) {
+            val state by session.model.state.collectAsState()
+            StartScreen(state, session.model, onAllow)
+        } else {
+            val state by shownRoom.state.collectAsState()
+            RoomScreen(state, shownRoom, onBack = session.model::backToStart)
         }
     }
 }
@@ -30,10 +39,4 @@ fun SampleTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
         Surface(modifier = Modifier.fillMaxSize(), content = content)
     }
-}
-
-@PreviewLightDark
-@Composable
-private fun AppPreview() {
-    App()
 }
