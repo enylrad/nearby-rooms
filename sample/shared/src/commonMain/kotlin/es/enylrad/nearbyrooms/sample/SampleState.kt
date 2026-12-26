@@ -6,6 +6,7 @@ import es.enylrad.nearbyrooms.GuestsReach
 import es.enylrad.nearbyrooms.JoinRefusal
 import es.enylrad.nearbyrooms.LinkStatus
 import es.enylrad.nearbyrooms.Member
+import es.enylrad.nearbyrooms.Message
 import kotlin.time.Duration
 
 /**
@@ -22,13 +23,20 @@ internal data class SampleState(
     val problem: String? = null,
 )
 
-/** What a room shows: who is in it, and why this phone no longer is once it closes. */
+/**
+ * What a room shows. [messages] has what this phone sent among what it received. The library tells neither
+ * [isLocked] nor who was [sentAway]: a host keeps both from what it did. [problem] is as in [SampleState].
+ */
 internal data class RoomState(
     val name: String,
     val myId: String,
     val isHost: Boolean,
     val members: List<Member>,
+    val messages: List<Message> = emptyList(),
+    val isLocked: Boolean = false,
+    val sentAway: List<Member> = emptyList(),
     val closedReason: ClosedReason? = null,
+    val problem: String? = null,
 )
 
 /** A room to create, as a person fills it in: every rule starts as in a room created without rules. */
