@@ -19,6 +19,27 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 
+/** What a person asks for at the start of the sample. */
+internal interface StartActions {
+    /** Reads the status of the radio again: after the answer to a permission request, and when the app comes back. */
+    fun refreshStatus()
+
+    /** The name the others will see this phone by, in the next room it creates or joins. */
+    fun rename(name: String)
+
+    /** Opens the room of [draft] with this phone as its host, or says in [SampleState.problem] why it can't. */
+    fun create(draft: RoomDraft)
+
+    /** Asks the host of [found] to let this phone in. Asking again while an answer is awaited does nothing. */
+    fun join(
+        found: FoundRoom,
+        entryCode: String = "",
+    )
+
+    /** Stops waiting for the answer of the room this phone asked to come into. */
+    fun cancelJoin()
+}
+
 /**
  * What the sample does with the library, with no screen: it keeps [state] and [room] up to date, and each of its
  * functions is something a person asks for. A screen shows the ones and calls the others.
@@ -34,7 +55,7 @@ internal class SampleModel(
     private val rooms: NearbyRooms,
     private val me: Profile,
     private val scope: CoroutineScope,
-) {
+) : StartActions {
     private val mutableState = MutableStateFlow(SampleState(status = rooms.status.value, myName = me.name))
     val state: StateFlow<SampleState> = mutableState.asStateFlow()
 
@@ -59,18 +80,15 @@ internal class SampleModel(
         }
     }
 
-    /** Reads the status of the radio again: after the answer to a permission request, and when the app comes back. */
-    fun refreshStatus() {
+    override fun refreshStatus() {
         rooms.refreshStatus()
     }
 
-    /** The name the others will see this phone by, in the next room it creates or joins. */
-    fun rename(name: String) {
+    override fun rename(name: String) {
         mutableState.update { it.copy(myName = name) }
     }
 
-    /** Opens the room of [draft] with this phone as its host, or says in [SampleState.problem] why it can't. */
-    fun create(draft: RoomDraft) {
+    override fun create(draft: RoomDraft) {
         val created = orProblem(::tellProblem) {
             val rules = RoomRules {
                 leaversMayReturn = draft.leaversMayReturn
@@ -83,10 +101,9 @@ internal class SampleModel(
         created?.let(::enter)
     }
 
-    /** Asks the host of [found] to let this phone in. Asking again while an answer is awaited does nothing. */
-    fun join(
+    override fun join(
         found: FoundRoom,
-        entryCode: String = "",
+        entryCode: String,
     ) {
         if (joining?.isActive == true) return
         mutableState.update { it.copy(joining = found, refusal = null) }
@@ -98,8 +115,7 @@ internal class SampleModel(
         }
     }
 
-    /** Stops waiting for the answer of the room this phone asked to come into. */
-    fun cancelJoin() {
+    override fun cancelJoin() {
         joining?.cancel()
         mutableState.update { it.copy(joining = null) }
     }

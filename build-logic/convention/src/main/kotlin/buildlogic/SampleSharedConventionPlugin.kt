@@ -18,6 +18,8 @@ class SampleSharedConventionPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
 
         extensions.configure<KotlinMultiplatformExtension> {
+            // The bar at the top of a screen and the sheet that comes up from below are still experimental in Material.
+            sourceSets.configureEach { languageSettings.optIn("androidx.compose.material3.ExperimentalMaterial3Api") }
             sourceSets.commonMain.dependencies {
                 implementation(libs.lib("compose-runtime"))
                 implementation(libs.lib("compose-foundation"))
