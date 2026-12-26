@@ -43,6 +43,10 @@ give their seat a time to wait. With the door closed:
 | Who was sent away with `kick` | is told `KICKED` | is told `KICKED` |
 | Who was sent away, after `pardon(id)` | comes back, as who they were | comes back, as who they were |
 
+The seat of who drops waits for them. The seat of who left, or was sent away, does not: it is free for whoever the
+room lets in. Behind a closed door that is only another of them, so they come back unless the room is full by then,
+and are told `FULL` if it is.
+
 ### A seat that waits with the door open
 
 A room that never closes its door, or closes it late, loses whoever drops: a phone that falls asleep comes back as

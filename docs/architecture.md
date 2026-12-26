@@ -84,11 +84,12 @@ The host answers the first of these that holds:
 
 1. Another version of the library or of the app: `VERSION_MISMATCH`.
 2. A member who was sent away: `KICKED`.
-3. Somebody with a seat to come back to: that seat, whatever comes below. It is who dropped with the door closed, and
-   who left with it closed where [the rules](rooms-for-each-situation.md) let them return. It is also who dropped
-   with the door open, while those rules make their seat wait.
-4. The door is closed, or the room asks for a code and `hello` brings none or another: `LOCKED`.
-5. The room is full, and no seat is waiting for who dropped with the door open: `FULL`. If one is, the newcomer gets
+3. Somebody whose seat waits for them: that seat, whatever comes below. It is who dropped with the door closed, and
+   who dropped with it open while [the rules](rooms-for-each-situation.md) make their seat wait.
+4. Somebody new, when the door is closed, or the room asks for a code and `hello` brings none or another: `LOCKED`.
+   Who left with the door closed is not new where those rules let them return, nor is who was sent away from behind
+   it and pardoned.
+5. The room is full, and no seat is waiting for who dropped with the door open: `FULL`. If one is, who comes gets
    the one that has waited longest.
 
 And it says nothing, and hangs up, to a phone that does not behave as a guest: see

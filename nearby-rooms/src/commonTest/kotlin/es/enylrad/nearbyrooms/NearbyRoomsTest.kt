@@ -186,6 +186,27 @@ class NearbyRoomsTest {
     }
 
     @Test
+    fun aMemberPardonedBehindAClosedDoorStaysOutWhileTheirSeatIsTaken() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 2)
+        val leoPhone = phone().apply { joined(leo) }
+        host.kick("leo")
+        runCurrent()
+        val evaRoom = phone().joined(eva)
+        host.lock()
+
+        host.pardon("leo")
+
+        assertEquals(JoinResult.Refused(JoinRefusal.FULL), leoPhone.joinFirst(leo))
+        assertEquals(listOf("ana", "eva"), host.members.value.map { it.id })
+        // Once there is a seat, it is theirs before it is of who left it.
+        evaRoom.leave()
+        runCurrent()
+        leoPhone.joined(leo)
+        assertEquals(JoinResult.Refused(JoinRefusal.FULL), phone().joinFirst(eva))
+        assertEquals(listOf("ana", "leo"), host.members.value.map { it.id })
+    }
+
+    @Test
     fun theHostCanNotSendItselfAway() = runTest {
         val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
         val leoRoom = phone().joined(leo)

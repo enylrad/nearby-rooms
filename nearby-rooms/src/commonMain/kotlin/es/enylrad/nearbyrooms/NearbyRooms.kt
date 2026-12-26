@@ -200,7 +200,10 @@ public sealed interface JoinResult {
 /** Why a phone could not join a room. */
 @Serializable
 public enum class JoinRefusal {
-    /** The room already has all the members it was created for. */
+    /**
+     * The room already has all the members it was created for. Also for who left a room with the door closed, or
+     * was let back into it, when their seat is somebody else's by now.
+     */
     FULL,
 
     /**
