@@ -103,11 +103,15 @@ public class AndroidNearbyLink(
         sharedEvents.tryEmit(event)
     }
 
-    /** A missing permission or a radio that is off says more than the failure they cause. */
+    /**
+     * A missing permission or a radio that is off says more than the failure they cause. A radio that was doing it
+     * already has not failed, and says nothing of another start that did: its answer leaves the status as it is.
+     */
     private fun onStartFailed(failure: Exception) {
         val isAlreadyRunning = (failure as? ApiException)?.statusCode in ALREADY_RUNNING
+        if (isAlreadyRunning) return
         val status = currentStatus()
-        linkStatus.value = if (status == LinkStatus.READY && !isAlreadyRunning) LinkStatus.START_FAILED else status
+        linkStatus.value = if (status == LinkStatus.READY) LinkStatus.START_FAILED else status
     }
 
     private fun currentStatus(): LinkStatus {

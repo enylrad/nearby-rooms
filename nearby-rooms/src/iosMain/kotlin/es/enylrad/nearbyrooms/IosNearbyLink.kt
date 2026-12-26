@@ -124,10 +124,14 @@ public class IosNearbyLink internal constructor(
             bytes: NSData,
         ) = emit(LinkEvent.Received(endpointId, bytes.toByteArray()))
 
-        /** A missing permission or a radio that is off says more than the failure they cause. */
+        /**
+         * A missing permission or a radio that is off says more than the failure they cause. A radio that was doing it
+         * already has not failed, and says nothing of another start that did: its answer leaves the status as it is.
+         */
         override fun onStartFailed(isAlreadyRunning: Boolean) {
+            if (isAlreadyRunning) return
             val status = bluetooth.status()
-            linkStatus.value = if (status == LinkStatus.READY && !isAlreadyRunning) LinkStatus.START_FAILED else status
+            linkStatus.value = if (status == LinkStatus.READY) LinkStatus.START_FAILED else status
         }
     }
 
