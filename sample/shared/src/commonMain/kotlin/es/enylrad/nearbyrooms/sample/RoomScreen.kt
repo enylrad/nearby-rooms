@@ -1,9 +1,12 @@
 package es.enylrad.nearbyrooms.sample
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -11,6 +14,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,10 +28,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import es.enylrad.nearbyrooms.ClosedReason
 import es.enylrad.nearbyrooms.Member
+import es.enylrad.nearbyrooms.Message
+
+/** How much of the room its members may take before they scroll, so that what is said always has a place. */
+private const val MEMBERS_SHARE = 0.5f
 
 /**
- * A room this phone is in: who is there and what its host can do. Once it closes it stays as it was, with why.
- * [onBack] leaves the room and goes back to the start.
+ * A room this phone is in: who is there, what is said, and what its host can do. Once it closes it stays as it was,
+ * with why. [onBack] leaves the room and goes back to the start.
  */
 @Composable
 internal fun RoomScreen(
@@ -35,16 +43,31 @@ internal fun RoomScreen(
     actions: RoomActions,
     onBack: () -> Unit,
 ) {
-    Scaffold(topBar = { RoomBar(state, onBack) }) { padding ->
-        Column(
-            modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = Gap.WIDE),
-            verticalArrangement = Arrangement.spacedBy(Gap.NORMAL),
-        ) {
-            state.closedReason?.let { reason -> ClosedBanner(reason, onBack) }
-            if (state.isHost && state.closedReason == null) HostControls(state.isLocked, actions)
-            Members(state, onSendAway = actions::kick)
-            if (state.sentAway.isNotEmpty()) SentAway(state.sentAway, onLetBack = actions::pardon)
-            state.problem?.let { problem -> ProblemText(problem) }
+    Scaffold(
+        modifier = Modifier.imePadding(),
+        topBar = { RoomBar(state, onBack) },
+        bottomBar = { Composer(state, actions::send) },
+    ) { padding ->
+        BoxWithConstraints(Modifier.padding(padding)) {
+            val mostForMembers = maxHeight * MEMBERS_SHARE
+            Column {
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = mostForMembers)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = Gap.WIDE)
+                        .padding(bottom = Gap.NORMAL),
+                    verticalArrangement = Arrangement.spacedBy(Gap.NORMAL),
+                ) {
+                    state.closedReason?.let { reason -> ClosedBanner(reason, onBack) }
+                    if (state.isHost && state.closedReason == null) HostControls(state.isLocked, actions)
+                    Members(state, onSendAway = actions::kick)
+                    if (state.sentAway.isNotEmpty()) SentAway(state.sentAway, onLetBack = actions::pardon)
+                    state.problem?.let { problem -> ProblemText(problem) }
+                }
+                HorizontalDivider()
+                Messages(state, Modifier.weight(1f))
+            }
         }
     }
 }
@@ -115,6 +138,11 @@ private val ANA = Member(id = ME, name = "Ana", isHost = true)
 private val LEO = Member(id = "leo", name = "Leo", isHost = false)
 private val MIA = Member(id = "mia", name = "Mia", isHost = false, isConnected = false)
 private val NOA = Member(id = "noa", name = "Noa", isHost = false)
+private val TALK = listOf(
+    Message(senderId = LEO.id, text = "Is everyone here?"),
+    Message(senderId = ME, text = "Mia dropped, her seat waits"),
+    Message(senderId = LEO.id, text = "Then we start when she is back"),
+)
 
 @PreviewLightDark
 @Composable
@@ -124,6 +152,7 @@ private fun RoomScreenPreview() {
         myId = ME,
         isHost = true,
         members = listOf(ANA, LEO, MIA),
+        messages = TALK,
         sentAway = listOf(NOA),
     )
     SampleTheme { RoomScreen(state, NoRoomActions, onBack = {}) }
@@ -144,6 +173,7 @@ private fun RoomScreenGuestPreview() {
         myId = LEO.id,
         isHost = false,
         members = listOf(ANA, LEO, MIA),
+        messages = TALK,
         problem = "A text has 2000 characters at most, not 2400",
     )
     SampleTheme { RoomScreen(state, NoRoomActions, onBack = {}) }
@@ -157,6 +187,7 @@ private fun RoomScreenClosedPreview() {
         myId = LEO.id,
         isHost = false,
         members = listOf(ANA, LEO, MIA),
+        messages = TALK,
         closedReason = ClosedReason.KICKED,
     )
     SampleTheme { RoomScreen(state, NoRoomActions, onBack = {}) }
