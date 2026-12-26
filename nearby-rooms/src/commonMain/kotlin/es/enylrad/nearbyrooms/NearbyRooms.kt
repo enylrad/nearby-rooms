@@ -81,7 +81,8 @@ public class NearbyRooms(
      * version 0.1.0 of the library did, except that a guest who leaves is off the list of members at once.
      *
      * @param maxMembers How many fit in the room, the host included: from 2 to 48.
-     * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
+     * @throws IllegalArgumentException if [name] is blank, [maxMembers] is out of that range, or [me] is not a
+     * [Profile] a room takes.
      * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public fun create(
@@ -94,7 +95,8 @@ public class NearbyRooms(
      * Opens a room that the phones around find as [name], with this phone as its host, which behaves as [rules] say.
      *
      * @param maxMembers How many fit in the room, the host included: from 2 to 48.
-     * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
+     * @throws IllegalArgumentException if [name] is blank, [maxMembers] is out of that range, or [me] is not a
+     * [Profile] a room takes.
      * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public fun create(
@@ -103,6 +105,7 @@ public class NearbyRooms(
         maxMembers: Int,
         rules: RoomRules,
     ): HostedRoom {
+        requireAName(name)
         require(maxMembers in MIN_MEMBERS..MAX_ROOM_MEMBERS) {
             "A room has room for $MIN_MEMBERS to $MAX_ROOM_MEMBERS members, not $maxMembers"
         }
