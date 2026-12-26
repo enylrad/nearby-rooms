@@ -11,6 +11,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":nearby-rooms"))
     implementation(project(":sample:shared"))
     implementation(libs.androidx.activity.compose)
 }
