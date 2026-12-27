@@ -28,7 +28,7 @@ hooks and CI already run the tests: say what else was tried. -->
 ## Checklist
 
 - [ ] One topic, about 400 lines written by hand at most
-- [ ] Every commit passes the checks on its own
+- [ ] Every commit is one topic
 - [ ] The tests fail if the behavior breaks
 - [ ] I read the whole diff as if somebody else had written it
 - [ ] No data of a real person
