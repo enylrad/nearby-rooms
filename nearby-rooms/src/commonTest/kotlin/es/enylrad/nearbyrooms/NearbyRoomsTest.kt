@@ -44,6 +44,13 @@ class NearbyRoomsTest {
     }
 
     @Test
+    fun theHostIsInItsRoomFromTheMomentItCreatesIt() = runTest {
+        val host = phone().rooms.create(name = "Ana's room", me = ana, maxMembers = 4)
+
+        assertEquals(listOf(Member(id = "ana", name = "Ana", isHost = true)), host.members.value)
+    }
+
+    @Test
     fun aMessageForOneMemberReachesOnlyThem() = runTest {
         val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 4)
         val leoRoom = phone().joined(leo)

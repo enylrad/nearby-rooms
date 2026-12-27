@@ -67,7 +67,10 @@ public interface Room {
     /** Your [Member.id] here: the [Profile.id] you came in with. */
     public val myId: String
 
-    /** Everyone in the room, you included, in the order they came in. The host is the first. */
+    /**
+     * Everyone in the room, you included, in the order they came in. The host is the first, and is on the list of
+     * its room from the moment it creates it.
+     */
     public val members: StateFlow<List<Member>>
 
     /**

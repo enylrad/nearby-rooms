@@ -31,6 +31,9 @@ ones are out, and since when.
   somebody away, was still done, and reached phones that had already been told the room was closed. And the time a
   seat waits went on running in the scope of the app after the room had closed. Now a closed room does nothing
   more, and leaves nothing running.
+- **The host is a member of its room from the start.** Right after `create`, `members` was empty for a moment,
+  and an app that read it then saw a room with nobody in it. Now the host is on the list as soon as `create`
+  returns.
 - **Several can collect `nearby` at once**, such as a screen that lists the rooms and a call that waits for one.
   Each used to run a search of its own on the one radio: the one that stopped ended the search of the others, and
   the one that started later did not see the rooms already found. Now they share one search, which goes on until the
