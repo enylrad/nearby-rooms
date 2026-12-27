@@ -1,9 +1,19 @@
 #!/bin/sh
 # Refuses a push to the main branches, and any push that fails the checks CI runs (.github/workflows/ci.yml), except
 # one: the iOS tests need a Mac, so on any other computer only CI runs them.
+# A push that only changes documents does not build anything: no check of Gradle reads them.
 NONE=0000000000000000000000000000000000000000
 pushes_code=false
+needs_everything=false
 checked_out=$(git rev-parse HEAD)
+
+# What a branch changes is counted from develop, which already passed every check. If that cannot be known, it fails, and
+# everything is checked.
+changes_only_documents() {
+    from=$(git merge-base origin/develop "$1" 2> /dev/null) &&
+        git diff --name-only --no-renames -z "$from" "$1" | node "$(dirname "$0")/../tooling/bin/only-documents.ts"
+}
+
 while read -r local_ref local_commit remote_ref remote_commit; do
     case "$remote_ref" in
         refs/heads/develop | refs/heads/master)
@@ -21,6 +31,11 @@ while read -r local_ref local_commit remote_ref remote_commit; do
         echo "pre-push: ${local_ref#refs/heads/} is not what is checked out: switch to it and push it alone." >&2
         exit 1
     fi
+    case "$remote_ref" in
+        refs/heads/*) changes_only_documents "$local_commit" || needs_everything=true ;;
+        # A tag is a version that is published.
+        *) needs_everything=true ;;
+    esac
 done
 [ "$pushes_code" = true ] || exit 0
 
@@ -34,8 +49,15 @@ if [ -n "$(git status --porcelain)" ]; then
     exit 1
 fi
 
-echo "pre-push: the guards' tests, every check of Gradle and the library"
-if ! node --test --test-reporter=dot "tooling/**/*.test.ts" || ! gradle check assemble; then
+if [ "$needs_everything" = true ]; then
+    echo "pre-push: the guards' tests, every check of Gradle and the library"
+    checks="check assemble"
+else
+    echo "pre-push: only documents change, so just the guards' tests"
+    checks=
+fi
+# The checks are several words, so they go without quotes.
+if ! node --test --test-reporter=dot "tooling/**/*.test.ts" || { [ -n "$checks" ] && ! gradle $checks; }; then
     echo "pre-push: checks failed; nothing was pushed." >&2
     exit 1
 fi
