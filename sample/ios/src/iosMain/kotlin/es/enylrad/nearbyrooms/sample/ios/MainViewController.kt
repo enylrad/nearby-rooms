@@ -14,7 +14,7 @@ import platform.UIKit.UIViewController
 
 /** Kept while the app lives. Made when the first screen asks for it, which is on the main thread, as the link needs. */
 private val session: SampleSession by lazy {
-    SampleSession(nearbyConnectionsLink(serviceId()), keptProfile(), MainScope()).also(::refreshOnReturn)
+    SampleSession(nearbyConnectionsLink(serviceId()), keptProfile(), NameOnDevice, MainScope()).also(::refreshOnReturn)
 }
 
 /** The only screen of iOS: everything in it is drawn by the shared code. Xcode's side of the app shows it. */

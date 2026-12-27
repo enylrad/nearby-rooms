@@ -24,14 +24,18 @@ internal class Phones(
         scope.runCurrent()
     }
 
-    /** A phone whose person is [name], with the id that name gives in small letters, already looking for rooms. */
+    /**
+     * A phone whose person is [name], with the id that name gives in small letters, already looking for rooms. Two
+     * that share [keptName] are the same phone, with the app opened twice.
+     */
     fun phone(
         name: String,
         link: NearbyLink = network.newLink(),
+        keptName: KeptName = NameInMemory(),
     ): SampleModel {
         val me = Profile(id = name.lowercase(), name = name, key = "only the phone of $name knows")
         val rooms = NearbyRooms(link, APP_VERSION, scope.backgroundScope)
-        return SampleModel(rooms, me, scope.backgroundScope).also { runCurrent() }
+        return SampleModel(rooms, me, keptName, scope.backgroundScope).also { runCurrent() }
     }
 
     /** A phone that hosts the room of [draft]. */
@@ -60,6 +64,17 @@ internal class Phones(
 
     private companion object {
         const val APP_VERSION = 1
+    }
+}
+
+/** Keeps a name as a phone does, for as long as the test. */
+internal class NameInMemory : KeptName {
+    private var kept: String? = null
+
+    override fun read(): String? = kept
+
+    override fun write(name: String) {
+        kept = name
     }
 }
 
