@@ -23,7 +23,8 @@ other. The [tags](https://github.com/enylrad/nearby-rooms/tags) are the versions
 - **For files, sound or a lot of data.** Messages are small text: by Bluetooth alone only a few kilobytes a second get
   through, and `send` refuses a message of more than 32 kilobytes.
 - **For a crowd.** A room has 48 members at most, and nobody has tried one that full.
-- **A guard at the door.** While the door is open, any phone nearby with the same app can find the room and join.
+- **A guard at the door.** While the door is open, any phone nearby with the same app can find the room, and join it
+  unless the room asks for a code. A code tells a room from the one next door: it is not there to keep a secret.
 - **The rules of the app.** It passes text on. What the text means, and whose turn it is, is up to the app.
 
 ## Add it
@@ -76,6 +77,8 @@ room.pardon(memberId) // undoes a kick: they can join again
 room.forgetLeavers() // who left can no longer come back
 ```
 
+- **`scope` is where the rooms do their work.** Give them one that lives as long as the app uses rooms: cancelling it
+  stops a room without telling the other phones.
 - **A phone is in one room at a time.** Leave it before creating or joining another.
 - **Every phone talks to the host**, which passes the messages on. When the host leaves, the room closes for everyone.
 - **Keep the same `Profile.id` and `Profile.key` between sessions.** The `id` is who a member is, and everyone in the
