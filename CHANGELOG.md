@@ -42,6 +42,10 @@ ones are out, and since when.
   was off was never found, and a search begun then never found, even after `status` went back to `READY`: only
   leaving and creating again helped. Now both start by themselves when it does. And a radio that was asked to start
   what it was doing already no longer hides a `START_FAILED` that came before.
+- **A phone is free the moment its call to `join` is refused.** An app that tried again as soon as the answer came,
+  such as with the right code, or created a room of its own, could be told with an `IllegalStateException` that the
+  phone was still joining. It happened on every try with the rooms on `Dispatchers.Main` and a screen on
+  `Dispatchers.Main.immediate`, as in a `viewModelScope`. Now the room is over before the answer is given.
 
 Tried on iOS with `google/nearby` at `6d69b19feedc8111f26e1f3f12d69d15a171e50a`.
 
