@@ -25,7 +25,7 @@ On a phone or an emulator with Android 8 or later:
 ```
 
 An emulator has no radio that reaches another phone: it shows the screens, and a room with nobody else in it. Rooms
-need two real phones.
+need two real phones: [what to try between them](../docs/trying-on-phones.md).
 
 ### On an iPhone or an iPad
 
