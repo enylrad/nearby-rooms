@@ -28,7 +28,8 @@ only while they are enabled for `io.github.enylrad`, in
 
 1. **Rehearse** with the snapshot of `develop`, in a real app: its release build for Android, and its iOS app on a
    device. It is the same that will be released, and the last time that something wrong costs nothing.
-2. **Into `master`.** `CHANGELOG.md` has to have the section of the version, `## <version>`.
+2. **Into `master`.** `CHANGELOG.md` has to have the section of the version, `## <version>`, and the section has to
+   name the commit of `google/nearby` it was tried with on iOS in the rehearsal.
    ```shell
    gh pr create --base master --head develop --title "chore(release): <version>"
    ```

@@ -43,6 +43,8 @@ ones are out, and since when.
   leaving and creating again helped. Now both start by themselves when it does. And a radio that was asked to start
   what it was doing already no longer hides a `START_FAILED` that came before.
 
+Tried on iOS with `google/nearby` at `6d69b19feedc8111f26e1f3f12d69d15a171e50a`.
+
 ## 0.2.0
 
 - **A room has rules**, which its host gives it when creating it: `create(name, me, maxMembers, rules)`, with
@@ -87,6 +89,9 @@ the first has to leave it.
 
 Its phones meet the ones of 0.1.0: the messages are still version 2. `hello` has one field more, for the code of a
 room, which 0.1.0 skips. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
+
+On iOS it is for `google/nearby` at `6d69b19feedc8111f26e1f3f12d69d15a171e50a`, as 0.1.0, and nothing of its radio
+changed. It was not tried there on a device: the tests of iOS passed, and no iPhone or iPad was in a room with it.
 
 ## 0.1.0
 
