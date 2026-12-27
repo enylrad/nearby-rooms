@@ -31,6 +31,10 @@ ones are out, and since when.
   somebody away, was still done, and reached phones that had already been told the room was closed. And the time a
   seat waits went on running in the scope of the app after the room had closed. Now a closed room does nothing
   more, and leaves nothing running.
+- **Several can collect `nearby` at once**, such as a screen that lists the rooms and a call that waits for one.
+  Each used to run a search of its own on the one radio: the one that stopped ended the search of the others, and
+  the one that started later did not see the rooms already found. Now they share one search, which goes on until the
+  last one stops, and who starts later gets at once the rooms found so far.
 - **A room and a search start once the radio is ready.** A room created while a permission was missing or Bluetooth
   was off was never found, and a search begun then never found, even after `status` went back to `READY`: only
   leaving and creating again helped. Now both start by themselves when it does. And a radio that was asked to start

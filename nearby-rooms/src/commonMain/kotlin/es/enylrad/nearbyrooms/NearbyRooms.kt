@@ -7,12 +7,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlin.coroutines.ContinuationInterceptor
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -52,14 +56,27 @@ public class NearbyRooms(
         link.refreshStatus()
     }
 
-    /** The rooms around, kept up to date while collected. This phone only looks for them while somebody collects. */
+    /**
+     * The rooms around, kept up to date while collected. This phone only looks for them while somebody collects, and
+     * looks once however many do: who starts later gets at once the rooms found so far, and the search goes on until
+     * the last one stops. It never ends by itself.
+     */
     public val nearby: Flow<List<FoundRoom>> = roomsAround()
 
     /**
-     * A function, so that `link` is the one of this class. Where a property is given its value it is the one this
-     * class was made with, which starts nothing again.
+     * One search for everyone who collects. A search of their own for each would end the one of the others when it
+     * stopped, and a radio asked to look while it is looking finds nothing a second time. The list found is forgotten
+     * when nobody looks: the next search starts with no room, and not with the ones of the search before.
+     *
+     * A function, so that `link` and `scope` are the ones of this class. Where a property is given its value they are
+     * the ones this class was made with: a link that starts nothing again, and a scope that may have several threads.
      */
-    private fun roomsAround(): Flow<List<FoundRoom>> = channelFlow {
+    private fun roomsAround(): Flow<List<FoundRoom>> {
+        val whileSomebodyLooks = SharingStarted.WhileSubscribed(replayExpiration = Duration.ZERO)
+        return search().shareIn(scope, whileSomebodyLooks, replay = 1)
+    }
+
+    private fun search(): Flow<List<FoundRoom>> = channelFlow {
         val rooms = linkedMapOf<String, FoundRoom>()
         launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
