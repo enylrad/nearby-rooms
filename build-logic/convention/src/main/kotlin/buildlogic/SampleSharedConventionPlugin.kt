@@ -26,6 +26,7 @@ class SampleSharedConventionPlugin : Plugin<Project> {
                 implementation(libs.lib("compose-material3"))
                 implementation(libs.lib("compose-ui"))
                 implementation(libs.lib("compose-ui-tooling-preview"))
+                implementation(libs.lib("androidx-navigationevent-compose"))
             }
         }
 

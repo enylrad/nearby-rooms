@@ -10,10 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 
 /**
  * The whole sample, the same on every platform: the start, or the room this phone is in. [onAllow] asks the person
- * for what the radio needs, which each platform does its own way.
+ * for what the radio needs, which each platform does its own way. In a room, going back as the platform does it
+ * leaves the room, as its arrow does.
  */
 @Composable
 fun App(
@@ -28,7 +32,11 @@ fun App(
             StartScreen(state, session.model, onAllow)
         } else {
             val state by shownRoom.state.collectAsState()
-            RoomScreen(state, shownRoom, onBack = session.model::backToStart)
+            val leave = session.model::backToStart
+            // The way back of the system does what the arrow of the room does. Without it Android puts the app
+            // away, and the room stays open behind with nobody looking at it.
+            NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = leave)
+            RoomScreen(state, shownRoom, onBack = leave)
         }
     }
 }

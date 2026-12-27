@@ -55,8 +55,9 @@ needs the same `applicationId`, or the two never meet.
   its own.
 - **A screen only draws.** Each one takes what it shows and what a person can ask for, so its previews need no room.
 - **The rooms outlive a screen.** Android keeps them in its `Application`, and iOS beside the function that makes its
-  screen: turning the phone, or going to another app, leaves no room. Closing the app does. iOS stops an app that is
-  behind, though, so the others may see its phone drop until it comes back.
+  screen: turning the phone, or going to another app, leaves no room. Closing the app does, and so does going back
+  inside a room with the key or the gesture of Android: it does what the arrow of the room does. iOS stops an app
+  that is behind, though, so the others may see its phone drop until it comes back.
 - **A phone makes up who it is once**: an id and a key, kept, since a room gives a seat back only to the same ones. Its
   name starts as the model of the phone, and a change at the start lasts until the app closes.
   Android leaves both out of its backups. iOS doesn't: a backup restored on another device makes two with the same id.
