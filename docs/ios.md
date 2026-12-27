@@ -122,7 +122,8 @@ Once Bluetooth is allowed, the link hears by itself when it is turned on or off.
 ## In a room with Android phones
 
 It was tried between an iPad and a phone with Android 17, in a debug build: either one creating the room, on the same
-Wi-Fi network and by Bluetooth alone.
+Wi-Fi network and by Bluetooth alone. A room of three was tried on the same Wi-Fi network only: a phone with
+Android 17, an iPad, and a simulator as the host.
 
 - **They reach each other by Bluetooth, or by the Wi-Fi network both are on.** Google's library knows more ways, and
   the radio leaves them out: offered to an Android phone, it kept trying to move the connection to a Wi-Fi hotspot
@@ -133,8 +134,8 @@ Wi-Fi network and by Bluetooth alone.
   say so in [its issue 1619](https://github.com/google/nearby/issues/1619); nobody has tried it here. The same Wi-Fi
   network gets around it, and so does creating the room on the Android phone.
 
-Not tried: an iPhone, two iOS devices with each other, more than two devices in a room, a release build, and a user who
-says no to Bluetooth or to the local network on a real device.
+Not tried: an iPhone, two real iOS devices with each other, more than three devices in a room, or three by Bluetooth, a
+release build, and a user who says no to Bluetooth or to the local network on a real device.
 
 ## In the simulator
 
@@ -142,6 +143,8 @@ says no to Bluetooth or to the local network on a real device.
   checks (`GNSPeripheralManager`, "Wrong peripheral manager") some seconds after a room was opened for the second time,
   and that ended the app.
 - Two simulators on one Mac never meet: Google's library ignores what comes from the same computer.
+- A simulator does meet a real device on the Wi-Fi network of the Mac. With an Android phone, either one created the
+  room; an iPad joined the room of the simulator.
 
 ## When something goes wrong
 

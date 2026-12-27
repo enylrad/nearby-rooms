@@ -30,8 +30,8 @@ need two real phones.
 ### On an iPhone or an iPad
 
 On a Mac with Xcode, for iOS 15 or later: open `sample/iosApp/iosApp.xcodeproj` and run `iosApp`. The first time, Xcode
-downloads and builds Google's package, which takes some minutes. The simulator needs nothing else, and is as alone as
-an emulator.
+downloads and builds Google's package, which takes some minutes. The simulator needs nothing else. It has
+no Bluetooth, but it meets a real phone on the Wi-Fi network of the Mac. Two simulators on one Mac never meet.
 
 A real device needs somebody to sign the app. Write who in `sample/iosApp/Configuration/Local.xcconfig`, which git
 ignores, and not in Xcode, which would write it in the project:
