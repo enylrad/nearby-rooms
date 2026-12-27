@@ -26,4 +26,4 @@ It needs the Android SDK and Node.js, for the checks of the commit messages. The
 `./gradlew iosSimulatorArm64Test`.
 
 `./gradlew :sample:android:installDebug` puts [the sample](sample/README.md) on a phone, to try a change between real
-ones.
+ones: [what to try](docs/trying-on-phones.md).

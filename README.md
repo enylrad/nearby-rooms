@@ -137,7 +137,8 @@ reach each other, with no radio, and one can be cut off or silenced.
 ## More
 
 - [How it is made](docs/architecture.md), and [the decisions](docs/adr/README.md) behind it.
-- [The sample](sample/README.md): an app to try the library between real phones.
+- [The sample](sample/README.md): an app to try the library between real phones, and
+  [what to try with it](docs/trying-on-phones.md).
 - [How to take part](CONTRIBUTING.md): issues are welcome.
 - [How a version is released](docs/RELEASING.md).
 
