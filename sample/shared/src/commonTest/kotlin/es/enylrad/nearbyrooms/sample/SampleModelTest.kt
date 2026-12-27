@@ -79,6 +79,26 @@ class SampleModelTest {
     }
 
     @Test
+    fun aNameThatWasChangedIsThereWhenTheAppOpensAgain() = phonesTest {
+        val keptName = NameInMemory()
+        phone("Leo", keptName = keptName).rename("Leonardo")
+
+        val openedAgain = phone("Leo", keptName = keptName)
+
+        assertEquals("Leonardo", openedAgain.state.value.myName)
+    }
+
+    @Test
+    fun aNameLeftEmptyIsNotTheOneToStartWith() = phonesTest {
+        val keptName = NameInMemory()
+        phone("Leo", keptName = keptName).rename("  ")
+
+        val openedAgain = phone("Leo", keptName = keptName)
+
+        assertEquals("Leo", openedAgain.state.value.myName)
+    }
+
+    @Test
     fun aRoomWithACodeTakesOnlyWhoBringsIt() = phonesTest {
         hosting(RoomDraft(name = "Room", entryCode = "blue door"))
         val guest = phone("Leo")

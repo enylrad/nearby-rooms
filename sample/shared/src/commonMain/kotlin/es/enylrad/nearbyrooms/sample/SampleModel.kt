@@ -24,7 +24,7 @@ internal interface StartActions {
     /** Reads the status of the radio again: after the answer to a permission request, and when the app comes back. */
     fun refreshStatus()
 
-    /** The name the others will see this phone by, in the next room it creates or joins. */
+    /** The name the others will see this phone by, in the next room it creates or joins. It is kept. */
     fun rename(name: String)
 
     /** Opens the room of [draft] with this phone as its host, or says in [SampleState.problem] why it can't. */
@@ -47,16 +47,19 @@ internal interface StartActions {
  * It looks for rooms whenever this phone is in none, and stops while it is in one.
  *
  * @param me Who this phone is. The [Profile.id] and the [Profile.key] are made once and kept; the name is the one to
- * start with, which [rename] changes.
+ * start with when [keptName] has none.
+ * @param keptName Where the name that [rename] gives is kept. One with nothing in it is not a name to start with.
  * @param scope Where it works. Call its functions, and the ones of [room], from the thread of this scope, which has
  * one.
  */
 internal class SampleModel(
     private val rooms: NearbyRooms,
     private val me: Profile,
+    private val keptName: KeptName,
     private val scope: CoroutineScope,
 ) : StartActions {
-    private val mutableState = MutableStateFlow(SampleState(status = rooms.status.value, myName = me.name))
+    private val nameToStartWith = keptName.read()?.takeUnless { it.isBlank() } ?: me.name
+    private val mutableState = MutableStateFlow(SampleState(status = rooms.status.value, myName = nameToStartWith))
     val state: StateFlow<SampleState> = mutableState.asStateFlow()
 
     private val mutableRoom = MutableStateFlow<RoomModel?>(null)
@@ -86,6 +89,7 @@ internal class SampleModel(
 
     override fun rename(name: String) {
         mutableState.update { it.copy(myName = name) }
+        keptName.write(name)
     }
 
     override fun create(draft: RoomDraft) {
