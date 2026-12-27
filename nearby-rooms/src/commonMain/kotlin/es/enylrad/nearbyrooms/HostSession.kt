@@ -12,14 +12,13 @@ internal class HostSession(
     scope: CoroutineScope,
     override val name: String,
     private val door: Door,
-) : RoomSession(link, scope),
+) : RoomSession(link, scope, firstMembers = door.members),
     HostedRoom {
     override val myId = door.hostId
 
     override fun peers(): List<String> = door.seats.keys.toList()
 
     override fun onStart() {
-        memberList.value = door.members
         link.startAdvertising(name)
     }
 

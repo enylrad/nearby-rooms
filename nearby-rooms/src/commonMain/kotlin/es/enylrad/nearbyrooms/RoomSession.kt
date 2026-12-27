@@ -17,11 +17,15 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * One room on this phone. Link events and the calls of the app go through one queue, handled one at a time, so the
  * state of the room never needs a lock.
+ *
+ * [firstMembers] are who is in it before the queue has done anything: its host in the room a phone creates, so the
+ * app that lists the members at once finds it there, and nobody in the room a guest is still on its way into.
  */
 @OptIn(ImplementedByNearbyRooms::class)
 internal abstract class RoomSession(
     protected val link: LingeringLink,
     scope: CoroutineScope,
+    firstMembers: List<Member>,
 ) : Room {
     /** Where this room does its work: all of it ends with the room, and so does whatever was still to come. */
     protected val scope = CoroutineScope(scope.coroutineContext + Job(parent = scope.coroutineContext[Job]))
@@ -30,7 +34,7 @@ internal abstract class RoomSession(
 
     /** Beats since each phone was last heard. */
     private val silentBeats = mutableMapOf<String, Int>()
-    protected val memberList = MutableStateFlow(emptyList<Member>())
+    protected val memberList = MutableStateFlow(firstMembers)
     private val closed = MutableStateFlow<ClosedReason?>(null)
     private val isLeaving = MutableStateFlow(false)
 

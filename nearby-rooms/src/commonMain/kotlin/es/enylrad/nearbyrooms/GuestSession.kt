@@ -10,7 +10,7 @@ internal class GuestSession(
     me: Profile,
     appVersion: Int,
     options: JoinOptions,
-) : RoomSession(link, scope) {
+) : RoomSession(link, scope, firstMembers = emptyList()) {
     private val answer = CompletableDeferred<JoinResult>()
     private val hostId = room.endpointId
     private val hello = Envelope.Hello(Envelope.PROTOCOL, appVersion, me, options.entryCode)
