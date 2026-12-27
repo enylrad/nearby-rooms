@@ -30,6 +30,17 @@ class LimitsTest {
     }
 
     @Test
+    fun aRoomWithoutANameIsRefused() = runTest {
+        val rooms = phone()
+
+        assertFailsWith<IllegalArgumentException> { rooms.create(name = "", me = ana, maxMembers = 4) }
+        assertFailsWith<IllegalArgumentException> { rooms.create(name = "  ", me = ana, maxMembers = 4) }
+        assertFailsWith<IllegalArgumentException> { rooms.create(name = "", me = ana, maxMembers = 4, RoomRules()) }
+        // A refusal leaves this phone in no room: the next one opens.
+        rooms.create(name = "R", me = ana, maxMembers = 4)
+    }
+
+    @Test
     fun theListOfAFullRoomFitsInAMessageHoweverItsMembersAreCalled() {
         // A character JSON writes with six: the longest way there is.
         val longest = "\u0001"

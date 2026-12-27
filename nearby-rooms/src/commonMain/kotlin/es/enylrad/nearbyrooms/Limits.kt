@@ -22,6 +22,11 @@ internal const val MAX_MESSAGE_BYTES = 32 * 1024
  */
 internal const val MAX_ROOM_MEMBERS = 48
 
+/** Refuses a room with nothing to be found by: its name is all that the phones around see of it. */
+internal fun requireAName(roomName: String) {
+    require(roomName.isNotBlank()) { "A room has a name, which is how the phones around find it" }
+}
+
 /** Refuses a profile that a host would hang up on, saying what is wrong with it. */
 internal fun requireFitsInARoom(profile: Profile) {
     val idLength = profile.id.length
