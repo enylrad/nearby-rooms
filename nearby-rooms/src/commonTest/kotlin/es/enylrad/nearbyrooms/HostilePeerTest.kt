@@ -3,6 +3,7 @@ package es.enylrad.nearbyrooms
 import es.enylrad.nearbyrooms.testing.InMemoryLink
 import es.enylrad.nearbyrooms.testing.InMemoryNetwork
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -206,6 +207,26 @@ class HostilePeerTest {
     }
 
     @Test
+    fun nobodyWritesInTheNameOfAnother() = runTest {
+        val host = hostedRoom()
+        val evaRoom = phone().joined(eva)
+        val leoLink = stranger().apply { sendHello(leo) }
+        val heardByTheHost = mutableListOf<Message>()
+        val heardByEva = mutableListOf<Message>()
+        backgroundScope.launch { host.messages.collect { heardByTheHost += it } }
+        backgroundScope.launch { evaRoom.messages.collect { heardByEva += it } }
+        runCurrent()
+
+        leoLink.sendText("I am Eva", from = "eva")
+        leoLink.sendText("I am Ana", from = "ana")
+        runCurrent()
+
+        val saidByLeo = listOf(Message("leo", "I am Eva"), Message("leo", "I am Ana"))
+        assertEquals(saidByLeo, heardByTheHost)
+        assertEquals(saidByLeo, heardByEva)
+    }
+
+    @Test
     fun aConnectionThatNeverSaysWhoItIsIsDropped() = runTest {
         hostedRoom()
         val stranger = stranger()
@@ -291,8 +312,11 @@ class HostilePeerTest {
     private fun NearbyLink.sendHello(profile: Profile) =
         send(HOST_ENDPOINT, Envelope.Hello(Envelope.PROTOCOL, APP_VERSION, profile).encode())
 
-    private fun NearbyLink.sendText(text: String) =
-        send(HOST_ENDPOINT, Envelope.Text(from = "leo", to = null, text = text).encode())
+    /** [from] is whoever the phone says it is: the host takes no notice of it. */
+    private fun NearbyLink.sendText(
+        text: String,
+        from: String = "leo",
+    ) = send(HOST_ENDPOINT, Envelope.Text(from = from, to = null, text = text).encode())
 
     private fun NearbyLink.sendGoodbye(reason: ClosedReason) = send(HOST_ENDPOINT, Envelope.Closed(reason).encode())
 
