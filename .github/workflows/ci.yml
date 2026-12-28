@@ -37,18 +37,23 @@ jobs:
         with:
           node-version-file: .nvmrc
       # A squash merge takes its message from the title, and the commits are what is reviewed: both are looked at.
+      # A release only has its title looked at. Its commits are the ones of `develop`, written by GitHub when each
+      # pull request was squashed: nobody can write them again, so one that is refused would stop every release.
       - name: Commit messages and title
         if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          INTO: ${{ github.event.pull_request.base.ref }}
         run: |
           failed=0
           node tooling/bin/check-commit-message.ts <(printf '%s' "$TITLE") || failed=1
-          for commit in $(git rev-list "$BASE..$HEAD"); do
-            node tooling/bin/check-commit-message.ts <(git log -1 --format=%B "$commit") || failed=1
-          done
+          if [ "$INTO" != master ]; then
+            for commit in $(git rev-list "$BASE..$HEAD"); do
+              node tooling/bin/check-commit-message.ts <(git log -1 --format=%B "$commit") || failed=1
+            done
+          fi
           exit "$failed"
       - name: Tests of the guards
         run: node --test "tooling/**/*.test.ts"
