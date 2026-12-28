@@ -13,6 +13,9 @@ ones are out, and since when.
 - **The search waits while a phone joins a room.** With both phones on Bluetooth alone and both still looking, `join`
   at times took over twenty seconds or ended in `UNREACHABLE`. Now `nearby` stops looking while a call to `join` waits
   for its answer, and its list stays as it was. Then it looks anew, so the list is empty for a moment.
+- **`join` works again right after a refusal.** Asking for the same room at once, such as with the right code after a
+  wrong one, ended in `UNREACHABLE` on Android, because the phone was still hanging up. Now it waits up to two
+  seconds before it connects. The same goes for who leaves a room and comes back at once.
 
 ## 0.3.0
 
