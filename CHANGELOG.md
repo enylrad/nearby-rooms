@@ -2,7 +2,8 @@
 
 What changes in each version for an app that uses the library. A version that breaks says what it breaks, and whether
 its phones still meet the ones of the version before. Each one names the commit of
-[`google/nearby`](https://github.com/google/nearby) it was tried with on iOS.
+[`google/nearby`](https://github.com/google/nearby) it was tried with on iOS. A change that somebody else made thanks
+them, by their name in GitHub.
 
 The first section can be of a version still to come: the [tags](https://github.com/enylrad/nearby-rooms/tags) say which
 ones are out, and since when.
@@ -49,7 +50,8 @@ Nothing yet.
 - **A phone is free the moment its call to `join` is refused.** An app that tried again as soon as the answer came,
   such as with the right code, or created a room of its own, could be told with an `IllegalStateException` that the
   phone was still joining. It happened on every try with the rooms on `Dispatchers.Main` and a screen on
-  `Dispatchers.Main.immediate`, as in a `viewModelScope`. Now the room is over before the answer is given.
+  `Dispatchers.Main.immediate`, as in a `viewModelScope`. Now the room is over before the answer is given. Thanks to
+  @eclyptox for the fix (#73).
 - **The library is also built for the JVM**, as `nearby-rooms-jvm`. A shared module that compiles for the JVM besides
   Android and iOS, such as to run its tests there, could not depend on the library from `commonMain`. Now it can, and
   its tests use `InMemoryNetwork`. There is no radio for the JVM: a computer finds no phones.
