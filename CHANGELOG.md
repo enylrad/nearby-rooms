@@ -7,6 +7,10 @@ its phones still meet the ones of the version before. Each one names the commit 
 The first section can be of a version still to come: the [tags](https://github.com/enylrad/nearby-rooms/tags) say which
 ones are out, and since when.
 
+## 0.4.0
+
+Nothing yet.
+
 ## 0.3.0
 
 - **An empty key gives no seat back.** A host took a guest who had brought no `key` for whoever came later with the
