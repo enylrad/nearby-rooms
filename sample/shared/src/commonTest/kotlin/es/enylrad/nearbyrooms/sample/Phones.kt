@@ -6,9 +6,11 @@ import es.enylrad.nearbyrooms.Profile
 import es.enylrad.nearbyrooms.testing.InMemoryNetwork
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.assertNotNull
+import kotlin.time.Duration.Companion.seconds
 
 /** A test with [Phones] that always reach each other. */
 internal fun phonesTest(body: Phones.() -> Unit): TestResult = runTest { Phones(this).body() }
@@ -59,11 +61,15 @@ internal class Phones(
         entryCode: String = "",
     ) {
         model.join(model.state.value.nearby.single(), entryCode)
+        scope.advanceTimeBy(ANSWER_TIME)
         runCurrent()
     }
 
     private companion object {
         const val APP_VERSION = 1
+
+        /** An answer comes at once, or some two seconds later for a phone that has just hung up on the same host. */
+        val ANSWER_TIME = 3.seconds
     }
 }
 

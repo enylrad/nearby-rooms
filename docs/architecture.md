@@ -102,6 +102,9 @@ And it says nothing, and hangs up, to a phone that does not behave as a guest: s
 
 A guest waits 25 seconds for the answer. With none, `join` returns `UNREACHABLE` and lets the connection go.
 
+A radio takes a moment to hang up, and refuses another connection to the same phone meanwhile. So a phone that calls
+`join` again right after a refusal, or after leaving, connects up to two seconds later.
+
 ## The way of a message
 
 1. A guest calls `send`. A `text` goes to the host, with whom it is for, or for nobody in particular.

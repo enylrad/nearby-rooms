@@ -89,7 +89,7 @@ class ClosedRoomTest {
         /** The endpoint of the first link of the network, which is the one of the host in every test here. */
         const val HOST_PHONE = "phone-1"
 
-        /** Past the time a phone gives the ones it said goodbye to, to hang up. Long before a seat stops waiting. */
-        val AFTER_GOODBYE = 3.seconds
+        /** Past the time a phone gives a goodbye, and then its radio to hang up. Long before a seat stops waiting. */
+        val AFTER_GOODBYE = 5.seconds
     }
 }
