@@ -115,11 +115,15 @@ about a room shared with Android phones.
 **In tests** it is one of the links of `InMemoryNetwork`, in the package `es.enylrad.nearbyrooms.testing`. They always
 reach each other, with no radio, and one can be cut off or silenced.
 
+**The JVM has no radio.** The library is built for it so that a shared module that also compiles for the JVM can depend
+on it from `commonMain`, and run its tests there with `InMemoryNetwork`. A program on a computer finds no phones.
+
 ## What it needs, and what it brings
 
 - An app built with Kotlin 2.4.20 or later.
 - Android 8 (API 26) or later, in an app that compiles against Android 12 (API 31) or later. The phone needs Google
-  Play services. The Android code is built for JVM 11.
+  Play services.
+- The code for Android and for the JVM is built for JVM 11.
 - iOS 15 or later.
 - `kotlinx-coroutines-core` and `kotlinx-serialization-core` come with it, because their types are in its API: an
   app that declares them too ends up with the higher version of the two.

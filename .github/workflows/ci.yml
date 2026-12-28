@@ -92,7 +92,8 @@ jobs:
           ./gradlew publishToMavenLocal -PsignAllPublications=false -Dmaven.repo.local="$repository"
           cd "$repository/io/github/enylrad"
           find . -type f | sort
-          for artifact in nearby-rooms nearby-rooms-android nearby-rooms-iosarm64 nearby-rooms-iossimulatorarm64 \
+          for artifact in nearby-rooms nearby-rooms-android nearby-rooms-jvm \
+            nearby-rooms-iosarm64 nearby-rooms-iossimulatorarm64 \
             nearby-rooms-ios-radio nearby-rooms-ios-radio-iosarm64 nearby-rooms-ios-radio-iossimulatorarm64; do
             for file in .pom .module -sources.jar -javadoc.jar; do
               if ! ls "$artifact"/*/"$artifact"-*"$file" > /dev/null 2>&1; then
