@@ -39,7 +39,7 @@ only while they are enabled for `io.github.enylrad`, in
    puts the tag `v<version>` once Maven Central says that what it got is valid. Nothing is public yet.
 4. **Look at it** in [the portal](https://central.sonatype.com/publishing/deployments):
    - The deployment says *Validated*.
-   - It has the seven artifacts, with the right version: `nearby-rooms`, `nearby-rooms-android`,
+   - It has the eight artifacts, with the right version: `nearby-rooms`, `nearby-rooms-android`, `nearby-rooms-jvm`,
      `nearby-rooms-iosarm64` and `nearby-rooms-iossimulatorarm64`, and `nearby-rooms-ios-radio`,
      `nearby-rooms-ios-radio-iosarm64` and `nearby-rooms-ios-radio-iossimulatorarm64`.
    - Each one has its `.pom`, its `.module`, its sources and its javadoc, and a signature (`.asc`) beside every file.

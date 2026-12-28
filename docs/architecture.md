@@ -45,6 +45,8 @@ flowchart TB
   and where `nearby-rooms` ends.
 - **On Android the radio is inside**: `PlayServicesRadio`, which an app never sees. On iOS `NearbyRadio` is public,
   and where `nearby-rooms` ends.
+- **On the JVM there is only the common code**, with no link but the ones of `InMemoryNetwork`. It is there for the
+  tests of apps whose shared code compiles for the JVM too. The sample is not built for it.
 - **The radio is the one of `nearby-rooms-ios-radio`, unless the app writes its own.** It is in Kotlin, calls the
   Objective-C layer under Google's Swift ([why](adr/0002-ios-radio-over-googles-objective-c.md)) and is a module of
   its own ([why](adr/0003-the-radio-of-ios-is-a-module-of-its-own.md)).

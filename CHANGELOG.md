@@ -46,6 +46,9 @@ ones are out, and since when.
   such as with the right code, or created a room of its own, could be told with an `IllegalStateException` that the
   phone was still joining. It happened on every try with the rooms on `Dispatchers.Main` and a screen on
   `Dispatchers.Main.immediate`, as in a `viewModelScope`. Now the room is over before the answer is given.
+- **The library is also built for the JVM**, as `nearby-rooms-jvm`. A shared module that compiles for the JVM besides
+  Android and iOS, such as to run its tests there, could not depend on the library from `commonMain`. Now it can, and
+  its tests use `InMemoryNetwork`. There is no radio for the JVM: a computer finds no phones.
 
 Tried on iOS with `google/nearby` at `6d69b19feedc8111f26e1f3f12d69d15a171e50a`.
 

@@ -7,6 +7,12 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
+ * Lower than the JVM of the build, on purpose: many apps still target 11, and an app can't inline the functions of a
+ * library built for a higher JVM than its own.
+ */
+internal val LOWEST_JVM = JvmTarget.JVM_11
+
+/**
  * What every module for Android and iOS has: its checks, and common tests that run on this computer's JVM and, on a
  * Mac, on the iOS simulator. [configureAndroid] adds what only that module asks of its Android target.
  */
@@ -23,10 +29,8 @@ internal fun Project.configureKmpModule(configureAndroid: KotlinMultiplatformAnd
 
         extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
             minSdk = libs.intVersion("minSdk")
-            // Lower than the JVM of the build, on purpose: many apps still target 11, and an app can't inline the
-            // functions of a library built for a higher JVM than its own.
             compilerOptions {
-                jvmTarget.set(JvmTarget.JVM_11)
+                jvmTarget.set(LOWEST_JVM)
             }
             withHostTestBuilder {}
             lint { refuseWarnings() }
