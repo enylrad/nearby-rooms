@@ -1,15 +1,22 @@
 package es.enylrad.nearbyrooms
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
+import kotlin.coroutines.ContinuationInterceptor
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -20,19 +27,28 @@ import kotlin.time.Duration.Companion.seconds
  * @param link The radio of this platform.
  * @param appVersion The version of the messages the app sends. Raise it when an older app wouldn't understand them.
  * @param scope Where the rooms do their work. It has to outlive them: cancelling it stops a room without telling the
- * other phones.
+ * other phones. Any dispatcher will do: the rooms do one thing at a time on it, in the order they were asked.
+ * @throws UnsupportedOperationException for a [scope] on `Dispatchers.Unconfined`, which can not be made to do that.
  */
 public class NearbyRooms(
     link: NearbyLink,
     private val appVersion: Int,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
 ) {
-    private val link = LingeringLink(link, scope)
+    /**
+     * The rooms of this phone share one radio, so what one does on leaving has to come before what the next does on
+     * starting. On a dispatcher with several threads nothing else keeps that order.
+     */
+    private val scope = CoroutineScope(scope.coroutineContext + scope.oneAtATime())
+    private val link = LingeringLink(RestartingLink(link, this.scope), this.scope)
 
     /** The room this phone is in or joining, or the last it was in. */
     private val lastSession = MutableStateFlow<RoomSession?>(null)
 
-    /** Whether rooms can be used now, and what is missing when they can't. */
+    /**
+     * Whether rooms can be used now, and what is missing when they can't. A room created while something was missing,
+     * and a search begun then, start by themselves when it goes back to [LinkStatus.READY].
+     */
     public val status: StateFlow<LinkStatus> = link.status
 
     /** Reads [status] again. Call it after the user answers a permission request, and when the app comes back. */
@@ -40,8 +56,27 @@ public class NearbyRooms(
         link.refreshStatus()
     }
 
-    /** The rooms around, kept up to date while collected. This phone only looks for them while somebody collects. */
-    public val nearby: Flow<List<FoundRoom>> = channelFlow {
+    /**
+     * The rooms around, kept up to date while collected. This phone only looks for them while somebody collects, and
+     * looks once however many do: who starts later gets at once the rooms found so far, and the search goes on until
+     * the last one stops. It never ends by itself.
+     */
+    public val nearby: Flow<List<FoundRoom>> = roomsAround()
+
+    /**
+     * One search for everyone who collects. A search of their own for each would end the one of the others when it
+     * stopped, and a radio asked to look while it is looking finds nothing a second time. The list found is forgotten
+     * when nobody looks: the next search starts with no room, and not with the ones of the search before.
+     *
+     * A function, so that `link` and `scope` are the ones of this class. Where a property is given its value they are
+     * the ones this class was made with: a link that starts nothing again, and a scope that may have several threads.
+     */
+    private fun roomsAround(): Flow<List<FoundRoom>> {
+        val whileSomebodyLooks = SharingStarted.WhileSubscribed(replayExpiration = Duration.ZERO)
+        return search().shareIn(scope, whileSomebodyLooks, replay = 1)
+    }
+
+    private fun search(): Flow<List<FoundRoom>> = channelFlow {
         val rooms = linkedMapOf<String, FoundRoom>()
         launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
@@ -63,7 +98,8 @@ public class NearbyRooms(
      * version 0.1.0 of the library did, except that a guest who leaves is off the list of members at once.
      *
      * @param maxMembers How many fit in the room, the host included: from 2 to 48.
-     * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
+     * @throws IllegalArgumentException if [name] is blank, [maxMembers] is out of that range, or [me] is not a
+     * [Profile] a room takes.
      * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public fun create(
@@ -76,7 +112,8 @@ public class NearbyRooms(
      * Opens a room that the phones around find as [name], with this phone as its host, which behaves as [rules] say.
      *
      * @param maxMembers How many fit in the room, the host included: from 2 to 48.
-     * @throws IllegalArgumentException if [maxMembers] is out of that range, or [me] is not a [Profile] a room takes.
+     * @throws IllegalArgumentException if [name] is blank, [maxMembers] is out of that range, or [me] is not a
+     * [Profile] a room takes.
      * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public fun create(
@@ -85,6 +122,7 @@ public class NearbyRooms(
         maxMembers: Int,
         rules: RoomRules,
     ): HostedRoom {
+        requireAName(name)
         require(maxMembers in MIN_MEMBERS..MAX_ROOM_MEMBERS) {
             "A room has room for $MIN_MEMBERS to $MAX_ROOM_MEMBERS members, not $maxMembers"
         }
@@ -97,7 +135,8 @@ public class NearbyRooms(
      * [JoinRefusal.UNREACHABLE]. Cancelling the call stops trying; a member who was coming back after a drop keeps
      * their seat.
      *
-     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer.
+     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer, or has no
+     * [Profile.key].
      * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public suspend fun join(
@@ -109,7 +148,8 @@ public class NearbyRooms(
      * Asks the host of [room] to let this phone in with what [options] bring, and waits for its answer, as the call
      * without them does.
      *
-     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer.
+     * @throws IllegalArgumentException if [me] is not a [Profile] a room takes, which no host would answer, or has no
+     * [Profile.key].
      * @throws IllegalStateException if this phone is in a room, or joining one: it is in one at a time.
      */
     public suspend fun join(
@@ -118,6 +158,7 @@ public class NearbyRooms(
         options: JoinOptions,
     ): JoinResult {
         requireFitsInARoom(me)
+        requireAKey(me)
         val session = open(GuestSession(link, scope, room, me, appVersion, options))
         var answer: JoinResult? = null
         try {
@@ -140,8 +181,17 @@ public class NearbyRooms(
         return session
     }
 
+    /** The dispatcher of this scope, or [whenItHasNone], made to run one thing at a time. */
+    private fun CoroutineScope.oneAtATime(
+        whenItHasNone: CoroutineDispatcher = Dispatchers.Default,
+    ): CoroutineDispatcher {
+        val dispatcher = coroutineContext[ContinuationInterceptor] as? CoroutineDispatcher ?: whenItHasNone
+        return dispatcher.limitedParallelism(ONE_THREAD)
+    }
+
     private companion object {
         const val MIN_MEMBERS = 2
+        const val ONE_THREAD = 1
 
         /** A host still hanging up the old connection of a phone that comes back takes over ten seconds to answer. */
         val JOIN_TIMEOUT = 25.seconds
@@ -170,7 +220,10 @@ public sealed interface JoinResult {
 /** Why a phone could not join a room. */
 @Serializable
 public enum class JoinRefusal {
-    /** The room already has all the members it was created for. */
+    /**
+     * The room already has all the members it was created for. Also for who left a room with the door closed, or
+     * was let back into it, when their seat is somebody else's by now.
+     */
     FULL,
 
     /**

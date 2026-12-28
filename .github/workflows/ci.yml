@@ -37,18 +37,23 @@ jobs:
         with:
           node-version-file: .nvmrc
       # A squash merge takes its message from the title, and the commits are what is reviewed: both are looked at.
+      # A release only has its title looked at. Its commits are the ones of `develop`, written by GitHub when each
+      # pull request was squashed: nobody can write them again, so one that is refused would stop every release.
       - name: Commit messages and title
         if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          INTO: ${{ github.event.pull_request.base.ref }}
         run: |
           failed=0
           node tooling/bin/check-commit-message.ts <(printf '%s' "$TITLE") || failed=1
-          for commit in $(git rev-list "$BASE..$HEAD"); do
-            node tooling/bin/check-commit-message.ts <(git log -1 --format=%B "$commit") || failed=1
-          done
+          if [ "$INTO" != master ]; then
+            for commit in $(git rev-list "$BASE..$HEAD"); do
+              node tooling/bin/check-commit-message.ts <(git log -1 --format=%B "$commit") || failed=1
+            done
+          fi
           exit "$failed"
       - name: Tests of the guards
         run: node --test "tooling/**/*.test.ts"
@@ -80,6 +85,10 @@ jobs:
       # Only a Mac reads Objective-C headers, so no other check builds this module.
       - name: The bindings to Google Nearby Connections
         run: ./gradlew :nearby-rooms-ios-radio:assemble
+      # What Xcode gets of the sample. Its app is not built here: with Google's package,
+      # which has to be downloaded and compiled, the job would take about twice as long.
+      - name: The framework of the sample
+        run: ./gradlew :sample:ios:linkDebugFrameworkIosSimulatorArm64
       # What .github/workflows/release.yml would upload, built the same way but kept on this machine and not signed.
       # A file missing from an artifact is seen here, in the pull request, and not on the day of a release.
       - name: What would be published
@@ -88,7 +97,8 @@ jobs:
           ./gradlew publishToMavenLocal -PsignAllPublications=false -Dmaven.repo.local="$repository"
           cd "$repository/io/github/enylrad"
           find . -type f | sort
-          for artifact in nearby-rooms nearby-rooms-android nearby-rooms-iosarm64 nearby-rooms-iossimulatorarm64 \
+          for artifact in nearby-rooms nearby-rooms-android nearby-rooms-jvm \
+            nearby-rooms-iosarm64 nearby-rooms-iossimulatorarm64 \
             nearby-rooms-ios-radio nearby-rooms-ios-radio-iosarm64 nearby-rooms-ios-radio-iossimulatorarm64; do
             for file in .pom .module -sources.jar -javadoc.jar; do
               if ! ls "$artifact"/*/"$artifact"-*"$file" > /dev/null 2>&1; then

@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 /** A phone that advertises a room and writes its own messages can't make a guest believe in an impossible room. */
 class HostileHostTest {
     private val network = InMemoryNetwork()
-    private val leo = Profile(id = "leo", name = "Leo")
+    private val leo = Profile(id = "leo", name = "Leo", key = "only Leo's phone knows")
 
     private val hostAna = Member(id = "ana", name = "Ana", isHost = true)
     private val guestLeo = Member(id = "leo", name = "Leo", isHost = false)

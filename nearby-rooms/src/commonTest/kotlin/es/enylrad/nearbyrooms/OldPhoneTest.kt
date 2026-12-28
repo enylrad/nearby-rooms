@@ -28,7 +28,7 @@ class OldPhoneTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
     private val leo = Profile(id = "leo", name = "Leo", key = "secret")
-    private val eva = Profile(id = "eva", name = "Eva")
+    private val eva = Profile(id = "eva", name = "Eva", key = "only Eva's phone knows")
 
     @Test
     fun anOldGuestJoinsTalksAndSeesWhoComesIn() = runTest {
@@ -209,6 +209,29 @@ class OldPhoneTest {
         runCurrent()
 
         assertEquals(WELCOME_AND_LIST, oldGuest.heard())
+    }
+
+    @Test
+    fun anOldGuestThatIsPardonedIsToldTheRoomIsFullWhileItsSeatIsTaken() = runTest {
+        val host = hostedRoom(maxMembers = 2)
+        val oldGuest = oldGuest()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+        host.kick("leo")
+        runCurrent()
+        network.cut(oldGuest.link)
+        oldGuest.heard()
+        oldGuest().say(HELLO_OF_EVA)
+        runCurrent()
+        host.lock()
+
+        host.pardon("leo")
+        oldGuest.connectTo(FIRST_PHONE)
+        runCurrent()
+        oldGuest.say(HELLO_OF_LEO)
+        runCurrent()
+
+        assertEquals(listOf("""{"type":"refused","reason":"FULL"}"""), oldGuest.heard())
     }
 
     @Test

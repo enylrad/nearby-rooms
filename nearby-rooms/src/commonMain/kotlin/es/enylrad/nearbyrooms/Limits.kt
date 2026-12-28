@@ -22,6 +22,11 @@ internal const val MAX_MESSAGE_BYTES = 32 * 1024
  */
 internal const val MAX_ROOM_MEMBERS = 48
 
+/** Refuses a room with nothing to be found by: its name is all that the phones around see of it. */
+internal fun requireAName(roomName: String) {
+    require(roomName.isNotBlank()) { "A room has a name, which is how the phones around find it" }
+}
+
 /** Refuses a profile that a host would hang up on, saying what is wrong with it. */
 internal fun requireFitsInARoom(profile: Profile) {
     val idLength = profile.id.length
@@ -30,6 +35,11 @@ internal fun requireFitsInARoom(profile: Profile) {
     require(nameLength <= MAX_NAME_LENGTH) { "A profile name has $MAX_NAME_LENGTH characters at most, not $nameLength" }
     val keyLength = profile.key.length
     require(keyLength <= MAX_ID_LENGTH) { "A profile key has $MAX_ID_LENGTH characters at most, not $keyLength" }
+}
+
+/** Refuses a guest with no key: a host takes an empty one as proof of nothing, so they could never come back. */
+internal fun requireAKey(guest: Profile) {
+    require(guest.key.isNotEmpty()) { "A guest has a key: with none, no host gives them their seat back after a drop" }
 }
 
 /** Refuses a message that the phones it is for would not read. */

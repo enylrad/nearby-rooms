@@ -10,7 +10,7 @@ internal class GuestSession(
     me: Profile,
     appVersion: Int,
     options: JoinOptions,
-) : RoomSession(link, scope) {
+) : RoomSession(link, scope, firstMembers = emptyList()) {
     private val answer = CompletableDeferred<JoinResult>()
     private val hostId = room.endpointId
     private val hello = Envelope.Hello(Envelope.PROTOCOL, appVersion, me, options.entryCode)
@@ -93,7 +93,8 @@ internal class GuestSession(
         reason: ClosedReason,
         refusal: JoinRefusal,
     ) {
-        answer.complete(JoinResult.Refused(refusal))
+        // Closed first: whoever waits for the answer may go on inside this call, and open another room there.
         finish(reason)
+        answer.complete(JoinResult.Refused(refusal))
     }
 }

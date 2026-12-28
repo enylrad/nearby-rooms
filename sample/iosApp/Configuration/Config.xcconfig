@@ -1,0 +1,10 @@
+// The one of the Android app: it is the service ID of the rooms, and the Bonjour type in Info.plist comes from it.
+PRODUCT_BUNDLE_IDENTIFIER = es.enylrad.nearbyrooms.sample
+PRODUCT_NAME = NearbyRoomsSample
+
+// The sample is never released, so its version says nothing.
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Who signs the app for a real device. Git ignores the file: see README.md of the sample.
+#include? "Local.xcconfig"

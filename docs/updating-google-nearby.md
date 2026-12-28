@@ -15,6 +15,8 @@ From `connections/swift/NearbyCoreAdapter/Sources/Public/NearbyCoreAdapter/` of 
 - Replace `LICENSE` with the one at the root of Google's repository.
 - Write `<new>` in `COMMIT`.
 - Write it too where the old one is in [`docs/ios.md`](ios.md) and in [`CHANGELOG.md`](../CHANGELOG.md).
+- In the [sample](../sample/README.md), write it in `sample/iosApp/iosApp.xcodeproj/project.pbxproj` and open the
+  project in Xcode, which writes it in `Package.resolved`.
 
 Then `sh tooling/bin/compare-google-headers.sh` says whether all of it matches. The `checks` job runs the same.
 
@@ -37,7 +39,7 @@ A new value in one of Google's enums needs nothing: they come to Kotlin as numbe
 
 ## 4. Try it on devices
 
-With an app that uses the radio, and Google's package at `<new>` in its Xcode project:
+With the [sample](../sample/README.md#on-an-iphone-or-an-ipad), which has Google's package at `<new>` since step 1:
 
 - The app links, and a release build starts.
 - In the simulator, a room is created and closed twice without the app ending.

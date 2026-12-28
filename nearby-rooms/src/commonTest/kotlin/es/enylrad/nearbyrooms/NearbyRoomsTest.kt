@@ -23,9 +23,9 @@ import kotlin.time.Duration.Companion.seconds
 class NearbyRoomsTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
-    private val leo = Profile(id = "leo", name = "Leo")
-    private val eva = Profile(id = "eva", name = "Eva")
-    private val max = Profile(id = "max", name = "Max")
+    private val leo = Profile(id = "leo", name = "Leo", key = "only Leo's phone knows")
+    private val eva = Profile(id = "eva", name = "Eva", key = "only Eva's phone knows")
+    private val max = Profile(id = "max", name = "Max", key = "only Max's phone knows")
 
     @Test
     fun aGuestFindsTheRoomJoinsAndTalksWithTheHost() = runTest {
@@ -41,6 +41,13 @@ class NearbyRoomsTest {
         assertEquals(listOf("ana", "leo"), guest.members.value.map { it.id })
         assertEquals(Message(senderId = "ana", text = "hi Leo"), guest.messages.first())
         assertEquals(Message(senderId = "leo", text = "hi Ana"), host.messages.first())
+    }
+
+    @Test
+    fun theHostIsInItsRoomFromTheMomentItCreatesIt() = runTest {
+        val host = phone().rooms.create(name = "Ana's room", me = ana, maxMembers = 4)
+
+        assertEquals(listOf(Member(id = "ana", name = "Ana", isHost = true)), host.members.value)
     }
 
     @Test
@@ -183,6 +190,27 @@ class NearbyRoomsTest {
         assertEquals(listOf("ana", "leo"), host.members.value.map { it.id })
         // Who was never in has no seat to come back to, and the door is closed.
         assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), phone().joinFirst(max))
+    }
+
+    @Test
+    fun aMemberPardonedBehindAClosedDoorStaysOutWhileTheirSeatIsTaken() = runTest {
+        val host = phone().rooms.create(name = "Room", me = ana, maxMembers = 2)
+        val leoPhone = phone().apply { joined(leo) }
+        host.kick("leo")
+        runCurrent()
+        val evaRoom = phone().joined(eva)
+        host.lock()
+
+        host.pardon("leo")
+
+        assertEquals(JoinResult.Refused(JoinRefusal.FULL), leoPhone.joinFirst(leo))
+        assertEquals(listOf("ana", "eva"), host.members.value.map { it.id })
+        // Once there is a seat, it is theirs before it is of who left it.
+        evaRoom.leave()
+        runCurrent()
+        leoPhone.joined(leo)
+        assertEquals(JoinResult.Refused(JoinRefusal.FULL), phone().joinFirst(eva))
+        assertEquals(listOf("ana", "leo"), host.members.value.map { it.id })
     }
 
     @Test

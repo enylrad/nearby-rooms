@@ -1,9 +1,11 @@
 package es.enylrad.nearbyrooms
 
 import es.enylrad.nearbyrooms.testing.InMemoryNetwork
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -17,7 +19,7 @@ import kotlin.test.assertTrue
 class LimitsTest {
     private val network = InMemoryNetwork()
     private val ana = Profile(id = "ana", name = "Ana")
-    private val leo = Profile(id = "leo", name = "Leo")
+    private val leo = Profile(id = "leo", name = "Leo", key = "only Leo's phone knows")
 
     @Test
     fun aRoomTakesFromTwoToFortyEightMembers() = runTest {
@@ -27,6 +29,17 @@ class LimitsTest {
         assertFailsWith<IllegalArgumentException> { rooms.create(name = "Room", me = ana, maxMembers = 49) }
         rooms.create(name = "Room", me = ana, maxMembers = 2).leave()
         rooms.create(name = "Room", me = ana, maxMembers = 48).leave()
+    }
+
+    @Test
+    fun aRoomWithoutANameIsRefused() = runTest {
+        val rooms = phone()
+
+        assertFailsWith<IllegalArgumentException> { rooms.create(name = "", me = ana, maxMembers = 4) }
+        assertFailsWith<IllegalArgumentException> { rooms.create(name = "  ", me = ana, maxMembers = 4) }
+        assertFailsWith<IllegalArgumentException> { rooms.create(name = "", me = ana, maxMembers = 4, RoomRules()) }
+        // A refusal leaves this phone in no room: the next one opens.
+        rooms.create(name = "R", me = ana, maxMembers = 4)
     }
 
     @Test
@@ -66,6 +79,18 @@ class LimitsTest {
         }
         assertEquals(0, currentTime)
         assertIs<JoinResult.Joined>(guest.join(found, longestProfile))
+    }
+
+    @Test
+    fun aGuestWithoutAKeyIsRefusedWhenItJoins() = runTest {
+        phone().create(name = "Room", me = ana, maxMembers = 4)
+        val guest = phone()
+        val found = guest.nearby.first { it.isNotEmpty() }.single()
+
+        assertFailsWith<IllegalArgumentException> { guest.join(found, Profile(id = "leo", name = "Leo")) }
+
+        assertEquals(0, currentTime)
+        assertIs<JoinResult.Joined>(guest.join(found, leo))
     }
 
     @Test
@@ -117,13 +142,29 @@ class LimitsTest {
 
         assertEquals(JoinResult.Refused(JoinRefusal.KICKED), rooms.join(found, leo))
         network.mute(hostLink)
-        val joining = launch { rooms.join(found, Profile(id = "eva", name = "Eva")) }
+        val joining = launch { rooms.join(found, leo.copy(id = "eva")) }
         runCurrent()
         assertFailsWith<IllegalStateException> { rooms.create(name = "Room", me = leo, maxMembers = 4) }
 
         joining.cancel()
         runCurrent()
         rooms.create(name = "Mine", me = leo, maxMembers = 4)
+    }
+
+    @Test
+    fun aPhoneIsFreeTheMomentItIsRefused() = runTest {
+        val rules = RoomRules { entryCode = "blue fox" }
+        phone().create(name = "Room", me = ana, maxMembers = 4, rules = rules)
+        val rooms = phone()
+        val found = rooms.nearby.first { it.isNotEmpty() }.single()
+
+        // A screen on `Dispatchers.Main.immediate` goes on like this: at once, inside the call that brings the answer.
+        val secondTry = async(UnconfinedTestDispatcher(testScheduler)) {
+            assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), rooms.join(found, leo))
+            rooms.join(found, leo, JoinOptions { entryCode = "blue fox" })
+        }
+
+        assertIs<JoinResult.Joined>(secondTry.await())
     }
 
     @Test

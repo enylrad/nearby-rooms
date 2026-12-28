@@ -24,11 +24,14 @@ The rules that hold in any repository of the owner (working together, code, test
   `docs/adr/`.
 - **detekt has to be able to compile the code**, or `check` fails. It knows no compiler plugin, so it can't see what
   one generates: serialize with `Json.encodeToString<T>(value)`, and not with `T.serializer()`.
+- **`sample/` is an app that uses the library**, to try it between real phones: see its
+  [README](sample/README.md). It is never published, and the library knows nothing of it either.
 - **The radio is the only part that touches a platform**: it is a `NearbyLink`. Rooms, members and messages are common
   code, tested with `InMemoryNetwork`.
-- **`nearby-rooms-ios-radio` is only built on a Mac.** It is bound to the Objective-C headers of Google Nearby
-  Connections, copied into it from one commit of `google/nearby`. They are never edited: to change them, copy the ones
-  of another commit and write it in `COMMIT`, beside them. `tooling/bin/compare-google-headers.sh` compares both.
+- **`nearby-rooms-ios-radio` is only built on a Mac**, and so is `sample/ios`, which uses it. It is bound to the
+  Objective-C headers of Google Nearby Connections, copied into it from one commit of `google/nearby`. They are never
+  edited: to change them, copy the ones of another commit and write it in `COMMIT`, beside them.
+  `tooling/bin/compare-google-headers.sh` compares both.
   [`docs/updating-google-nearby.md`](docs/updating-google-nearby.md) has every step.
 - **Kotlin is not raised lightly.** An app can't use a library built with a newer Kotlin than its own.
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>` or
@@ -44,6 +47,6 @@ The rules that hold in any repository of the owner (working together, code, test
 ## Checks
 
 `./gradlew check assemble` and `node --test "tooling/**/*.test.ts"`: the hooks run both before a push. On Windows and
-Linux the code for iOS only compiles, and `nearby-rooms-ios-radio` not even that. The iOS tests run on a Mac, in the
-`ios` job of every pull request, which also builds that module. When GitHub has no Mac for it,
+Linux the code for iOS only compiles, and `nearby-rooms-ios-radio` and `sample/ios` not even that. The iOS tests run on
+a Mac, in the `ios` job of every pull request, which also builds those two. When GitHub has no Mac for it,
 `.github/workflows/retry.yml` starts it again up to three times; a job that failed by itself is never started again.

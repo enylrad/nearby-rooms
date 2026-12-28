@@ -3,6 +3,7 @@ package es.enylrad.nearbyrooms
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -16,19 +17,24 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * One room on this phone. Link events and the calls of the app go through one queue, handled one at a time, so the
  * state of the room never needs a lock.
+ *
+ * [firstMembers] are who is in it before the queue has done anything: its host in the room a phone creates, so the
+ * app that lists the members at once finds it there, and nobody in the room a guest is still on its way into.
  */
 @OptIn(ImplementedByNearbyRooms::class)
 internal abstract class RoomSession(
     protected val link: LingeringLink,
-    protected val scope: CoroutineScope,
+    scope: CoroutineScope,
+    firstMembers: List<Member>,
 ) : Room {
+    /** Where this room does its work: all of it ends with the room, and so does whatever was still to come. */
+    protected val scope = CoroutineScope(scope.coroutineContext + Job(parent = scope.coroutineContext[Job]))
     private val queue = Channel<() -> Unit>(Channel.UNLIMITED)
     private val incoming = Channel<Message>(Channel.UNLIMITED)
-    private val jobs = mutableListOf<Job>()
 
     /** Beats since each phone was last heard. */
     private val silentBeats = mutableMapOf<String, Int>()
-    protected val memberList = MutableStateFlow(emptyList<Member>())
+    protected val memberList = MutableStateFlow(firstMembers)
     private val closed = MutableStateFlow<ClosedReason?>(null)
     private val isLeaving = MutableStateFlow(false)
 
@@ -43,22 +49,23 @@ internal abstract class RoomSession(
     override val closedReason: StateFlow<ClosedReason?> = closed.asStateFlow()
 
     fun start() {
-        jobs += scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
                 if (event is LinkEvent.Received && event.bytes.size > MAX_MESSAGE_BYTES) return@collect
-                queue.send {
+                // Never waits, and says nothing when the room has just closed: the queue is closed with it.
+                queue.trySend {
                     silentBeats.remove(event.endpointId)
                     onLinkEvent(event)
                 }
             }
         }
-        jobs += scope.launch {
+        scope.launch {
             while (true) {
                 delay(BEAT_TIME)
                 post(::beat)
             }
         }
-        jobs += scope.launch { for (action in queue) action() }
+        scope.launch { for (action in queue) action() }
         queue.trySend(::onStart)
     }
 
@@ -106,8 +113,9 @@ internal abstract class RoomSession(
         if (closed.value != null) return
         closed.value = reason
         incoming.close()
-        queue.close()
-        jobs.forEach { it.cancel() }
+        // What was asked of this room and not done yet is not done: by now this phone may be in another one.
+        queue.cancel()
+        scope.cancel()
     }
 
     private companion object {

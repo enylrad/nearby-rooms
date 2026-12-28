@@ -1,7 +1,8 @@
 #!/bin/sh
 # Fails unless the headers of Google Nearby Connections that the radio of iOS is bound to are, byte by byte, the ones
-# of the commit written beside them, and the documents name that commit. An app links the package at the commit it
-# chooses: with other headers here, what fails is the app on the phone, and not this build.
+# of the commit written beside them, and the documents and the Xcode project of the sample name that commit. An app
+# links the package at the commit it chooses: with other headers here, what fails is the app on the phone, and not this
+# build.
 set -eu
 
 copy="nearby-rooms-ios-radio/src/nativeInterop/cinterop/google-nearby"
@@ -23,7 +24,9 @@ git -C "$theirs" checkout --quiet FETCH_HEAD
 failed=0
 diff -r "$theirs/$headers" "$copy/NearbyCoreAdapter" || failed=1
 diff "$theirs/LICENSE" "$copy/LICENSE" || failed=1
-for document in docs/ios.md CHANGELOG.md; do
+xcode="sample/iosApp/iosApp.xcodeproj"
+for document in docs/ios.md CHANGELOG.md "$xcode/project.pbxproj" \
+    "$xcode/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"; do
     if ! grep -q "$commit" "$document"; then
         echo "$document does not name the commit of $copy/COMMIT" >&2
         failed=1

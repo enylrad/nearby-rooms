@@ -1,0 +1,4 @@
+<resources>
+    <!-- Only the window behind the first frame: everything else is drawn by Compose. -->
+    <style name="Theme.Sample" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

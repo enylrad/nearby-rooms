@@ -38,8 +38,15 @@ flowchart TB
   for others, connects, sends and hangs up. No call waits: what comes of it arrives later as a `LinkEvent`.
 - **Google's part is the radio**: finding the phones, the connection, and the choice between Bluetooth and Wi-Fi.
   Nothing of Google's is in the common code, and on iOS nothing of it is in `nearby-rooms` at all.
-- **On iOS the link still decides**: whom to accept, the status and the permission. `NearbyRadio` is where
-  `nearby-rooms` ends, and a radio only passes on.
+- **On both platforms the link decides**: whom to accept, the status and the permission. A radio only passes on, so
+  the tests give the link one of their own: `AndroidNearbyLinkTest` and `IosNearbyLinkTest`. What makes the calls
+  to Google is tried only between real phones.
+- **On Android the radio is inside**: `PlayServicesRadio`, which an app never sees. On iOS `NearbyRadio` is public,
+  and where `nearby-rooms` ends.
+- **On Android the radio is inside**: `PlayServicesRadio`, which an app never sees. On iOS `NearbyRadio` is public,
+  and where `nearby-rooms` ends.
+- **On the JVM there is only the common code**, with no link but the ones of `InMemoryNetwork`. It is there for the
+  tests of apps whose shared code compiles for the JVM too. The sample is not built for it.
 - **The radio is the one of `nearby-rooms-ios-radio`, unless the app writes its own.** It is in Kotlin, calls the
   Objective-C layer under Google's Swift ([why](adr/0002-ios-radio-over-googles-objective-c.md)) and is a module of
   its own ([why](adr/0003-the-radio-of-ios-is-a-module-of-its-own.md)).
@@ -49,6 +56,13 @@ flowchart TB
 A room on a phone is a `RoomSession`. The events of the link and the calls of the app go through one queue and are
 handled one at a time, so the state of a room needs no lock. Its members are a `StateFlow`. Its messages are a channel:
 each one goes to a single collector.
+
+The rooms of a phone share its radio, one after another, so their queues run on a view of the app's dispatcher that
+does one thing at a time. What a room does on leaving comes before what the next one does on starting, also when the
+app gives a scope with several threads. `AnyScopeTest` holds it.
+
+A room that closes drops its queue, with whatever was still waiting in it, and ends everything it had running: the
+phone may be in another room by then. `ClosedRoomTest` holds it.
 
 ## Getting in
 
@@ -75,11 +89,12 @@ The host answers the first of these that holds:
 
 1. Another version of the library or of the app: `VERSION_MISMATCH`.
 2. A member who was sent away: `KICKED`.
-3. Somebody with a seat to come back to: that seat, whatever comes below. It is who dropped with the door closed, and
-   who left with it closed where [the rules](rooms-for-each-situation.md) let them return. It is also who dropped
-   with the door open, while those rules make their seat wait.
-4. The door is closed, or the room asks for a code and `hello` brings none or another: `LOCKED`.
-5. The room is full, and no seat is waiting for who dropped with the door open: `FULL`. If one is, the newcomer gets
+3. Somebody whose seat waits for them: that seat, whatever comes below. It is who dropped with the door closed, and
+   who dropped with it open while [the rules](rooms-for-each-situation.md) make their seat wait.
+4. Somebody new, when the door is closed, or the room asks for a code and `hello` brings none or another: `LOCKED`.
+   Who left with the door closed is not new where those rules let them return, nor is who was sent away from behind
+   it and pardoned.
+5. The room is full, and no seat is waiting for who dropped with the door open: `FULL`. If one is, who comes gets
    the one that has waited longest.
 
 And it says nothing, and hangs up, to a phone that does not behave as a guest: see
@@ -156,6 +171,7 @@ with version 0.1.0 of the library still shares a room with this one, as guest an
 - A phone that connects and doesn't say `hello` in ten seconds is hung up on.
 - One connection is one member, seated once: a second `hello` from a phone that has its seat is ignored, whatever it
   brings. So it can't take another `id`, nor change its name and make the host send the list to everyone again.
-- A `hello` with the `id` of the host, or with the `id` of a member and another `key`, is hung up on.
+- A `hello` with the `id` of the host, or with the `id` of a member and another `key` or none, is hung up on. An
+  empty `key` proves nothing, so the seat of a member who brought none is given back to nobody.
 - So is one with an empty `id`, an `id` or a `key` of more than 64 characters, or a `name` of more than 40.
 - A guest only believes a list of members with one host, itself in it as a guest, and nobody twice.

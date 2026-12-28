@@ -5,10 +5,18 @@ minSdk = "26"
 # The lowest compileSdk of an app that uses the library. Android 12 is the first to know `usesPermissionFlags`, which
 # the manifest of the library needs.
 minCompileSdk = "31"
+# Only the sample: Compose 1.13 needs 37.1 or later to compile, and an app says which Android it was made for.
+sampleCompileSdkMinor = "2"
+sampleTargetSdk = "37"
 
 agp = "9.5.2"
 # An app can't use a library built with a newer Kotlin than its own, so raising this one is a minor version at least.
 kotlin = "2.4.20"
+# Only the sample draws. Each Compose says in its notes the Kotlin it asks for: this one, 2.4.0 or later.
+activityCompose = "1.13.1"
+composeMultiplatform = "1.13.0"
+# The one Compose brings by itself: it is named here because the sample calls it. It is raised with Compose.
+navigationEvent = "1.1.1"
 # The last detekt made for Kotlin 2.4; 1.23, the last stable one, does not read it. It is raised with Kotlin.
 detekt = "2.0.0-alpha.7"
 dokka = "2.3.1"
@@ -20,6 +28,14 @@ mavenPublish = "0.37.0"
 playServicesNearby = "19.5.1"
 
 [libraries]
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-navigationevent-compose = { group = "androidx.navigationevent", name = "navigationevent-compose", version.ref = "navigationEvent" }
+compose-foundation = { group = "org.jetbrains.compose.foundation", name = "foundation", version.ref = "composeMultiplatform" }
+compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "composeMultiplatform" }
+compose-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
+compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "composeMultiplatform" }
+compose-ui-tooling = { group = "org.jetbrains.compose.ui", name = "ui-tooling", version.ref = "composeMultiplatform" }
+compose-ui-tooling-preview = { group = "org.jetbrains.compose.ui", name = "ui-tooling-preview", version.ref = "composeMultiplatform" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
@@ -34,6 +50,9 @@ kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-pl
 ktlint-gradlePlugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle", version.ref = "ktlintGradle" }
 
 [plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
@@ -45,3 +64,6 @@ maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPubli
 # Convention plugins (build-logic).
 buildlogic-ios-library = { id = "buildlogic.ios.library" }
 buildlogic-kmp-library = { id = "buildlogic.kmp.library" }
+buildlogic-sample-android = { id = "buildlogic.sample.android" }
+buildlogic-sample-ios = { id = "buildlogic.sample.ios" }
+buildlogic-sample-shared = { id = "buildlogic.sample.shared" }

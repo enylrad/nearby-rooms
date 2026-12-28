@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- What Xcode does not write by itself. The rest of the file comes from the settings of the project. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>Nearby rooms</string>
+    <!-- Compose does not start without it: it draws as often as the screen can. -->
+    <key>CADisableMinimumFrameDurationOnPhone</key>
+    <true/>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Bluetooth is how the sample finds the phones around you, with no internet.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>On the same Wi-Fi network, the phones connect faster.</string>
+    <!-- From the service ID, es.enylrad.nearbyrooms.sample: docs/ios.md says how. -->
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_43F536E463AF._tcp</string>
+    </array>
+</dict>
+</plist>

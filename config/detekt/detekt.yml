@@ -4,14 +4,26 @@ complexity:
   TooManyFunctions:
     # How many an interface asks for is not up to the class that implements it.
     ignoreOverridden: true
+    # detekt knows the tests by the name of their folder, and its list has not the one the Android plugin gives those
+    # of a multiplatform library that run on the computer, `androidHostTest`.
+    excludes: &tests ["**/test/**", "**/*Test/**"]
+
+naming:
+  FunctionNaming:
+    # A composable that draws is named like what it draws, in PascalCase. Only the sample has any.
+    ignoreAnnotated: ["Composable"]
 
 style:
   MagicNumber:
     # An argument's name says what the number is for, not why it has that value.
     ignoreNamedArgument: false
+    excludes: *tests
   ReturnCount:
     # The checks a function opens with do not make it harder to follow.
     excludeGuardClauses: true
+  UnusedPrivateFunction:
+    # Previews are private, and only Android Studio calls them.
+    ignoreAnnotated: ["Preview", "PreviewLightDark"]
 
 comments:
   # The public API is a promise, and its KDoc is where the promise is written.
@@ -19,7 +31,10 @@ comments:
     active: true
     # A companion with no name is only where its members live, and each of them has its own.
     ignoreDefaultCompanionObject: true
+    excludes: *tests
   UndocumentedPublicFunction:
     active: true
+    excludes: *tests
   UndocumentedPublicProperty:
     active: true
+    excludes: *tests

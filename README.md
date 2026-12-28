@@ -23,7 +23,8 @@ other. The [tags](https://github.com/enylrad/nearby-rooms/tags) are the versions
 - **For files, sound or a lot of data.** Messages are small text: by Bluetooth alone only a few kilobytes a second get
   through, and `send` refuses a message of more than 32 kilobytes.
 - **For a crowd.** A room has 48 members at most, and nobody has tried one that full.
-- **A guard at the door.** While the door is open, any phone nearby with the same app can find the room and join.
+- **A guard at the door.** While the door is open, any phone nearby with the same app can find the room, and join it
+  unless the room asks for a code. A code tells a room from the one next door: it is not there to keep a secret.
 - **The rules of the app.** It passes text on. What the text means, and whose turn it is, is up to the app.
 
 ## Add it
@@ -35,7 +36,7 @@ implementation("io.github.enylrad:nearby-rooms:<version>")
 
 An app for iOS adds a second piece, the radio: see [below](#the-radio-of-each-platform).
 
-To try what comes in the next version, use its snapshot, such as `0.2.0-SNAPSHOT`. It changes with no notice and is
+To try what comes in the next version, use its snapshot, such as `0.3.0-SNAPSHOT`. It changes with no notice and is
 gone after 90 days, so it is not for an app that people use:
 
 ```kotlin
@@ -76,11 +77,13 @@ room.pardon(memberId) // undoes a kick: they can join again
 room.forgetLeavers() // who left can no longer come back
 ```
 
+- **`scope` is where the rooms do their work.** Give them one that lives as long as the app uses rooms: cancelling it
+  stops a room without telling the other phones.
 - **A phone is in one room at a time.** Leave it before creating or joining another.
 - **Every phone talks to the host**, which passes the messages on. When the host leaves, the room closes for everyone.
 - **Keep the same `Profile.id` and `Profile.key` between sessions.** The `id` is who a member is, and everyone in the
   room sees it. The `key` is what proves that a phone coming back is the one that dropped: only the host gets it, so
-  make it impossible to guess.
+  make it impossible to guess. A guest has to have one: `join` refuses a `Profile` without it.
 - **Messages are text**: send JSON, for example. Nothing says whether one arrived.
 - **`rooms.status` says whether rooms can be used now**, and what is missing when they can't: a permission, or
   Bluetooth turned on.
@@ -112,16 +115,19 @@ about a room shared with Android phones.
 **In tests** it is one of the links of `InMemoryNetwork`, in the package `es.enylrad.nearbyrooms.testing`. They always
 reach each other, with no radio, and one can be cut off or silenced.
 
+**The JVM has no radio.** The library is built for it so that a shared module that also compiles for the JVM can depend
+on it from `commonMain`, and run its tests there with `InMemoryNetwork`. A program on a computer finds no phones.
+
 ## What it needs, and what it brings
 
 - An app built with Kotlin 2.4.20 or later.
 - Android 8 (API 26) or later, in an app that compiles against Android 12 (API 31) or later. The phone needs Google
-  Play services. The Android code is built for JVM 11.
+  Play services.
+- The code for Android and for the JVM is built for JVM 11.
 - iOS 15 or later.
 - `kotlinx-coroutines-core` and `kotlinx-serialization-core` come with it, because their types are in its API: an
   app that declares them too ends up with the higher version of the two.
-- Nothing else does. To read or write a `Profile` or a `Member` in your own messages, add `kotlinx-serialization-json`
-  to your app.
+- Nothing else does. To read or write a `Member` in your own messages, add `kotlinx-serialization-json` to your app.
 
 ## Versions
 
@@ -138,6 +144,8 @@ reach each other, with no radio, and one can be cut off or silenced.
 ## More
 
 - [How it is made](docs/architecture.md), and [the decisions](docs/adr/README.md) behind it.
+- [The sample](sample/README.md): an app to try the library between real phones, and
+  [what to try with it](docs/trying-on-phones.md).
 - [How to take part](CONTRIBUTING.md): issues are welcome.
 - [How a version is released](docs/RELEASING.md).
 

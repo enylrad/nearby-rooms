@@ -23,7 +23,8 @@ val rooms = NearbyRooms(link, appVersion = 1, scope = appScope)
 ```
 
 - **Make it once**, where the app keeps what its screens share, such as its `Application`. The `scope` is one that
-  lives as long as the app: a room that is cancelled with a screen ends without telling the other phones.
+  lives as long as the app: a room that is cancelled with a screen ends without telling the other phones. Any dispatcher
+  will do but `Dispatchers.Unconfined`, `Dispatchers.Default` too: the rooms do one thing at a time on it.
 - **The service ID keeps apart the rooms of different apps.** Phones only meet with the same one. The package name does
   well; an app for iOS gives its radio the same text. A debug build with another application ID gets another service ID
   from `context.packageName`, so it never walks into the rooms of the published app.
@@ -69,7 +70,7 @@ can allow it.
 | `READY` | Nothing is missing. | |
 | `MISSING_PERMISSION` | One of the permissions above is not granted. | Grant it, in the request or in the settings. |
 | `RADIO_OFF` | Bluetooth is off. It is needed even when the phones share a Wi-Fi network. | Turn it on. |
-| `START_FAILED` | All is on and allowed, yet the system refused to advertise or to look for others. | Try again. |
+| `START_FAILED` | All is on and allowed, yet the system refused to advertise or to look for others. | Read it again. |
 
 The link reads the system when it is made, when a start fails and when it is told to. It doesn't watch it: a user who
 turns Bluetooth on in the settings and comes back still sees `RADIO_OFF`. So read it again when the app comes back to
@@ -81,6 +82,9 @@ override fun onResume() {
     rooms.refreshStatus()
 }
 ```
+
+A room created while something was missing is not found, and a search begun then finds nothing. Both start by
+themselves when the status goes back to `READY`: the app neither creates the room again nor collects `nearby` again.
 
 ## What the library adds to the manifest of the app
 

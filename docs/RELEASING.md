@@ -28,7 +28,9 @@ only while they are enabled for `io.github.enylrad`, in
 
 1. **Rehearse** with the snapshot of `develop`, in a real app: its release build for Android, and its iOS app on a
    device. It is the same that will be released, and the last time that something wrong costs nothing.
-2. **Into `master`.** `CHANGELOG.md` has to have the section of the version, `## <version>`.
+   [What to try between phones](trying-on-phones.md) has the steps, with the sample.
+2. **Into `master`.** `CHANGELOG.md` has to have the section of the version, `## <version>`, and the section has to
+   name the commit of `google/nearby` it was tried with on iOS in the rehearsal.
    ```shell
    gh pr create --base master --head develop --title "chore(release): <version>"
    ```
@@ -37,7 +39,7 @@ only while they are enabled for `io.github.enylrad`, in
    puts the tag `v<version>` once Maven Central says that what it got is valid. Nothing is public yet.
 4. **Look at it** in [the portal](https://central.sonatype.com/publishing/deployments):
    - The deployment says *Validated*.
-   - It has the seven artifacts, with the right version: `nearby-rooms`, `nearby-rooms-android`,
+   - It has the eight artifacts, with the right version: `nearby-rooms`, `nearby-rooms-android`, `nearby-rooms-jvm`,
      `nearby-rooms-iosarm64` and `nearby-rooms-iossimulatorarm64`, and `nearby-rooms-ios-radio`,
      `nearby-rooms-ios-radio-iosarm64` and `nearby-rooms-ios-radio-iossimulatorarm64`.
    - Each one has its `.pom`, its `.module`, its sources and its javadoc, and a signature (`.asc`) beside every file.

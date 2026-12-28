@@ -7,6 +7,51 @@ its phones still meet the ones of the version before. Each one names the commit 
 The first section can be of a version still to come: the [tags](https://github.com/enylrad/nearby-rooms/tags) say which
 ones are out, and since when.
 
+## 0.3.0
+
+- **An empty key gives no seat back.** A host took a guest who had brought no `key` for whoever came later with the
+  same id and none either, and every member knows the ids of the others: any of them could take the seat of one who
+  had dropped. Now a host hangs up on whoever asks for a seat that waits without the key it was taken with. A guest
+  with no key still comes in as a newcomer, but not back to a seat that waits for them.
+- **A guest has to have a key. This breaks** an app that gave its guests none: `join` refuses a `Profile` with an
+  empty `key` with an `IllegalArgumentException`, since no host would give that guest their seat back. Give each
+  phone one, made once and kept. The host of a room needs none. The phones of this version still meet the ones of
+  0.2.0.
+- **A room has to have a name. This breaks** an app that created one with none: `create` refuses a blank `name`
+  with an `IllegalArgumentException`. The name is all that the phones around see of a room, and how a person
+  chooses one. The phones of this version still meet the ones of 0.2.0.
+- **Any scope will do**, also one with several threads, such as `Dispatchers.Default`. On one of those, a room created
+  right after leaving another could be closed by the `leave` that came before, which ran later. Now what an app asks
+  of its rooms is done in the order it was asked. Only `Dispatchers.Unconfined` is refused, when `NearbyRooms` is
+  created.
+- **A room never has more members than it was created for.** With the door closed, who had left, or had been sent
+  away and pardoned, came back even to a room that had filled up meanwhile, and it ended with one member too many.
+  Now they are told `FULL`, as anybody is, until a seat is free.
+- **A room that closed is over.** What an app asked of a room right after `leave`, such as a message or sending
+  somebody away, was still done, and reached phones that had already been told the room was closed. And the time a
+  seat waits went on running in the scope of the app after the room had closed. Now a closed room does nothing
+  more, and leaves nothing running.
+- **The host is a member of its room from the start.** Right after `create`, `members` was empty for a moment,
+  and an app that read it then saw a room with nobody in it. Now the host is on the list as soon as `create`
+  returns.
+- **Several can collect `nearby` at once**, such as a screen that lists the rooms and a call that waits for one.
+  Each used to run a search of its own on the one radio: the one that stopped ended the search of the others, and
+  the one that started later did not see the rooms already found. Now they share one search, which goes on until the
+  last one stops, and who starts later gets at once the rooms found so far.
+- **A room and a search start once the radio is ready.** A room created while a permission was missing or Bluetooth
+  was off was never found, and a search begun then never found, even after `status` went back to `READY`: only
+  leaving and creating again helped. Now both start by themselves when it does. And a radio that was asked to start
+  what it was doing already no longer hides a `START_FAILED` that came before.
+- **A phone is free the moment its call to `join` is refused.** An app that tried again as soon as the answer came,
+  such as with the right code, or created a room of its own, could be told with an `IllegalStateException` that the
+  phone was still joining. It happened on every try with the rooms on `Dispatchers.Main` and a screen on
+  `Dispatchers.Main.immediate`, as in a `viewModelScope`. Now the room is over before the answer is given.
+- **The library is also built for the JVM**, as `nearby-rooms-jvm`. A shared module that compiles for the JVM besides
+  Android and iOS, such as to run its tests there, could not depend on the library from `commonMain`. Now it can, and
+  its tests use `InMemoryNetwork`. There is no radio for the JVM: a computer finds no phones.
+
+Tried on iOS with `google/nearby` at `6d69b19feedc8111f26e1f3f12d69d15a171e50a`.
+
 ## 0.2.0
 
 - **A room has rules**, which its host gives it when creating it: `create(name, me, maxMembers, rules)`, with
@@ -51,6 +96,9 @@ the first has to leave it.
 
 Its phones meet the ones of 0.1.0: the messages are still version 2. `hello` has one field more, for the code of a
 room, which 0.1.0 skips. When the host has 0.1.0, a guest who leaves still looks like one who dropped.
+
+On iOS it is for `google/nearby` at `6d69b19feedc8111f26e1f3f12d69d15a171e50a`, as 0.1.0, and nothing of its radio
+changed. It was not tried there on a device: the tests of iOS passed, and no iPhone or iPad was in a room with it.
 
 ## 0.1.0
 

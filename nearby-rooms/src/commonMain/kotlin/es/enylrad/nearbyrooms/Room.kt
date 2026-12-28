@@ -8,7 +8,9 @@ import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 /**
  * Who you are in a room, where the others see you as [name]. Keep the same [id] across sessions, so that you can come
  * back after a drop. Everyone in the room gets to know it, so what proves that a phone coming back is yours is [key]:
- * only the host ever sees it. Keep it across sessions too, and make it impossible to guess.
+ * only the host ever sees it. Keep it across sessions too, and make it impossible to guess. An empty one proves
+ * nothing: a host gives no seat back for it, and [NearbyRooms.join] refuses a guest without one. The host of a room
+ * needs none: nobody takes its place.
  *
  * A room takes an [id] of 1 to 64 characters, a [key] of 64 at most and a [name] of 40 at most: [NearbyRooms.create]
  * and [NearbyRooms.join] refuse any other, and a host hangs up on a phone that says one anyway.
@@ -65,7 +67,10 @@ public interface Room {
     /** Your [Member.id] here: the [Profile.id] you came in with. */
     public val myId: String
 
-    /** Everyone in the room, you included, in the order they came in. The host is the first. */
+    /**
+     * Everyone in the room, you included, in the order they came in. The host is the first, and is on the list of
+     * its room from the moment it creates it.
+     */
     public val members: StateFlow<List<Member>>
 
     /**
@@ -124,8 +129,8 @@ public interface HostedRoom : Room {
 
     /**
      * Undoes a [kick]: the member can join again. It doesn't bring them back, nor tell them. With the door closed they
-     * come back as who they were, if they were in the room when they were sent away. It does nothing for an id that
-     * was not sent away.
+     * come back as who they were, if they were in the room when they were sent away and it has a seat free: the one
+     * they had may be somebody else's by then. It does nothing for an id that was not sent away.
      */
     public fun pardon(memberId: String)
 }

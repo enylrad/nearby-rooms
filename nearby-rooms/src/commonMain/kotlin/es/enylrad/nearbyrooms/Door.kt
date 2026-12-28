@@ -128,8 +128,10 @@ internal class Door(
         // send the list to everyone again.
         if (connections.isGreeted(endpointId)) return Answer.Ignore
         val isReturning = profile.id in memberKeys
-        // Every member knows the ids of the others, so only the key says that a phone is the one that left.
-        val isImpostor = profile.id == host.id || (isReturning && memberKeys[profile.id] != profile.key)
+        // Every member knows the ids of the others, so only the key says that a phone is the one that left. An empty
+        // one says nothing: any phone can bring none.
+        val provesTheSeatIsTheirs = profile.key.isNotEmpty() && memberKeys[profile.id] == profile.key
+        val isImpostor = profile.id == host.id || (isReturning && !provesTheSeatIsTheirs)
         if (isImpostor || !profile.fitsInARoom()) return Answer.HangUp
         val refusal = refusalOf(hello, isReturning) ?: return seat(endpointId, profile)
         return Answer.Refuse(refusal)
@@ -137,19 +139,26 @@ internal class Door(
 
     /**
      * Null when there is a seat for who says [hello]. A wrong code is answered as a closed door, which every version
-     * of the library reads. In a full room there is one while a seat waits for who dropped
-     * with the door open: it is given to who comes.
+     * of the library reads.
+     *
+     * Who dropped is still on the list, and comes back to the seat they have. Who left, or was let back, has none
+     * kept: theirs may be somebody else's by now, so a full room is full for them too. In a full room there is a seat
+     * while one waits for who dropped with the door open: it is given to who comes.
      */
     private fun refusalOf(
         hello: Envelope.Hello,
         isReturning: Boolean,
-    ): JoinRefusal? = when {
-        hello.protocol != Envelope.PROTOCOL || hello.appVersion != appVersion -> JoinRefusal.VERSION_MISMATCH
-        hello.profile.id in kickedKeys -> JoinRefusal.KICKED
-        isReturning -> null
-        isLocked || (asksForACode && hello.entryCode != rules.entryCode) -> JoinRefusal.LOCKED
-        members.size >= maxMembers && holdNumbers.isEmpty() -> JoinRefusal.FULL
-        else -> null
+    ): JoinRefusal? {
+        val isANewcomer = !isReturning
+        val bringsTheCode = !asksForACode || hello.entryCode == rules.entryCode
+        return when {
+            hello.protocol != Envelope.PROTOCOL || hello.appVersion != appVersion -> JoinRefusal.VERSION_MISMATCH
+            hello.profile.id in kickedKeys -> JoinRefusal.KICKED
+            members.any { it.id == hello.profile.id } -> null
+            isANewcomer && (isLocked || !bringsTheCode) -> JoinRefusal.LOCKED
+            members.size >= maxMembers && holdNumbers.isEmpty() -> JoinRefusal.FULL
+            else -> null
+        }
     }
 
     private fun seat(
