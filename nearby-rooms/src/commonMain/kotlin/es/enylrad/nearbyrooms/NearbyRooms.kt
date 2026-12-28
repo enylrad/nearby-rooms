@@ -4,14 +4,17 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
@@ -45,6 +48,9 @@ public class NearbyRooms(
     /** The room this phone is in or joining, or the last it was in. */
     private val lastSession = MutableStateFlow<RoomSession?>(null)
 
+    /** How many calls to [join] wait for an answer: one that has just been refused can still be ending. */
+    private val callsToJoin = MutableStateFlow(0)
+
     /**
      * Whether rooms can be used now, and what is missing when they can't. A room created while something was missing,
      * and a search begun then, start by themselves when it goes back to [LinkStatus.READY].
@@ -60,6 +66,9 @@ public class NearbyRooms(
      * The rooms around, kept up to date while collected. This phone only looks for them while somebody collects, and
      * looks once however many do: who starts later gets at once the rooms found so far, and the search goes on until
      * the last one stops. It never ends by itself.
+     *
+     * The search waits while a call to [join] does, and the list stays as it was: a phone that looks for others while
+     * it connects may not get through. Then it looks anew, starting with no room.
      */
     public val nearby: Flow<List<FoundRoom>> = roomsAround()
 
@@ -76,7 +85,7 @@ public class NearbyRooms(
         return search().shareIn(scope, whileSomebodyLooks, replay = 1)
     }
 
-    private fun search(): Flow<List<FoundRoom>> = channelFlow {
+    private fun search(): Flow<List<FoundRoom>> = channelFlow<List<FoundRoom>> {
         val rooms = linkedMapOf<String, FoundRoom>()
         launch(start = CoroutineStart.UNDISPATCHED) {
             link.events.collect { event ->
@@ -89,9 +98,24 @@ public class NearbyRooms(
             }
         }
         send(emptyList())
-        link.startDiscovery()
-        awaitClose { link.stopDiscovery() }
-    }
+        try {
+            // A search begun in the middle of a call to join starts when that call ends.
+            isJoining().dropWhile { it }.collect { isJoining ->
+                if (isJoining) {
+                    link.stopDiscovery()
+                } else {
+                    // Nobody tells of the rooms that closed while this phone wasn't looking.
+                    rooms.clear()
+                    send(emptyList())
+                    link.startDiscovery()
+                }
+            }
+        } finally {
+            link.stopDiscovery()
+        }
+    }.distinctUntilChanged()
+
+    private fun isJoining(): Flow<Boolean> = callsToJoin.map { it > 0 }.distinctUntilChanged()
 
     /**
      * Opens a room that the phones around find as [name], with this phone as its host. It behaves as a room of
@@ -127,7 +151,10 @@ public class NearbyRooms(
             "A room has room for $MIN_MEMBERS to $MAX_ROOM_MEMBERS members, not $maxMembers"
         }
         requireFitsInARoom(me)
-        return open(HostSession(link, scope, name, Door(me, maxMembers, appVersion, rules)))
+        val session = HostSession(link, scope, name, Door(me, maxMembers, appVersion, rules))
+        takeThePhone(session)
+        session.start()
+        return session
     }
 
     /**
@@ -159,26 +186,29 @@ public class NearbyRooms(
     ): JoinResult {
         requireFitsInARoom(me)
         requireAKey(me)
-        val session = open(GuestSession(link, scope, room, me, appVersion, options))
+        val session = GuestSession(link, scope, room, me, appVersion, options)
+        takeThePhone(session)
         var answer: JoinResult? = null
+        // Before the session starts, so that the search has stopped by the time it connects.
+        callsToJoin.update { it + 1 }
         try {
+            session.start()
             answer = withTimeoutOrNull(JOIN_TIMEOUT) { session.awaitAnswer() }
         } finally {
             // Nobody waits for the answer any more, so this phone must not stay in the room.
             if (answer == null) session.giveUp()
+            callsToJoin.update { it - 1 }
         }
         return answer ?: JoinResult.Refused(JoinRefusal.UNREACHABLE)
     }
 
     /** One radio is in one room: two would each take the messages of the other for its own. */
-    private fun <T : RoomSession> open(session: T): T {
+    private fun takeThePhone(session: RoomSession) {
         val previous = lastSession.value
         val isFree = previous == null || !previous.isOpen
         check(isFree && lastSession.compareAndSet(previous, session)) {
             "This phone is already in a room, or joining one: leave it, or cancel the call to join, before another"
         }
-        session.start()
-        return session
     }
 
     /** The dispatcher of this scope, or [whenItHasNone], made to run one thing at a time. */

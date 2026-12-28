@@ -10,7 +10,9 @@ ones are out, and since when.
 
 ## 0.3.1
 
-Nothing yet.
+- **The search waits while a phone joins a room.** With both phones on Bluetooth alone and both still looking, `join`
+  at times took over twenty seconds or ended in `UNREACHABLE`. Now `nearby` stops looking while a call to `join` waits
+  for its answer, and its list stays as it was. Then it looks anew, so the list is empty for a moment.
 
 ## 0.3.0
 
