@@ -93,7 +93,8 @@ internal class GuestSession(
         reason: ClosedReason,
         refusal: JoinRefusal,
     ) {
-        answer.complete(JoinResult.Refused(refusal))
+        // Closed first: whoever waits for the answer may go on inside this call, and open another room there.
         finish(reason)
+        answer.complete(JoinResult.Refused(refusal))
     }
 }

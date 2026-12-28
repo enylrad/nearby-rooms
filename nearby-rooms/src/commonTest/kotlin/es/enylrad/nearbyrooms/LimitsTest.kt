@@ -1,9 +1,11 @@
 package es.enylrad.nearbyrooms
 
 import es.enylrad.nearbyrooms.testing.InMemoryNetwork
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -147,6 +149,22 @@ class LimitsTest {
         joining.cancel()
         runCurrent()
         rooms.create(name = "Mine", me = leo, maxMembers = 4)
+    }
+
+    @Test
+    fun aPhoneIsFreeTheMomentItIsRefused() = runTest {
+        val rules = RoomRules { entryCode = "blue fox" }
+        phone().create(name = "Room", me = ana, maxMembers = 4, rules = rules)
+        val rooms = phone()
+        val found = rooms.nearby.first { it.isNotEmpty() }.single()
+
+        // A screen on `Dispatchers.Main.immediate` goes on like this: at once, inside the call that brings the answer.
+        val secondTry = async(UnconfinedTestDispatcher(testScheduler)) {
+            assertEquals(JoinResult.Refused(JoinRefusal.LOCKED), rooms.join(found, leo))
+            rooms.join(found, leo, JoinOptions { entryCode = "blue fox" })
+        }
+
+        assertIs<JoinResult.Joined>(secondTry.await())
     }
 
     @Test
