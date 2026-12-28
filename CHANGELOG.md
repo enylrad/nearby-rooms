@@ -8,7 +8,7 @@ them, by their name in GitHub.
 The first section can be of a version still to come: the [tags](https://github.com/enylrad/nearby-rooms/tags) say which
 ones are out, and since when.
 
-## 0.4.0
+## 0.3.1
 
 Nothing yet.
 

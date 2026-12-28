@@ -36,7 +36,7 @@ implementation("io.github.enylrad:nearby-rooms:<version>")
 
 An app for iOS adds a second piece, the radio: see [below](#the-radio-of-each-platform).
 
-To try what comes in the next version, use its snapshot, such as `0.4.0-SNAPSHOT`. It changes with no notice and is
+To try what comes in the next version, use its snapshot, such as `0.3.1-SNAPSHOT`. It changes with no notice and is
 gone after 90 days, so it is not for an app that people use:
 
 ```kotlin
