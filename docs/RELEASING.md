@@ -35,25 +35,29 @@ only while they are enabled for `io.github.enylrad`, in
    gh pr create --base master --head develop --title "chore(release): <version>"
    ```
    The owner merges it with a merge commit, and with that says yes to the upload. Nothing else goes into `master`.
-3. **The upload** is `.github/workflows/release.yml`. It runs every check and the tests of iOS, signs, uploads, and
-   puts the tag `v<version>` once Maven Central says that what it got is valid. Nothing is public yet.
+3. **The upload** is `.github/workflows/release.yml`. It runs every check and the tests of iOS, signs and uploads.
+   Once Maven Central says that what it got is valid, it puts the tag `v<version>` and drafts the release in GitHub,
+   with what `CHANGELOG.md` says of the version. Nothing is public yet.
 4. **Look at it** in [the portal](https://central.sonatype.com/publishing/deployments):
    - The deployment says *Validated*.
    - It has the eight artifacts, with the right version: `nearby-rooms`, `nearby-rooms-android`, `nearby-rooms-jvm`,
      `nearby-rooms-iosarm64` and `nearby-rooms-iossimulatorarm64`, and `nearby-rooms-ios-radio`,
      `nearby-rooms-ios-radio-iosarm64` and `nearby-rooms-ios-radio-iossimulatorarm64`.
    - Each one has its `.pom`, its `.module`, its sources and its javadoc, and a signature (`.asc`) beside every file.
-5. **Publish.** The owner presses Publish on the deployment. From then on the version is public, for good.
+5. **Publish.** The owner presses Publish on the deployment. From then on the version is public, for good. Then
+   they publish the draft among [the releases](https://github.com/enylrad/nearby-rooms/releases), which tells whoever
+   watches the repository.
 6. **The next one**: a pull request into `develop` with `VERSION_NAME=<next version>-SNAPSHOT`, and its section in
    `CHANGELOG.md`. Until then no snapshot is published, because the version is already released.
 
-When the portal refuses what was uploaded, the run fails with what it found wrong, and no tag is put.
+When the portal refuses what was uploaded, the run fails with what it found wrong, and neither is put.
 
 ### When something is wrong before Publish
 
-Nothing is public. Drop the deployment in the portal, and take the tag away if it was put:
+Nothing is public. Drop the deployment in the portal, and take the draft and the tag away if they were put:
 
 ```shell
+gh release delete "v<version>" --yes
 gh api -X DELETE "repos/{owner}/{repo}/git/refs/tags/v<version>"
 ```
 

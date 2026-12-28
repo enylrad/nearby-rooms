@@ -1,6 +1,7 @@
-# Signs what is merged into `master`, uploads it to Maven Central and tags it once the portal says it is valid. There
-# it waits: nothing is public until the owner presses Publish in the portal
-# (https://central.sonatype.com/publishing/deployments). docs/RELEASING.md has the steps.
+# Signs what is merged into `master`, uploads it to Maven Central, and once the portal says it is valid tags it and
+# drafts its release in GitHub, with what the changelog says of it. There it waits: nothing is public until the owner
+# presses Publish in the portal (https://central.sonatype.com/publishing/deployments), and then on the draft.
+# docs/RELEASING.md has the steps.
 #
 # It needs four secrets: the user token of the portal (MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD), and the private
 # GPG key that signs, in ASCII armor, with its passphrase (SIGNING_KEY, SIGNING_KEY_PASSWORD).
@@ -29,6 +30,7 @@ jobs:
     timeout-minutes: 90
     outputs:
       version: ${{ steps.version.outputs.version }}
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,6 +41,12 @@ jobs:
       - name: A version that can be released
         id: version
         run: node tooling/bin/check-version.ts release
+      # Written here, where the code of the repository runs, and handed to the job that can write in it.
+      - name: The notes of its release, from the changelog
+        id: notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: node tooling/bin/release-notes.ts "$VERSION"
       - uses: ./.github/actions/mac-toolchain
       # Nothing from an earlier run is used to build what is signed, and nothing of this run is kept.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
@@ -82,3 +90,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.upload.outputs.version }}
         run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$VERSION" -f "sha=$GITHUB_SHA"
+      # A draft, since the version is not out until the owner presses Publish in the portal: they publish this
+      # after that. Nobody is told of a release while it is a draft.
+      - name: Draft its release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.upload.outputs.version }}
+          NOTES: ${{ needs.upload.outputs.notes }}
+        run: >-
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --title "$VERSION" --notes "$NOTES"
+          --draft --verify-tag
