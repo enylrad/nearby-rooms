@@ -138,6 +138,19 @@ Bluetooth alone only a few kilobytes a second get through, so keep messages smal
 A room can have iPhones and iPads in it too. What changes with them is in the
 [guide for iOS](ios.md#in-a-room-with-android-phones).
 
+### A message of Android's in the middle of a room
+
+With one phone on a Wi-Fi network and the other with its Wi-Fi off, Android once showed a message of its own over the
+app, in one of five tries: "Something came up. The application has cancelled the request to choose a device."
+
+- **Where it comes from.** To move the connection to Wi-Fi, Google's library can open a hotspot on one phone and ask
+  Android to join it on the other. Android can put that question to the user, and the message is most likely what is
+  left of it when the library takes the request back. In a later trial, looking for it, Android answered by itself and
+  nothing was shown.
+- **There is no known way around it.** `ConnectionType.NON_DISRUPTIVE`, Google's option to leave the Wi-Fi of the phone
+  alone, was tried between two phones with Android 17: the library asked to join the hotspot all the same. The other
+  one, `setLowPower`, was not tried: with it a room is only advertised by means such as Bluetooth Low Energy.
+
 ## What it has been tried on
 
 Real phones with Android 17, between themselves and with an iPad. Nothing older has run it yet: for those versions the
