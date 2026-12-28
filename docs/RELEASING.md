@@ -11,6 +11,40 @@ Publish. Maven Central never deletes a version or lets it be replaced: what is w
 `VERSION_NAME` in `gradle.properties` is always a snapshot, on both branches: a release takes that ending off by
 itself. So whoever builds the tag of a version gets its snapshot, unless they add `-PVERSION_NAME=<version>`.
 
+## Which number goes up
+
+**The last number is safe to take without reading anything**: an app that goes from `0.3.0` to `0.3.1` changes nothing
+in its code or its build, and its phones still meet the ones that have `0.3.0`. Whatever asks for more than that raises
+the middle one. A version takes the highest number that any of its changes asks for.
+
+| What changes | Until `1.0.0` | From `1.0.0` on |
+| --- | --- | --- |
+| A fix, also of how the radio behaves, that leaves the public API as it was | Last | Last |
+| Something public that is new or deprecated, or one more platform | Middle | Middle |
+| A later Kotlin, commit of `google/nearby` or `play-services-nearby` | Middle | Middle |
+| Something that breaks an app, or leaves its phones without meeting the ones of the version before | Middle | First |
+
+**What breaks an app** is whatever makes it change its code to go on working as it did:
+
+- A line taken away or changed in `nearby-rooms/api/`. The radio of iOS has no such file, so there it is seen in the
+  code.
+- A function without a body added to an interface that apps implement, such as `NearbyLink`. Or a value added to an
+  enum, or a type to a sealed interface such as `JoinResult`, that they go through with `when`. In `nearby-rooms/api/`
+  all of these look like something new. `Room` and `HostedRoom` don't count:
+  [only the library implements them](adr/0005-a-room-is-given-its-rules-and-its-host-keeps-them.md).
+- A call that is refused and was not before, a new permission, or a later Android or iOS as the oldest one. No line
+  there changes: `0.3.0` broke apps, and what Android and iOS have in `nearby-rooms/api/` stayed the same.
+
+Apart from a call that is now refused, an app that counted on a fault is not broken by its fix, as long as the documents
+never promised what the fault did.
+
+**Phones stop meeting** when `Envelope.PROTOCOL` goes up ([why](adr/0001-phones-meet-only-with-the-same-version.md)),
+and also when the radio looks for others in a way that the version before does not see, such as with another `Strategy`.
+
+**`1.0.0` comes when the owner decides**, and no change asks for it. It is a promise: from then on, what breaks comes
+only with a new first number. It is [Semantic Versioning](https://semver.org/spec/v2.0.0.html), which leaves open what
+the numbers mean before `1.0.0`: until then, what is said here is the promise.
+
 ## Snapshots
 
 A merge into `develop` that changes the library publishes it by itself, with `.github/workflows/snapshot.yml`: the owner
@@ -47,8 +81,10 @@ only while they are enabled for `io.github.enylrad`, in
 5. **Publish.** The owner presses Publish on the deployment. From then on the version is public, for good. Then
    they publish the draft among [the releases](https://github.com/enylrad/nearby-rooms/releases), which tells whoever
    watches the repository.
-6. **The next one**: a pull request into `develop` with `VERSION_NAME=<next version>-SNAPSHOT`, and its section in
-   `CHANGELOG.md`. Until then no snapshot is published, because the version is already released.
+6. **The next one**: a pull request into `develop` with `VERSION_NAME=<next version>-SNAPSHOT`, its section in
+   `CHANGELOG.md`, and the snapshot that `README.md` names. Until then no snapshot is published, because the version is
+   already released. The next version is the one with the last number raised. The first pull request that
+   [asks for more](#which-number-goes-up) raises it, in the three places.
 
 When the portal refuses what was uploaded, the run fails with what it found wrong, and neither is put.
 
