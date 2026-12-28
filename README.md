@@ -3,8 +3,8 @@
 Rooms between phones close to each other, with no internet: a Kotlin Multiplatform library for Android and iOS. It
 doesn't know about any game, so any app can use it.
 
-**It is in alpha.** Until `1.0.0`, the API can change from one version to the next, and so can what phones say to each
-other. The [tags](https://github.com/enylrad/nearby-rooms/tags) are the versions that are out.
+**It is in alpha.** Until `1.0.0`, the API can change each time the middle number goes up, and so can what phones say to
+each other. The [tags](https://github.com/enylrad/nearby-rooms/tags) are the versions that are out.
 
 ## What it is
 
@@ -131,14 +131,16 @@ on it from `commonMain`, and run its tests there with `InMemoryNetwork`. A progr
 
 ## Versions
 
-- **Until `1.0.0`, any version can break.** The [changelog](CHANGELOG.md) says what each one changes.
+- **Going from `0.3.0` to `0.3.1` is safe**: the last number goes up only for fixes that ask nothing of an app. Until
+  `1.0.0`, one that raises the middle number can break. The [changelog](CHANGELOG.md) says what each one changes, and
+  [here](docs/RELEASING.md#which-number-goes-up) is what raises each number.
 - **Phones meet only with the same version of the messages**, so that all of them understand what is said. A phone
   with another one is refused with `VERSION_MISMATCH`: tell the user to update the app.
   - The messages of the app are yours: raise `appVersion` when an older version of the app wouldn't understand them.
   - The messages of the library have their own number. A version of the library that raises it says so in the
     changelog: its phones no longer meet the ones of the version before.
 - **The Kotlin it is built with is not raised lightly**, since an app can't use a library built with a later Kotlin
-  than its own. Raising it is never a patch version.
+  than its own. Raising it always raises the middle number at least.
 - **Each version names the commit of Google's package it was tried with** on iOS.
 
 ## More

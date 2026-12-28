@@ -37,6 +37,9 @@ The rules that hold in any repository of the owner (working together, code, test
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>` or
   `ci/<topic>`. Pull requests into `develop` are squashed. `master` holds released versions only, and is born
   with the first one.
+- **Which number a change raises** is in [docs/RELEASING.md](docs/RELEASING.md#which-number-goes-up): the last one only
+  for a fix that asks nothing of an app. A change that asks for more than `VERSION_NAME` says raises it in the same pull
+  request, also in `CHANGELOG.md` and in the snapshot that `README.md` names.
 - The version is `VERSION_NAME` in `gradle.properties`, always a snapshot: `master` is released without that ending.
   `./gradlew publishToMavenLocal` publishes on this computer what a release would upload; only on a Mac does that
   include the radio of iOS.
