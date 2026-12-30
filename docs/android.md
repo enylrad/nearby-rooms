@@ -166,18 +166,21 @@ a foreground service of type `connectedDevice`, which is of the app and not of t
 The [sample](../sample/README.md) does it all in `RoomService.kt` and `RoomNotifications.kt`. With it, a locked guest
 that Android had put in deep sleep got what the host wrote:
 
-| Locked for | The notification came |
-| --- | --- |
-| 1 minute | Almost at once |
-| 28 minutes, 27 of them with nobody writing | In about 2 seconds |
-| 60 minutes, 32 of them with nobody writing | In about 1 second |
+| Between the phones | Locked for | The notification came |
+| --- | --- | --- |
+| The same Wi-Fi network | 1 minute | Almost at once |
+| | 28 minutes, 27 of them with nobody writing | In about 2 seconds |
+| | 60 minutes, 32 of them with nobody writing | In about 1 second |
+| Airplane mode, by Bluetooth alone | 1, 10 and 25 minutes | In about 1 second |
+| | 50 minutes, the last 25 with the host locked too | In about 1 second |
 
-That was one trial, between two phones with Android 17 on the same Wi-Fi network, with the host unlocked. The guest was
-plugged in and told by `adb` to behave as if it were not. Not tried: a locked host, Bluetooth alone, a phone that is
-really unplugged, and what it takes from the battery.
+That was one trial of each, between two phones with Android 17. The host was unlocked to write each message. The phones
+were plugged in and told by `adb` to behave as if they were not. Not tried: a phone that is really unplugged, writing
+from a locked host, and what it takes from the battery.
 
 **Airplane mode cuts the room**, also when the Bluetooth is on again right after. The locked guest was told that the
-host was out of reach, and had to come in again.
+host was out of reach. The room that was open is still found, but coming into it failed: the host has to leave it and
+create another once the Bluetooth is back. So turn airplane mode on first, then the Bluetooth, and then create the room.
 
 ## What it has been tried on
 
