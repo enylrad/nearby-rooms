@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- What a room needs to go on once the app is behind, or the phone is locked: see RoomService. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Nothing the sample keeps is worth a copy: a room lasts while its phones are together. Android 12 and later
          read it in data_extraction_rules.xml, and the ones before in the two other attributes. -->
     <application
@@ -24,6 +29,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Closing the app from the recent ones still leaves the room, as it does without the service. -->
+        <service
+            android:name=".RoomService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice"
+            android:stopWithTask="true" />
 
     </application>
 

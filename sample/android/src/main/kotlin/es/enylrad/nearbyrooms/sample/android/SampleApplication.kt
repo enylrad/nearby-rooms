@@ -8,13 +8,25 @@ import es.enylrad.nearbyrooms.Profile
 import es.enylrad.nearbyrooms.sample.KeptName
 import es.enylrad.nearbyrooms.sample.SampleSession
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 /** Keeps the rooms of the sample while the app lives, so that turning the phone does not leave a room. */
 class SampleApplication : Application() {
+    private val appScope = MainScope()
+
     /** Made when the first screen asks for it: an app has no context before that. */
     val session: SampleSession by lazy {
-        SampleSession(AndroidNearbyLink(this, serviceId = packageName), keptProfile(), keptName(), MainScope())
+        val link = AndroidNearbyLink(this, serviceId = packageName)
+        SampleSession(link, keptProfile(), keptName(), appScope).also(::tellItsNews)
+    }
+
+    /** Made as late as [session], and for the same reason. */
+    internal val notifications by lazy { RoomNotifications(this) }
+
+    /** Here and not in [RoomService], which stops with the room and could not tell that it closed. */
+    private fun tellItsNews(session: SampleSession) {
+        appScope.launch { session.news.collect(notifications::tell) }
     }
 
     /**
