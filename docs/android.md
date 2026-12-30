@@ -151,6 +151,34 @@ app, in one of five tries: "Something came up. The application has cancelled the
   alone, was tried between two phones with Android 17: the library asked to join the hotspot all the same. The other
   one, `setLowPower`, was not tried: with it a room is only advertised by means such as Bluetooth Low Energy.
 
+## With the app behind, or the phone locked
+
+A room goes on while the process of the app is alive, and Android may stop it once nobody sees the app. What keeps it is
+a foreground service of type `connectedDevice`, which is of the app and not of the library:
+
+- **It starts with the app in front.** Since Android 12 an app that is behind can't start one by itself, so start it on
+  creating the room or coming into it, and stop it on leaving.
+- **It needs its own permissions** in the manifest: `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`.
+- **Ask for `POST_NOTIFICATIONS` first**, from Android 13 on. If the service starts before the person answers, its
+  notification is not shown even when they allow it.
+- **What is said comes in `messages` as always.** Telling it with a notification is up to the app.
+
+The [sample](../sample/README.md) does it all in `RoomService.kt` and `RoomNotifications.kt`. With it, a locked guest
+that Android had put in deep sleep got what the host wrote:
+
+| Locked for | The notification came |
+| --- | --- |
+| 1 minute | Almost at once |
+| 28 minutes, 27 of them with nobody writing | In about 2 seconds |
+| 60 minutes, 32 of them with nobody writing | In about 1 second |
+
+That was one trial, between two phones with Android 17 on the same Wi-Fi network, with the host unlocked. The guest was
+plugged in and told by `adb` to behave as if it were not. Not tried: a locked host, Bluetooth alone, a phone that is
+really unplugged, and what it takes from the battery.
+
+**Airplane mode cuts the room**, also when the Bluetooth is on again right after. The locked guest was told that the
+host was out of reach, and had to come in again.
+
 ## What it has been tried on
 
 Real phones with Android 17, between themselves and with an iPad. Nothing older has run it yet: for those versions the
