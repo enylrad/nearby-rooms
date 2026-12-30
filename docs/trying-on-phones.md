@@ -35,6 +35,21 @@ One phone is the host, the other the guest.
 | With a third phone in: choose one member in place of `Everyone`, and send | Only that member reads it |
 | Turn a phone, or go to another app and come back | The room is still there, with what was said |
 
+## With the phone locked
+
+One phone is locked and unplugged, and the other writes to it. Take the times from the notifications, and from the one
+that says that the room closed if it comes. Try the locked phone as the guest and as the host.
+
+| Do | See |
+| --- | --- |
+| Come into a room for the first time | The phone asks whether the sample may send notifications: allow it |
+| Android: look at the notifications while in the room | One that stays, with the name of the room |
+| Lock the phone, and write to it after 1, 10 and 60 minutes | A notification each time, within some seconds |
+| Unlock it and open the sample | The room, with all that was said, and no notification left |
+| Android: leave the room | The notification that stayed is gone |
+| The same with an iPhone or an iPad, Wi-Fi off on both phones | The same, but for the notification that stays |
+| The same with both on one Wi-Fi network | Write down what happens: nothing in iOS wakes an app up for that |
+
 ## Leaving, and dropping
 
 A member who leaves says so, and one who drops says nothing: the host finds out when their phone has been silent for
