@@ -4,6 +4,8 @@ import es.enylrad.nearbyrooms.NearbyLink
 import es.enylrad.nearbyrooms.NearbyRooms
 import es.enylrad.nearbyrooms.Profile
 import es.enylrad.nearbyrooms.testing.InMemoryNetwork
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -63,6 +65,14 @@ internal class Phones(
         model.join(model.state.value.nearby.single(), entryCode)
         scope.advanceTimeBy(ANSWER_TIME)
         runCurrent()
+    }
+
+    /** Everything [flow] says from now on, in a list that grows as it says it. */
+    fun <T> heardFrom(flow: Flow<T>): List<T> {
+        val heard = mutableListOf<T>()
+        scope.backgroundScope.launch { flow.collect { heard += it } }
+        runCurrent()
+        return heard
     }
 
     private companion object {

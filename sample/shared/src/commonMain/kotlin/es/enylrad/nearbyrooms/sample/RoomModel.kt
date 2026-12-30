@@ -1,5 +1,6 @@
 package es.enylrad.nearbyrooms.sample
 
+import es.enylrad.nearbyrooms.ClosedReason
 import es.enylrad.nearbyrooms.HostedRoom
 import es.enylrad.nearbyrooms.Member
 import es.enylrad.nearbyrooms.Message
@@ -38,10 +39,12 @@ internal interface RoomActions {
  * with why in [RoomState.closedReason], until [SampleModel.backToStart] puts it away.
  *
  * @param scope Where it follows the room. Cancelling it stops that.
+ * @param tell Hears what somebody says in the room, and that it closed, unless this phone left by itself.
  */
 internal class RoomModel(
     private val room: Room,
     scope: CoroutineScope,
+    private val tell: (RoomNews) -> Unit,
 ) : RoomActions {
     private val mutableState = MutableStateFlow(
         RoomState(name = room.name, myId = room.myId, isHost = room is HostedRoom, members = room.members.value),
@@ -51,9 +54,17 @@ internal class RoomModel(
     init {
         scope.launch { room.members.collect { members -> mutableState.update { it.copy(members = members) } } }
         scope.launch {
-            room.messages.collect { message -> mutableState.update { it.copy(messages = it.messages + message) } }
+            room.messages.collect { message ->
+                mutableState.update { it.copy(messages = it.messages + message) }
+                tell(RoomNews(title = state.value.senderOf(message), text = message.text))
+            }
         }
-        scope.launch { room.closedReason.collect { reason -> mutableState.update { it.copy(closedReason = reason) } } }
+        scope.launch {
+            room.closedReason.collect { reason ->
+                mutableState.update { it.copy(closedReason = reason) }
+                if (reason != null && reason != ClosedReason.LEFT) tell(RoomNews(title = room.name, text = reason.text))
+            }
+        }
     }
 
     override fun send(
