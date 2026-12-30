@@ -4,6 +4,7 @@ import es.enylrad.nearbyrooms.ClosedReason
 import es.enylrad.nearbyrooms.GuestsReach
 import es.enylrad.nearbyrooms.JoinRefusal
 import es.enylrad.nearbyrooms.LinkStatus
+import es.enylrad.nearbyrooms.Message
 
 /** What each answer of the library reads as. The sample speaks English only, so its texts are written here. */
 internal val LinkStatus.title: String
@@ -59,6 +60,10 @@ internal val RoomState.summary: String
         }
         return listOfNotNull(role, door).joinToString(separator = " · ")
     }
+
+/** The name of who sent [message], as this phone knows it: one who left is on no list any more. */
+internal fun RoomState.senderOf(message: Message): String =
+    members.firstOrNull { it.id == message.senderId }?.name ?: "Someone who left"
 
 internal val GuestsReach.label: String
     get() = when (this) {

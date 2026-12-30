@@ -8,12 +8,19 @@ import es.enylrad.nearbyrooms.Profile
 import es.enylrad.nearbyrooms.Room
 import es.enylrad.nearbyrooms.RoomRules
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -66,6 +73,18 @@ internal class SampleModel(
 
     /** The room this phone is in, or the one it was in until [backToStart]. */
     val room: StateFlow<RoomModel?> = mutableRoom.asStateFlow()
+
+    /** The name of the room this phone is in, and null while it is in none or in one that closed. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val openRoom: Flow<String?> = room
+        .flatMapLatest { it?.state ?: flowOf(null) }
+        .map { state -> state?.name?.takeIf { state.closedReason == null } }
+        .distinctUntilChanged()
+
+    private val mutableNews = MutableSharedFlow<RoomNews>(extraBufferCapacity = NEWS_THAT_WAIT)
+
+    /** What happens in the rooms this phone is in, as it happens: who listens later does not hear it. */
+    val news: SharedFlow<RoomNews> = mutableNews.asSharedFlow()
 
     private var joining: Job? = null
     private var followingTheRoom: Job? = null
@@ -134,12 +153,17 @@ internal class SampleModel(
     private fun enter(entered: Room) {
         val following = Job(parent = scope.coroutineContext[Job])
         followingTheRoom = following
-        mutableRoom.value = RoomModel(entered, scope + following)
+        mutableRoom.value = RoomModel(entered, scope + following, tell = mutableNews::tryEmit)
     }
 
     private fun profile(): Profile = me.copy(name = state.value.myName)
 
     private fun tellProblem(problem: String?) {
         mutableState.update { it.copy(problem = problem) }
+    }
+
+    private companion object {
+        /** More than come while a platform shows one. A room never waits for its news to be told. */
+        const val NEWS_THAT_WAIT = 64
     }
 }

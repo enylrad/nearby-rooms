@@ -151,6 +151,37 @@ app, in one of five tries: "Something came up. The application has cancelled the
   alone, was tried between two phones with Android 17: the library asked to join the hotspot all the same. The other
   one, `setLowPower`, was not tried: with it a room is only advertised by means such as Bluetooth Low Energy.
 
+## With the app behind, or the phone locked
+
+A room goes on while the process of the app is alive, and Android may stop it once nobody sees the app. What keeps it is
+a foreground service of type `connectedDevice`, which is of the app and not of the library:
+
+- **It starts with the app in front.** Since Android 12 an app that is behind can't start one by itself, so start it on
+  creating the room or coming into it, and stop it on leaving.
+- **It needs its own permissions** in the manifest: `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`.
+- **Ask for `POST_NOTIFICATIONS` first**, from Android 13 on. If the service starts before the person answers, its
+  notification is not shown even when they allow it.
+- **What is said comes in `messages` as always.** Telling it with a notification is up to the app.
+
+The [sample](../sample/README.md) does it all in `RoomService.kt` and `RoomNotifications.kt`. With it, a locked guest
+that Android had put in deep sleep got what the host wrote:
+
+| Between the phones | Locked for | The notification came |
+| --- | --- | --- |
+| The same Wi-Fi network | 1 minute | Almost at once |
+| | 28 minutes, 27 of them with nobody writing | In about 2 seconds |
+| | 60 minutes, 32 of them with nobody writing | In about 1 second |
+| Airplane mode, by Bluetooth alone | 1, 10 and 25 minutes | In about 1 second |
+| | 50 minutes, the last 25 with the host locked too | In about 1 second |
+
+That was one trial of each, between two phones with Android 17. The host was unlocked to write each message. The phones
+were plugged in and told by `adb` to behave as if they were not. Not tried: a phone that is really unplugged, writing
+from a locked host, and what it takes from the battery.
+
+**Airplane mode cuts the room**, also when the Bluetooth is on again right after. The locked guest was told that the
+host was out of reach. The room that was open is still found, but coming into it failed: the host has to leave it and
+create another once the Bluetooth is back. So turn airplane mode on first, then the Bluetooth, and then create the room.
+
 ## What it has been tried on
 
 Real phones with Android 17, between themselves and with an iPad. Nothing older has run it yet: for those versions the

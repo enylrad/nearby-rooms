@@ -61,8 +61,7 @@ internal fun Messages(
     ) {
         items(state.messages.asReversed()) { message ->
             val isMine = message.senderId == state.myId
-            val sender = state.members.firstOrNull { it.id == message.senderId }?.name ?: "Someone who left"
-            Bubble(message.text, sender = sender.takeUnless { isMine })
+            Bubble(message.text, sender = state.senderOf(message).takeUnless { isMine })
         }
     }
 }

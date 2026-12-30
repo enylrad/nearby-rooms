@@ -12,6 +12,13 @@
     <string>Bluetooth is how the sample finds the phones around you, with no internet.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>On the same Wi-Fi network, the phones connect faster.</string>
+    <!-- What lets a room go on once the app is behind: iOS wakes it up when a phone it is connected to sends something,
+         or asks for something. Over Wi-Fi nothing does. -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>bluetooth-central</string>
+        <string>bluetooth-peripheral</string>
+    </array>
     <!-- From the service ID, es.enylrad.nearbyrooms.sample: docs/ios.md says how. -->
     <key>NSBonjourServices</key>
     <array>

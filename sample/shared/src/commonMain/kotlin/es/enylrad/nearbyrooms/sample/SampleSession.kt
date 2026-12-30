@@ -4,6 +4,8 @@ import es.enylrad.nearbyrooms.NearbyLink
 import es.enylrad.nearbyrooms.NearbyRooms
 import es.enylrad.nearbyrooms.Profile
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
 
 /**
  * What the sample keeps while the app lives: its rooms, and the one this phone is in. Each platform makes it once,
@@ -23,6 +25,15 @@ class SampleSession(
 ) {
     private val rooms = NearbyRooms(link, appVersion = APP_VERSION, scope = scope)
     internal val model = SampleModel(rooms, me, keptName, scope)
+
+    /**
+     * The name of the room this phone is in, and null while it is in none. While there is one, the platform does what
+     * keeps the app working once the person goes to another or locks the phone.
+     */
+    val openRoom: Flow<String?> get() = model.openRoom
+
+    /** What happens in the room, as it happens: what the platform tells the person who is not looking at the app. */
+    val news: SharedFlow<RoomNews> get() = model.news
 
     /** Reads the status of the radio again: after the answer to a permission request, and when the app comes back. */
     fun refreshStatus() = model.refreshStatus()
